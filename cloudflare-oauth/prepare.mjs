@@ -41,7 +41,7 @@ crmReplace('<div class="report-inputs">','<div id="crm-api-report-inputs" class=
 crmReplace("a=C.parseDelimitedMatrix(r.crmPaste,'\\t');if(!a.length)return[];", "a=C.parseDelimitedMatrix(crmApiInputText(r),'\\t');if(!a.length)return[];");
 crmReplace('function switchScope(type,value){sheetScopeEpoch++;', 'function switchScope(type,value){crmApiInvalidate();sheetScopeEpoch++;');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))", crmAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
-crmReplace('</head>','<link rel="stylesheet" href="/crm-api-panel.css?v=personnel-v2"></head>');
+crmReplace('</head>','<link rel="stylesheet" href="/crm-api-panel.css?v=personnel-v2-download-v1"></head>');
 // Scoped feedback for existing export/copy operations and source tabs only.
 const controlsAddon=await readFile(resolve(here,'pilot-controls.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",controlsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");

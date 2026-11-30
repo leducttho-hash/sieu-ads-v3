@@ -74,7 +74,7 @@ function crmApiSourceCard(d){
   const controls=`<div class="crm-api-source-switch">${btn('crm-api-source','API CRM',{source:'api'},!manual?'primary':'')}${btn('crm-api-source','Dán/File',{source:'manual'},manual?'primary':'')}${btn('crm-api-config','⚙ Nhân sự')}</div>`;
   const body=manual?`<div class="drop-zone" data-drop-kind="crm"><span>Kéo thả <b>file CRM</b> (<code>.xlsx, .csv, .tsv</code>)</span>${btn('file','+ Chọn file',{kind:'crm'},'primary')}</div>${field('report',['crmPaste'],report().crmPaste,'textarea','rows="4" placeholder="Paste trực tiếp bảng CRM…"')}`:
   `<button type="button" class="crm-api-range-trigger" data-action="crm-api-open-range" aria-haspopup="dialog" aria-label="Chọn khoảng ngày CRM"><span>▦</span><span>${s.startDate&&s.endDate?crmApiDateLabel(s.startDate)+' – '+crmApiDateLabel(s.endDate):'Chọn khoảng ngày'}</span><span>▾</span></button><div class="crm-api-actions">${btn('crm-api-period','BC Thứ 2',{period:'monday'})}${btn('crm-api-period','BC Thứ 5',{period:'thursday'})}<button type="button" class="btn primary" data-action="crm-api-load" ${busy?'disabled':''}>${busy?'Đang lấy…':'Lấy CRM'}</button></div><div class="crm-api-status ${s.error?'crm-api-error':''}" role="status" aria-live="polite">${esc(busy?'Đang lấy toàn bộ dữ liệu…':s.error||(!c.names.length?'Chọn nhân sự tại ⚙.':s.cache?((crmApiReady()?'Đã lấy ':'Cần lấy lại · ')+s.cache.totalRows+'/'+s.cache.totalRows+' dòng · '+crmApiDateLabel(s.cache.startDate)+'–'+crmApiDateLabel(s.cache.endDate)):'Chọn khoảng ngày rồi bấm Lấy CRM.'))}</div>${crmApiPreview(d)}${s.cache?`<details class="crm-api-details"><summary>${esc(c.names.join(' · '))} · ${esc(new Date(s.cache.loadedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))}</summary><small>${s.cache.pages} lượt dữ liệu · ${s.cache.totalRows} dòng đã đối chiếu tổng</small></details>`:''}`;
-  return card('2. Nguồn CRM',`<section id="crm-api-panel" data-crm-ui="range-v3">${controls}${body}</section>`,`<span class="count-pill">${d.crm.length} mã</span>`).replace('<section class="card">','<section id="crm-api-source-card" class="card crm-api-card">');
+  return card('2. Nguồn CRM',`<section id="crm-api-panel" data-crm-ui="range-v3">${controls}${body}${manual?'':crmApiDownloadControl()}</section>`,`<span class="count-pill">${d.crm.length} mã</span>`).replace('<section class="card">','<section id="crm-api-source-card" class="card crm-api-card">');
 }
 function crmApiPeopleContext(){const s=crmApiState();return {profile:user().id,channel:db.session.channel,startDate:s.startDate||crmApiShiftDay(crmApiToday(),-30),endDate:s.endDate||crmApiShiftDay(crmApiToday(),-1)};}
 function crmApiPeopleCurrent(d){return !!d&&d===crmApiPeopleDraft&&d.scope===crmApiScope()&&document.querySelector('#modal')?.open&&document.querySelector('#crm-api-people')?.dataset.token===d.token;}
@@ -145,11 +145,101 @@ async function crmApiLoad(){
     if(res.profile!==profile||res.channel!==channel||res.startDate!==state.startDate||res.endDate!==state.endDate)throw Error('Kết quả CRM không thuộc bộ lọc hiện tại.');
     if(personIds&&(res.personnelVersion!==2||!Array.isArray(res.users)||res.users.length!==personIds.length||new Set(res.users.map(p=>p.id)).size!==personIds.length||!res.users.every(p=>personIds.includes(p.id))))throw Error('CRM trả sai nhân sự đã chọn.');
     const tsv=crmApiTSV(res);
-    state.cache={signature,tsv,startDate:res.startDate,endDate:res.endDate,totalRows:res.totalRows,pages:res.pages,loadedAt:res.loadedAt};state.previewPage=0;
+    state.cache={signature,tsv,startDate:res.startDate,endDate:res.endDate,totalRows:res.totalRows,pages:res.pages,loadedAt:res.loadedAt,profile,warehouseId:wh().id,channel,users:crmApiDownloadUsers(res.users),rows:res.rows.map(crmApiDownloadRow)};state.previewPage=0;
     cfg.resolved=res.users.map(u=>({id:u.id,crmName:u.crmName,userName:u.userName||''}));if(personIds){for(const p of cfg.people){const fresh=cfg.resolved.find(u=>u.id===p.id);if(fresh)Object.assign(p,fresh);}cfg.names=cfg.people.filter(p=>p.selected).map(p=>p.crmName);}state.error='';save();
   }catch(e){if(ticket===crmApiEpoch&&scope===crmApiScope()){state.error=e.message||'Chưa đọc được CRM.';save();}}
   finally{if(crmApiPending.get(scope)===ticket)crmApiPending.delete(scope);reportCache=null;if(scope===crmApiScope()&&ui.view==='report')render();}
 }
+
+function crmApiDownloadName(channel,startDate,endDate){
+  for(const day of [startDate,endDate]){const date=new Date(day+'T00:00:00Z');if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==day)throw Error('Ngày của dữ liệu CRM đã lưu không hợp lệ.');}
+  if(!['CD','MESS'].includes(channel)||startDate>endDate)throw Error('Kênh hoặc khoảng ngày CRM không hợp lệ.');
+  const stamp=day=>day.slice(8)+'.'+day.slice(5,7),full=day=>stamp(day)+'.'+day.slice(0,4);
+  const range=startDate===endDate?stamp(startDate):startDate.slice(0,7)===endDate.slice(0,7)?startDate.slice(8)+'-'+stamp(endDate):startDate.slice(0,4)===endDate.slice(0,4)?stamp(startDate)+'-'+stamp(endDate):full(startDate)+'-'+full(endDate);
+  return 'CRM_'+channel+'_'+range+'.xlsx';
+}
+function crmApiDownloadNumber(value,field){
+  if(!['number','string'].includes(typeof value)||!/^\d+$/.test(String(value)))throw Error('Dữ liệu CRM đã lưu thiếu hoặc sai '+field+'.');
+  const n=Number(value);if(!Number.isSafeInteger(n)||n<0)throw Error('Dữ liệu CRM vượt giới hạn '+field+'.');return n;
+}
+function crmApiDownloadRow(row){
+  if(!row||typeof row.code!=='string'||!row.code.trim())throw Error('Dữ liệu CRM đã lưu thiếu mã.');
+  const out={code:row.code};
+  for(const field of ['mess','contacts','orders','revenue'])out[field]=crmApiDownloadNumber(row[field],field);
+  for(const field of ['processed','successRevenue','successOrders','personId','schoolLevelId'])if(row[field]!==undefined&&row[field]!==null)out[field]=crmApiDownloadNumber(row[field],field);
+  for(const field of ['contentId','fanpage'])if(row[field]!==undefined&&row[field]!==null){if(typeof row[field]!=='string')throw Error('CRM đã lưu sai '+field+'.');out[field]=row[field];}
+  return out;
+}
+function crmApiDownloadUsers(users=[]){
+  if(!Array.isArray(users))throw Error('CRM đã lưu sai danh sách nhân sự.');
+  return users.map(person=>({id:crmApiDownloadNumber(person.id,'ID nhân sự'),crmName:String(person.crmName||''),userName:String(person.userName||'')}));
+}
+function crmApiDownloadSourceRows(cache){
+  let rows;
+  if(Array.isArray(cache.rows))rows=cache.rows.map(crmApiDownloadRow);
+  else{
+    const matrix=C.parseDelimitedMatrix(cache.tsv||'','\t'),expected=['Mã','Master_id','Số hội thoại','Số contact','Số đơn','DT khởi tạo'];
+    if(matrix.length===0||expected.some((h,i)=>matrix[0][i]!==h))throw Error('Bộ nhớ CRM cũ chưa có dữ liệu nguồn hợp lệ. Bấm Lấy CRM lại.');
+    rows=matrix.slice(1).map(line=>crmApiDownloadRow({code:line[0],mess:line[2],contacts:line[3],orders:line[4],revenue:line[5]}));
+  }
+  if(!Number.isSafeInteger(cache.totalRows)||cache.totalRows<0||rows.length!==cache.totalRows)throw Error('Dữ liệu CRM đã lưu chưa đủ dòng. Bấm Lấy CRM lại.');
+  return rows;
+}
+function crmApiDownloadContext(cache){
+  let parsed,scope;try{parsed=JSON.parse(cache.signature);scope=JSON.parse(parsed[0]);}catch{throw Error('Không xác minh được lần lấy CRM đã lưu. Bấm Lấy CRM lại.');}
+  if(!Array.isArray(scope)||scope.length!==3||scope[0]!==user().id||scope[1]!==wh().id||scope[2]!==db.session.channel)throw Error('Dữ liệu CRM không thuộc hồ sơ/Kho/kênh hiện tại.');
+  const profile=cache.profile||scope[0],warehouse=cache.warehouseId||scope[1],channel=cache.channel||scope[2];
+  if(profile!==scope[0]||warehouse!==scope[1]||channel!==scope[2]||cache.startDate!==parsed[1]||cache.endDate!==parsed[2])throw Error('Thông tin lần lấy CRM đã lưu không khớp.');
+  let people;
+  if(Array.isArray(cache.users))people=crmApiDownloadUsers(cache.users);
+  else{const who=Array.isArray(parsed[3])?parsed[3]:[];people=who[0]==='ids'?who.slice(1).map(id=>({id:crmApiDownloadNumber(id,'ID nhân sự'),crmName:'ID '+id,userName:''})):who.map(name=>({crmName:String(name),userName:''}));}
+  return {profile,warehouse,channel,startDate:cache.startDate,endDate:cache.endDate,loadedAt:String(cache.loadedAt||''),people};
+}
+function crmApiDownloadPayload(cache,grouped){
+  if(!cache)throw Error('Bấm Lấy CRM trước khi tải file.');
+  const context=crmApiDownloadContext(cache),name=crmApiDownloadName(context.channel,context.startDate,context.endDate),source=crmApiDownloadSourceRows(cache);
+  if(!Array.isArray(grouped))throw Error('Chưa đọc được bảng mã CRM.');
+  const codes=grouped.map(crmApiDownloadRow);
+  for(const field of ['mess','contacts','orders','revenue']){
+    const sum=rows=>rows.reduce((total,row)=>{const n=total+row[field];if(!Number.isSafeInteger(n))throw Error('Tổng CRM vượt giới hạn.');return n;},0);
+    if(sum(source)!==sum(codes))throw Error('Tổng bảng mã không khớp dữ liệu nguồn CRM. Bấm Lấy CRM lại.');
+  }
+  const mess=context.channel==='MESS',metricHeaders=mess?['Số hội thoại','Số contact','Số đơn','DT khởi tạo']:['Số contact','Số đơn','DT khởi tạo'],metrics=row=>mess?[row.mess,row.contacts,row.orders,row.revenue]:[row.contacts,row.orders,row.revenue];
+  const people=new Map(context.people.filter(p=>p.id).map(p=>[p.id,p.crmName]));
+  const sourceHeaders=mess?['Mã','Nhân sự CRM','ID nhân sự','Fanpage','Content ID',...metricHeaders,'Đơn thành công','DT thành công']:['Mã','Nhân sự CRM','ID nhân sự','Cấp học',...metricHeaders,'Contact đã xử lý','DT thành công'];
+  const sourceValues=source.map(row=>[row.code,people.get(row.personId)||'',row.personId===undefined?'':String(row.personId),...(mess?[row.fanpage||'',row.contentId||'']:[row.schoolLevelId===1?'Tiểu học':row.schoolLevelId===5?'THCS':row.schoolLevelId===undefined?'':String(row.schoolLevelId)]),...metrics(row),...(mess?[row.successOrders??'',row.successRevenue??'']:[row.processed??'',row.successRevenue??''])]);
+  const snapshot=JSON.parse(JSON.stringify({name,context,sheets:[{name:'Theo mã',headers:['Mã',...metricHeaders],rows:codes.map(row=>[row.code,...metrics(row)])},{name:'Dữ liệu nguồn',headers:sourceHeaders,rows:sourceValues}]}));
+  return snapshot;
+}
+const crmApiDownloadPending=new Set();
+function crmApiDownloadControl(){
+  const scope=crmApiScope(),s=crmApiState(),disabled=!s.cache||crmApiPending.has(scope)||crmApiDownloadPending.has(scope);
+  return '<div class="crm-api-download"><button type="button" class="btn" data-action="crm-api-download" aria-label="Tải toàn bộ dữ liệu CRM đã lấy" title="Tải Excel của lần lấy CRM thành công gần nhất, gồm Theo mã và Dữ liệu nguồn" '+(disabled?'disabled':'')+'>↓ Tải CRM</button></div>';
+}
+async function crmApiDownload(){
+  const scope=crmApiScope(),state=crmApiState();
+  if(state.source!=='api'||!state.cache)throw Error('Bấm Lấy CRM trước khi tải file.');
+  if(crmApiPending.has(scope))throw Error('Đợi lấy CRM hoàn tất rồi tải file.');
+  if(crmApiDownloadPending.has(scope))return;
+  const snapshot=crmApiDownloadPayload(state.cache,crmData()),ticket=capture();
+  crmApiDownloadPending.add(scope);
+  try{
+    const wb=new ExcelJS.Workbook(),c=snapshot.context;
+    wb.creator='Siêu Ads';wb.title=snapshot.name;wb.subject=crmApiDateLabel(c.startDate)+' – '+crmApiDateLabel(c.endDate);wb.description='CRM API · '+c.channel+' · '+c.profile;
+    const note=['Nguồn: CRM API','Hồ sơ: '+c.profile,'Kho: '+c.warehouse,'Kênh: '+c.channel,'Từ ngày: '+crmApiDateLabel(c.startDate),'Đến ngày: '+crmApiDateLabel(c.endDate),'Nhân sự: '+(c.people.map(p=>p.crmName||p.id).join(' · ')||'Không lưu trong bộ nhớ cũ'),'Lấy lúc: '+c.loadedAt].join('\n');
+    for(const table of snapshot.sheets){
+      const sheet=wb.addWorksheet(table.name);sheet.addRow(table.headers);sheet.addRows(table.rows);
+      sheet.getRow(1).font={bold:true};sheet.getCell('A1').note=note;sheet.views=[{state:'frozen',xSplit:1,ySplit:1}];
+      sheet.autoFilter={from:{row:1,column:1},to:{row:1,column:table.headers.length}};
+      table.headers.forEach((header,index)=>{const col=sheet.getColumn(index+1),isText=/^(Mã|Nhân sự CRM|ID nhân sự|Fanpage|Content ID|Cấp học)$/.test(header);col.width=header==='Mã'?32:header==='Fanpage'?36:header==='Nhân sự CRM'?26:header==='Content ID'?24:20;col.numFmt=isText?'@':'#,##0';});
+    }
+    const buffer=await wb.xlsx.writeBuffer();
+    if(scope!==crmApiScope()||ticket!==capture()||ui.view!=='report')throw Error('Hồ sơ/Kho đã đổi. Chưa tải file CRM; quay lại đúng hồ sơ rồi thử lại.');
+    download(snapshot.name,buffer,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    notice('Đã tạo file '+snapshot.name,'success');return {name:snapshot.name,codeRows:snapshot.sheets[0].rows.length,sourceRows:snapshot.sheets[1].rows.length};
+  }finally{crmApiDownloadPending.delete(scope);}
+}
+
 const crmApiOriginalReportData=reportData;
 reportData=function(){const d=crmApiOriginalReportData();if(crmApiState().source==='api'&&!crmApiReady()&&!d.pre.errors.some(e=>e.code==='CRM_API_NOT_READY')){d.pre.errors.push({code:'CRM_API_NOT_READY',title:'CRM chưa sẵn sàng',detail:crmApiState().error||'Bấm Lấy CRM cho đúng ngày và nhân sự đang chọn.',traces:[]});d.ready=false;}return d;};
 window.SieuOffline.reportData=reportData;
@@ -169,6 +259,7 @@ perform=async function(action,a={},el){
   if(action==='crm-api-person-remove')return crmApiPeopleRemove(a.index);
   if(action==='crm-api-save-config')return crmApiSaveConfig();
   if(action==='crm-api-load')return crmApiLoad();
+  if(action==='crm-api-download')return crmApiDownload();
   if(action==='crm-api-preview-page'){const s=crmApiState();s.previewPage=Math.max(0,(s.previewPage||0)+(Number(a.delta)>0?1:-1));render();return;}
   if(['export-report','copy-report','export-report-tsv'].includes(action)&&!crmApiReady())throw Error('CRM chưa sẵn sàng. Lấy lại dữ liệu trước khi xuất.');
   return crmApiOriginalPerform(action,a,el);

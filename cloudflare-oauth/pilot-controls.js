@@ -1,6 +1,6 @@
 /* Lucian UX/UI Prompt #438, #008, #416 · MIT (c) 2026 Seokwoooo.
  * Adapted for Pilot's existing operations; see LUCIAN-LICENSE.txt. */
-const pilotFeedbackDownloads=new Set(['export-build','export-report','export-report-tsv','download-saved-build']);
+const pilotFeedbackDownloads=new Set(['export-build','export-report','export-report-tsv','download-saved-build','crm-api-download']);
 const pilotFeedbackCopies=new Set(['copy','copy-landings','copy-posts','copy-build','copy-report','copy-page-list']);
 const pilotFeedbackJobs=new Map(),pilotFeedbackStates=new Map(),pilotSegmentPositions=new Map();
 const pilotFeedbackTimers=new Set();
