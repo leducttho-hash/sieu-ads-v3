@@ -213,7 +213,7 @@ function crmApiDownloadPayload(cache,grouped){
 }
 const crmApiDownloadPending=new Set();
 function crmApiDownloadControl(){
-  const scope=crmApiScope(),s=crmApiState(),disabled=!s.cache||crmApiPending.has(scope)||crmApiDownloadPending.has(scope);
+  const scope=crmApiScope(),s=crmApiState(),disabled=!s.cache||crmApiPending.has(scope);
   return '<div class="crm-api-download"><button type="button" class="btn" data-action="crm-api-download" aria-label="Tải toàn bộ dữ liệu CRM đã lấy" title="Tải Excel của lần lấy CRM thành công gần nhất, gồm Theo mã và Dữ liệu nguồn" '+(disabled?'disabled':'')+'>↓ Tải CRM</button></div>';
 }
 async function crmApiDownload(){

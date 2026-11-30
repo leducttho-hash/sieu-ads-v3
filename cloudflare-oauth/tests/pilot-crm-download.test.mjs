@@ -92,7 +92,7 @@ function crmDownloadCases(make,C,RealExcelJS,panel,parser){
   const f=fixture();f.cache([]);const r=await f.api.export();eq([r.codeRows,r.sourceRows],[0,0]);const wb=await read(f);eq(wb.worksheets.map(s=>s.rowCount),[1,1]);
  }},
  {name:'rapid duplicate exports create one workbook and bind it to data captured before serialization',run:async()=>{
-  let release;const options={pause:(wb,resolve)=>{release=()=>resolve(new Uint8Array([1]));}},f=fixture(options);f.cache();const a=f.api.export();await f.api.export();f.s.cache.rows[0].contacts=999;f.s.startDate='2026-12-01';f.c.names=['Other'];release();await a;eq(f.books.length,1);eq(f.downloads.length,1);eq(f.downloads[0][0],'CRM_CD_29-30.11.xlsx');eq(f.books[0].worksheets[1].getCell('E2').value,6);
+  let release;const options={pause:(wb,resolve)=>{release=()=>resolve(new Uint8Array([1]));}},f=fixture(options);f.cache();const a=f.api.export();ok(!f.api.control().includes(' disabled'),'a rerender must leave temporary download locking to existing feedback');await f.api.export();f.s.cache.rows[0].contacts=999;f.s.startDate='2026-12-01';f.c.names=['Other'];release();await a;eq(f.books.length,1);eq(f.downloads.length,1);eq(f.downloads[0][0],'CRM_CD_29-30.11.xlsx');eq(f.books[0].worksheets[1].getCell('E2').value,6);
  }},
  {name:'scope changes during serialization cancel the download and release its lock',run:async()=>{
   let release;const options={pause:(wb,resolve)=>{release=()=>resolve(new Uint8Array([1]));}},f=fixture(options);f.cache();const p=f.api.export();f.state.warehouse='tieu-hoc';release();await rejects(()=>p,/Hồ sơ/);eq(f.downloads.length,0);f.state.warehouse='thcs';options.pause=null;await f.api.export();eq(f.downloads.length,1);
