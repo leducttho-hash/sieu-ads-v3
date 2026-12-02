@@ -51,6 +51,10 @@ crmReplace('</head>','<link rel="stylesheet" href="/pilot-controls.css?v=1"></he
 const inputsAddon=await readFile(resolve(here,'pilot-inputs.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",inputsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('</head>','<link rel="stylesheet" href="/pilot-inputs.css?v=1"></head>');
+const huyenMessPolicy=await readFile(resolve(here,'huyen-mess-template.json'),'utf8');
+const huyenMessAddon=await readFile(resolve(here,'pilot-huyen-mess-config.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_HUYEN_MESS_TARGET='+JSON.stringify(JSON.parse(huyenMessPolicy))+';\n'+huyenMessAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace('applyBundledConfigFixes()+repairLegacySourceScopes()','applyBundledConfigFixes()+repairLegacySourceScopes()+pilotRepairHuyenMessConfig()');
 const myCdAddon=await readFile(resolve(here,'pilot-my-cd-config.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",myCdAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('applyBundledConfigFixes()+repairLegacySourceScopes()','applyBundledConfigFixes()+repairLegacySourceScopes()+pilotRepairMyCdWebsiteConfig()');

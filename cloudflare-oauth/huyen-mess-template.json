@@ -1,0 +1,191 @@
+{
+  "sourceFile": "đúng.xlsx",
+  "headers": [
+    "Campaign ID",
+    "Campaign Name",
+    "Campaign Status",
+    "Campaign Objective",
+    "Buying Type",
+    "Campaign Start Time",
+    "New Objective",
+    "Buy With Prime Type",
+    "Is Budget Scheduling Enabled For Campaign",
+    "Campaign High Demand Periods",
+    "Buy With Integration Partner",
+    "Ad Set ID",
+    "Ad Set Run Status",
+    "Ad Set Lifetime Impressions",
+    "Ad Set Name",
+    "Ad Set Time Start",
+    "Ad Set Daily Budget",
+    "Destination Type",
+    "Ad Set Lifetime Budget",
+    "Use Accelerated Delivery",
+    "Is Budget Scheduling Enabled For Ad Set",
+    "Ad Set High Demand Periods",
+    "Link Object ID",
+    "Link",
+    "Cities",
+    "Regions",
+    "Location Types",
+    "Age Min",
+    "Age Max",
+    "Excluded Custom Audiences",
+    "Advantage Audience",
+    "Individual Setting",
+    "Publisher Platforms",
+    "Facebook Positions",
+    "Device Platforms",
+    "Optimization Goal",
+    "Attribution Spec",
+    "Billing Event",
+    "Ad Set Bid Strategy",
+    "Regional Regulated Categories",
+    "Ad ID",
+    "Ad Status",
+    "Preview Link",
+    "Ad Name",
+    "Title",
+    "Body",
+    "Link Description",
+    "Optimize text per person",
+    "Image Hash",
+    "Image File Name",
+    "Creative Type",
+    "Video ID",
+    "Video File Name",
+    "Call to Action",
+    "Additional Custom Tracking Specs",
+    "Video Retargeting",
+    "Permalink",
+    "Page Welcome Message",
+    "App Destination",
+    "Use Page as Actor"
+  ],
+  "fixed": {
+    "Campaign Status": "ACTIVE",
+    "Campaign Objective": "Outcome Leads",
+    "Buying Type": "AUCTION",
+    "New Objective": "Yes",
+    "Buy With Prime Type": "NONE",
+    "Is Budget Scheduling Enabled For Campaign": "No",
+    "Campaign High Demand Periods": "[]",
+    "Buy With Integration Partner": "NONE",
+    "Ad Set Run Status": "ACTIVE",
+    "Ad Set Lifetime Impressions": "0",
+    "Destination Type": "MESSENGER",
+    "Ad Set Lifetime Budget": "0",
+    "Use Accelerated Delivery": "No",
+    "Is Budget Scheduling Enabled For Ad Set": "No",
+    "Ad Set High Demand Periods": "[]",
+    "Cities": "Bac Giang, Bắc Giang Province, Vietnam +25km; Bac Lieu, Bạc Liêu Province, Vietnam +25km; Bac Ninh, Bắc Ninh Province, Vietnam +25km; Ben Tre, Bến Tre Province, Vietnam +25km; Binh Dinh, Bình Định Province, Vietnam +25km; Cà Mau, Cà Mau Province, Vietnam +25km; Can Tho, Cần Thơ, Vietnam +17km; Da Nang, Da Nang, Vietnam +25km; Gia Lai, Gia Lai Province, Vietnam +25km; Hà Giang, Hà Giang Province, Vietnam +25km; Hai Duong, Hải Dương Province, Vietnam +17km; Ha-Nam, Hà Nam Province, Vietnam +25km; Ha Tinh, Hà Tĩnh Province, Vietnam +25km; Hue, Thừa Thiên–Huế Province, Vietnam +25km; Hung Yen, Hưng Yên Province, Vietnam +25km; Khanh Hoa, Khánh Hòa Province, Vietnam +25km; Kon Tum, Kon Tum Province, Vietnam +25km; Nam Định, Nam Định Province, Vietnam +25km; Ninh Bình, Ninh Bình Province, Vietnam +25km; Phu Tho, Khánh Hòa Province, Vietnam +25km; Quang Nam, Quảng Nam Province, Vietnam +25km; Quang Ngai, Quảng Ngãi Province, Vietnam +25km; Quang Tri, Quảng Trị Province, Vietnam +25km; Soc Trang, Sóc Trăng Province, Vietnam +25km; Tây Ninh, Tây Ninh Province, Vietnam +25km; Thai Binh, Thái Bình Province, Vietnam +25km; Thái Nguyên, Thái Nguyên Province, Vietnam +25km; Thanh Hóa, Thanh Hóa Province, Vietnam +25km; Thuan Thanh, Bắc Ninh Province, Vietnam +25km; Trà Vinh, Trà Vinh Province, Vietnam +25km; Vinh Long, Vĩnh Long Province, Vietnam +25km; Vin, Nghệ An Province, Vietnam +25km; Vi Thanh, Hậu Giang Province, Vietnam +25km; Vung Tau, Bà Rịa–Vũng Tàu Province, Vietnam +25km",
+    "Regions": "Lâm Đồng Province VN, Long An Province VN, Quảng Ninh Province VN, Tiền Giang Province VN, Đắk Lắk Province VN, Đồng Nai Province VN, Đồng Tháp Province VN, Kiên Giang Province VN, Vĩnh Phúc Province VN, Hanoi VN, Ho Chi Minh City VN, Bình Thuận Province VN, Phú Yên Province VN, Quảng Bình Province VN, Haiphong VN, Đắk Nông Province VN, Bình Phước Province VN, Bình Dương Province VN",
+    "Location Types": "home, recent",
+    "Age Min": "26",
+    "Age Max": "50",
+    "Excluded Custom Audiences": "23847942760100295:60 day HTĐK TH pixel, 23853572103780295:HTDKTH - 60days -15122023, 23856733468650295:HTĐK 90 ngày 15122023, 23857614186030295:HTDK_THCS80day_15122023, 120210699889650753:HTĐK 90 day PIXEL IELTS BM4 - 25/06/2024, 120210699890390753:HTĐK 90 day PIXEL TUTOR BM4 - 25/06/2024, 120227239524110296:tin nhắn gia sư 12.6, 120243920798220052:Tệp Gia Sư Toán 1 - 23.4.26",
+    "Advantage Audience": "0",
+    "Individual Setting": "geo: Off",
+    "Publisher Platforms": "facebook",
+    "Facebook Positions": "feed, instream_video, marketplace, story, search, facebook_reels, facebook_reels_overlay, profile_feed",
+    "Device Platforms": "mobile, desktop",
+    "Optimization Goal": "LEAD_GENERATION",
+    "Attribution Spec": "[{\"event_type\":\"CLICK_THROUGH\",\"window_days\":7},{\"event_type\":\"VIEW_THROUGH\",\"window_days\":1}]",
+    "Billing Event": "IMPRESSIONS",
+    "Ad Set Bid Strategy": "Highest volume or value",
+    "Regional Regulated Categories": "VOLUNTARY_VERIFICATION",
+    "Ad Status": "ACTIVE",
+    "Link Description": "⭐️⭐️⭐️⭐️⭐️| 68.258 phụ huynh đã tin tưởng Vuihoc",
+    "Optimize text per person": "No",
+    "Call to Action": "MESSAGE_PAGE",
+    "Additional Custom Tracking Specs": "[]",
+    "Video Retargeting": "No",
+    "Page Welcome Message": "{\"auto_follow_up\":{\"text\":\"Xin chào {{user_first_name}}! Bạn có thắc mắc nào cần trao đổi thêm với chúng tôi không?\"},\"reengagement\":{\"text\":\"Xin chào {{user_first_name}}! Bạn có thắc mắc nào cần trao đổi thêm với chúng tôi không?\",\"include_products\":false},\"reengagement_disabled\":false,\"type\":\"VISUAL_EDITOR\",\"version\":2,\"landing_screen_type\":\"welcome_message\",\"media_type\":\"text\",\"text_format\":{\"customer_action_type\":\"ice_breakers\",\"message\":{\"ice_breakers\":[{\"title\":\"Tư vấn lớp Gia sư Toán 1 kèm 1\"},{\"title\":\"Đăng ký kiểm tra học lực miễn phí Gia sư Toán 1 kèm 1\"},{\"title\":\"Học phí Gia sư Toán 1 kèm 1 và ưu đãi\"}],\"quick_replies\":[],\"text\":\"VUIHOC xin chào ba mẹ {{user_first_name}}, \\nLớp Gia sư Toán 1 kèm 1 tại VUIHOC – Chương trình học cá nhân hóa giúp con tiến bộ nhanh.\\n👉 Học 1 thầy/cô kèm 1 học sinh\\n👉 Giáo trình chuẩn SGK của Bộ\\n👉 Cam kết đầu ra\\n📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ kiểm tra học lực miễn phí nhé!\"}},\"image_format\":{\"customer_action_type\":\"quick_replies\",\"message\":{\"attachment\":{\"type\":\"template\",\"payload\":{\"template_type\":\"generic\",\"elements\":[{\"title\":\"\",\"buttons\":[],\"image_hash\":\"\"}]}},\"quick_replies\":[{\"title\":\"Tôi muốn tìm hiểu thêm\",\"content_type\":\"text\",\"response_type\":\"text\"}],\"text\":\"VUIHOC xin chào ba mẹ {{user_first_name}}, \\nLớp Gia sư Toán 1 kèm 1 tại VUIHOC – Chương trình học cá nhân hóa giúp con tiến bộ nhanh.\\n👉 Học 1 thầy/cô kèm 1 học sinh\\n👉 Giáo trình chuẩn SGK của Bộ\\n👉 Cam kết đầu ra\\n📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ kiểm tra học lực miễn phí nhé!\"}},\"video_format\":{\"customer_action_type\":\"quick_replies\",\"message\":{\"attachment\":{\"type\":\"video\",\"payload\":{\"attachment_id\":\"\"}},\"quick_replies\":[{\"title\":\"Tôi muốn tìm hiểu thêm\",\"content_type\":\"text\",\"response_type\":\"text\"}],\"text\":\"VUIHOC xin chào ba mẹ {{user_first_name}}, \\nLớp Gia sư Toán 1 kèm 1 tại VUIHOC – Chương trình học cá nhân hóa giúp con tiến bộ nhanh.\\n👉 Học 1 thầy/cô kèm 1 học sinh\\n👉 Giáo trình chuẩn SGK của Bộ\\n👉 Cam kết đầu ra\\n📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ kiểm tra học lực miễn phí nhé!\"}},\"user_edit\":true,\"surface\":\"visual_editor_new\",\"ai_generated_icebreaker_toggle_enabled\":false,\"ai_gen_welcome_message_model_version\":\"V1\",\"ai_gen_nudge_model_version\":null,\"nudge_was_ai_generated\":false,\"is_eligible_for_customized_greeting\":false,\"is_user_editing\":false,\"is_eligible_for_leveraging_inbox_faqs\":false,\"ai_gen_conversation_model_version\":\"UNDEFINED\",\"performance_booster_enabled\":true,\"welcome_message_edited\":true,\"has_ai_generated_welcome_message\":false,\"ice_breakers_edited\":true,\"ctm_deprecate_quick_replies_enabled\":false,\"template_id\":\"1416645633606136\",\"auto_follow_up_disabled\":true,\"template_version\":0}",
+    "App Destination": "MESSENGER",
+    "Use Page as Actor": "No"
+  },
+  "dynamic": {
+    "Campaign ID": [
+      "RUNTIME_GENERATED",
+      ""
+    ],
+    "Campaign Name": [
+      "WORKFLOW",
+      "CAMPAIGN_NAME"
+    ],
+    "Campaign Start Time": [
+      "WORKFLOW",
+      "CAMPAIGN_START_TIME"
+    ],
+    "Ad Set ID": [
+      "RUNTIME_GENERATED",
+      ""
+    ],
+    "Ad Set Name": [
+      "WORKFLOW",
+      "AD_SET_NAME"
+    ],
+    "Ad Set Time Start": [
+      "WORKFLOW",
+      "AD_SET_TIME_START"
+    ],
+    "Ad Set Daily Budget": [
+      "WORKFLOW",
+      "AD_SET_DAILY_BUDGET"
+    ],
+    "Link Object ID": [
+      "MASTER_DATA",
+      "PAGE_ID"
+    ],
+    "Link": [
+      "MASTER_DATA",
+      "BASE_LINK"
+    ],
+    "Ad ID": [
+      "RUNTIME_GENERATED",
+      ""
+    ],
+    "Preview Link": [
+      "RUNTIME_GENERATED",
+      ""
+    ],
+    "Ad Name": [
+      "WORKFLOW",
+      "AD_NAME"
+    ],
+    "Title": [
+      "WORKFLOW",
+      "TITLE"
+    ],
+    "Body": [
+      "CATALOG",
+      "BODY"
+    ],
+    "Image Hash": [
+      "WORKFLOW",
+      "IMAGE_HASH"
+    ],
+    "Image File Name": [
+      "WORKFLOW",
+      "IMAGE_FILE_NAME"
+    ],
+    "Creative Type": [
+      "WORKFLOW",
+      "CREATIVE_TYPE"
+    ],
+    "Video ID": [
+      "WORKFLOW",
+      "VIDEO_ID"
+    ],
+    "Video File Name": [
+      "WORKFLOW",
+      "VIDEO_FILE_NAME"
+    ],
+    "Permalink": [
+      "RUNTIME_GENERATED",
+      ""
+    ]
+  },
+  "dailyBudget": 288888,
+  "sourceChecksum": "095d1ab65bd03f39a321e96e4b234c534639cfa3d49b94e692c9905284a41513"
+}
