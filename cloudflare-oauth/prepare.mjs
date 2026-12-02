@@ -51,6 +51,9 @@ crmReplace('</head>','<link rel="stylesheet" href="/pilot-controls.css?v=1"></he
 const inputsAddon=await readFile(resolve(here,'pilot-inputs.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",inputsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('</head>','<link rel="stylesheet" href="/pilot-inputs.css?v=1"></head>');
+const myCdAddon=await readFile(resolve(here,'pilot-my-cd-config.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",myCdAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace('applyBundledConfigFixes()+repairLegacySourceScopes()','applyBundledConfigFixes()+repairLegacySourceScopes()+pilotRepairMyCdWebsiteConfig()');
 const routingAddon=await readFile(resolve(here,'pilot-page-routing.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",routingAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 const pagesAddon=await readFile(resolve(here,'pilot-pages.js'),'utf8');
