@@ -1,0 +1,14 @@
+.mess-welcome-library{display:grid;gap:10px;margin-top:14px}
+.mess-welcome-preset{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border:1px solid #e4e4e7;border-radius:10px;padding:14px}
+.mess-welcome-preset small{display:block;color:#71717a;margin-top:4px}
+.mess-welcome-preset p{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:0}
+.mess-welcome-preset .actions{flex-shrink:0;flex-wrap:wrap}
+.mess-welcome-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1fr);gap:24px}
+.mess-welcome-editor label{display:block;margin-bottom:14px}
+.mess-welcome-editor input,.mess-welcome-editor textarea{display:block;width:100%;margin-top:6px;box-sizing:border-box}
+.mess-welcome-preview{background:#fafafa;border:1px solid #e4e4e7;border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.mess-welcome-preview small{display:block;color:#71717a;margin-bottom:12px}
+.mess-welcome-bubble{white-space:pre-wrap;background:#eceef2;border-radius:12px;padding:14px;line-height:1.5}
+.mess-welcome-buttons{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:14px 0}
+.mess-welcome-buttons span{background:white;border:1px solid #d4d4d8;color:#4f46e5;border-radius:16px;padding:7px 12px;max-width:100%}
+@media(max-width:700px){.mess-welcome-editor{grid-template-columns:1fr}.mess-welcome-preset{flex-direction:column}}

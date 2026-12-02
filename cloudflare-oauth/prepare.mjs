@@ -63,6 +63,12 @@ crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.
 const pagesAddon=await readFile(resolve(here,'pilot-pages.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",pagesAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('</head>','<link rel="stylesheet" href="/pilot-pages.css?v=1"></head>');
+// MESS welcome presets remain separate from Title and existing export templates.
+const messWelcomeAddon=await readFile(resolve(here,'mess-welcome.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",messWelcomeAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+// Initialize after all prior one-time configuration repairs, including Huyen's.
+crmReplace('+pilotRepairHuyenMessConfig();', '+pilotRepairHuyenMessConfig()+messWelcomeInitAll();');
+crmReplace('</head>','<link rel="stylesheet" href="/mess-welcome.css?v=1"></head>');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
@@ -70,6 +76,7 @@ await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'
 await copyFile(resolve(here,'pilot-controls.css'),resolve(out,'pilot-controls.css'));
 await copyFile(resolve(here,'pilot-inputs.css'),resolve(out,'pilot-inputs.css'));
 await copyFile(resolve(here,'pilot-pages.css'),resolve(out,'pilot-pages.css'));
+await copyFile(resolve(here,'mess-welcome.css'),resolve(out,'mess-welcome.css'));
 await copyFile(resolve(here,'LUCIAN-LICENSE.txt'),resolve(out,'LUCIAN-LICENSE.txt'));
 for(const asset of ['excel-preview-worker.js','vendor-exceljs-4.4.0.min.js','EXCELJS-LICENSE.txt'])await copyFile(resolve(root,asset),resolve(out,asset));
 await cp(resolve(here,'pages'),out,{recursive:true});
