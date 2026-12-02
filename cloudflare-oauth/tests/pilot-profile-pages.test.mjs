@@ -8,6 +8,7 @@ const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 const core=scripts.find(match=>/\bid="core"/.test(match[1]))[2];
 const app=scripts.find(match=>match[2].includes('function normalizedFive()'))[2];
 const seed=JSON.parse(scripts.find(match=>/\bid="seed"/.test(match[1]))[2]);
+const routingAddon=readFileSync(new URL('../pilot-page-routing.js',import.meta.url),'utf8');
 function source(name){
   const match=new RegExp('^(?:async )?function '+name+'\\(','m').exec(app);
   assert(match,'Application function missing: '+name);
@@ -24,6 +25,7 @@ function fixture(uid,wid,ch){
   });
   vm.runInContext(core+';var C=SieuCore.default;const _regTokenCache=new WeakMap();',ctx);
   for(const name of ['cleanCodeToken','getRegTokens','profilePageRoutingEnabled','profilePageTypeMatches','profilePageEvidence','profilePageControl','profileSourcePageTypes','mapRawFiveRow','manualPage'])vm.runInContext(source(name),ctx);
+  if(!process.env.PILOT_PAGE_ROUTING_BASELINE)vm.runInContext(routingAddon,ctx);
   return {ctx,reg,who,warehouse,row:label=>ctx.mapRawFiveRow(['TEXT1','Caption','IMAGE1','TEXT1IMAGE1',label],0,warehouse.layout)};
 }
 
@@ -87,3 +89,95 @@ test('manual type correction can change the source group or show all own-profile
   item.override={pageId:'',pageTypeId:''};control=f.ctx.profilePageControl(item).split('</select>')[0];
   for(const p of f.reg.pages)assert(control.includes('value="'+p.pageId+'"'));
 });
+
+for(const uid of ['Mynnh','Huyenbtt']){
+  test(`${uid}: real multiline Sheet labels keep configured compound types`,()=>{
+    const f=fixture(uid,'tieu-hoc','CD'),snapshot=JSON.stringify(f.who);
+    const examples=[
+      ['Page Vuihoc\nPage cô Nhung','Page Vuihoc / Page cô Nhung'],
+      ['Page Vuihoc/ page cô\nLan Anh','Page Vuihoc / Page cô Lan Anh'],
+      ['Page Vuihoc\r\nPage Thầy Tám\r\nPage cô Lan Anh','Page Vuihoc / Page Thầy Tám / Page cô Lan Anh'],
+      ['Page Vuihoc\nPage cô Lan Anh\nPage cô Nhung','Page Vuihoc / Page cô Lan Anh / Page cô Nhung'],
+      ['Page Vuihoc /\nPage cô Nhung','Page Vuihoc / Page cô Nhung'],
+      ['Page Vuihoc Page cô Nhung','Page Vuihoc / Page cô Nhung'],
+      ['Page Vuihoc Page cô Lan Anh Page cô Nhung','Page Vuihoc / Page cô Lan Anh / Page cô Nhung'],
+      ['Page Vuihoc\nCap no media','Page Vuihoc'],
+      ['Page Vuihoc\n(Cap no Media)','Page Vuihoc'],
+      ['Page Vuihoc Cap no media','Page Vuihoc'],
+      ['Page Vuihoc\nPage cô Nhung\nCap no media','Page Vuihoc / Page cô Nhung'],
+    ];
+    for(const [label,expected]of examples){
+      const type=f.reg.pageTypes.find(type=>type.name===expected),row=f.row(label);
+      assert.equal(row.pageRaw,label,'source text preserved');
+      assert.equal(row.companyPage.pageType,type.code,label);
+      const pr=f.ctx.C.resolveRegistryPage(f.reg,row.companyPage);
+      assert.equal(pr.status,'AMBIGUOUS','multiple real Pages still need a choice');
+      assert.match(pr.reason,/Page Type có nhiều Page/,'one group, not multiple conflicting groups');
+      const pages=f.reg.pages.filter(page=>page.isActive&&f.ctx.C.registryPageTypeIds(page).includes(type.typeId));
+      assert.deepEqual(Array.from(pr.candidatePageIds).sort(),pages.map(page=>page.pageId).sort());
+      const item={id:'row',contentCode:'TEXT1',override:{},source:row,pageSelection:pr.selection};
+      const control=f.ctx.profilePageControl(item);
+      assert(control.includes('value="'+type.typeId+'" selected'),'group shown before choosing Page');
+      for(const page of pages){
+        const selected=f.ctx.manualPage({pageId:page.pageId},f.reg,row.companyPage);
+        assert.equal(selected?.pageTypeId,type.typeId,'selecting Page also resolves source type');
+      }
+    }
+    assert.equal(JSON.stringify(f.who),snapshot,'Registry/defaults not rewritten');
+  });
+}
+
+test('normalized labels retain unknown/inactive/ambiguous errors and direct Page evidence',()=>{
+  const f=fixture('Huyenbtt','tieu-hoc','CD');
+  for(const label of ['Page Vuihoc\nPage chưa cấu hình','Page Vuihoc\nCap no media khác']){
+    assert.equal(f.ctx.C.resolveRegistryPage(f.reg,f.row(label).companyPage).status,'UNKNOWN');
+  }
+  const group=f.reg.pageTypes.find(type=>type.name==='Page Vuihoc / Page cô Nhung');
+  group.isActive=false;
+  assert.equal(f.ctx.C.resolveRegistryPage(f.reg,f.row('Page Vuihoc\nPage cô Nhung').companyPage).status,'CONFLICT');
+  group.isActive=true;
+  f.reg.pageTypes.push({...structuredClone(group),typeId:'duplicate',code:'DUPLICATE'});
+  assert.notEqual(f.ctx.C.resolveRegistryPage(f.reg,f.row('Page Vuihoc\nPage cô Nhung').companyPage).status,'RESOLVED');
+  for(const page of f.reg.pages){
+    assert.equal(f.row(page.pageId).companyPage.pageId,page.pageId);
+    assert.equal(f.row(page.name).companyPage.page,page.name);
+  }
+  f.reg.pages.push({pageId:'999999',name:'Special Page name\nPage continuation',aliases:[],isActive:true,pageTypeIds:[f.reg.pageTypes[0].typeId]});
+  const direct=f.row('Special Page name\nPage continuation');
+  assert.equal(direct.companyPage.page,'Special Page name\nPage continuation','explicit Page names take precedence over group normalization');
+  assert.equal(f.ctx.C.resolveRegistryPage(f.reg,direct.companyPage).selection.pageId,'999999');
+});
+
+test('known groups separated in source remain ambiguous if no configured compound type exists',()=>{
+  const f=fixture('Huyenbtt','tieu-hoc','CD'),row=f.row('Page Vuihoc\nPage phụ huynh');
+  assert.equal(f.ctx.C.resolveRegistryPage(f.reg,row.companyPage).status,'AMBIGUOUS');
+  assert.match(f.ctx.C.resolveRegistryPage(f.reg,row.companyPage).reason,/nhiều Page Type/);
+});
+
+test('source normalization does not affect Tho or other warehouse/channel scopes',()=>{
+  const f=fixture('Huyenbtt','tieu-hoc','CD'),label='Page Vuihoc\nCap no media';
+  const original=vm.runInContext('pilotPageOriginalTypeMatches',f.ctx),baseline=()=>original(label,f.reg);
+  for(const [uid,wid,ch]of [['ThoLD','tieu-hoc','CD'],['Huyenbtt','tieu-hoc','MESS'],['Huyenbtt','thcs','CD']]){
+    f.who.id=uid;f.warehouse.id=wid;f.ctx.db.session.channel=ch;
+    assert.deepEqual(Array.from(f.ctx.profilePageTypeMatches(label,f.reg)),Array.from(baseline()));
+  }
+});
+
+test('an already saved catalog is reinterpreted after reload without sync or stored-data migration',()=>{
+  const f=fixture('Huyenbtt','tieu-hoc','CD'),catalog={layout:f.warehouse.layout,rows:[
+    ['LKC862','Caption','', 'LKC862','Page Vuihoc\nCap no media'],
+    ['LKC861','Caption','LKV459','LKC861LKV459','Page Vuihoc\nPage cô Nhung'],
+  ]},before=JSON.stringify(catalog);
+  Object.assign(f.ctx,{workspace:()=>({fiveRows:[]}),sharedCatalog:()=>catalog,scopeKey:()=> 'Huyenbtt|tieu-hoc|CD',registryCacheId:()=>1});
+  vm.runInContext('const _catRowCache=new WeakMap();let _normMemo=null;',f.ctx);
+  for(const name of ['getCachedCatData','normalizedFive'])vm.runInContext(source(name),f.ctx);
+  const rows=f.ctx.normalizedFive();
+  assert.equal(rows.length,2);
+  for(const [i,typeName]of ['Page Vuihoc','Page Vuihoc / Page cô Nhung'].entries()){
+    assert.equal(rows[i].companyPage.pageType,f.reg.pageTypes.find(type=>type.name===typeName).code);
+    assert.equal(f.ctx.C.resolveRegistryPage(f.reg,rows[i].companyPage).status,'AMBIGUOUS');
+  }
+  assert.equal(f.ctx.normalizedFive(),rows,'same-session normalization keeps memoization');
+  assert.equal(JSON.stringify(catalog),before,'raw cached rows unchanged');
+});
+

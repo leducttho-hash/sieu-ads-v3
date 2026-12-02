@@ -51,6 +51,8 @@ crmReplace('</head>','<link rel="stylesheet" href="/pilot-controls.css?v=1"></he
 const inputsAddon=await readFile(resolve(here,'pilot-inputs.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",inputsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('</head>','<link rel="stylesheet" href="/pilot-inputs.css?v=1"></head>');
+const routingAddon=await readFile(resolve(here,'pilot-page-routing.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",routingAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 const pagesAddon=await readFile(resolve(here,'pilot-pages.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",pagesAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('</head>','<link rel="stylesheet" href="/pilot-pages.css?v=1"></head>');
@@ -65,4 +67,5 @@ await copyFile(resolve(here,'LUCIAN-LICENSE.txt'),resolve(out,'LUCIAN-LICENSE.tx
 for(const asset of ['excel-preview-worker.js','vendor-exceljs-4.4.0.min.js','EXCELJS-LICENSE.txt'])await copyFile(resolve(root,asset),resolve(out,asset));
 await cp(resolve(here,'pages'),out,{recursive:true});
 console.log('Prepared isolated OAuth pilot; original index.html unchanged.');
+
 
