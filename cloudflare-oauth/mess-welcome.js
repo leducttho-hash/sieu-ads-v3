@@ -7,17 +7,32 @@ function messWelcomeLegacyRaw(person=user(),warehouse=wh().id){
 }
 function messWelcomeEnsure(person=user(),warehouse=wh().id){
   person.messWelcomeByWarehouseV1??={};
-  if(person.messWelcomeByWarehouseV1[warehouse])return person.messWelcomeByWarehouseV1[warehouse];
+  const existing=person.messWelcomeByWarehouseV1[warehouse],pages=person.registries?.[warehouse]?.pages||[];
+  if(existing){
+    if(existing.version===1){
+      const assignments={},conflicts={};
+      for(const page of pages){
+        const types=page.pageTypeIds?.length?page.pageTypeIds:page.pageTypeId?[page.pageTypeId]:[];
+        const choices=[...new Set(types.map(typeId=>existing.assignments?.[typeId]||''))];
+        if(choices.length===1&&existing.presets.some(preset=>preset.id===choices[0]))assignments[String(page.pageId)]=choices[0];
+        else if(choices.some(Boolean))conflicts[String(page.pageId)]=choices;
+      }
+      existing.legacyTypeAssignments={...existing.assignments};
+      existing.assignments=assignments;existing.migrationConflicts=conflicts;existing.version=2;
+    }
+    return existing;
+  }
   const original={id:'original',name:'Đang dùng',mode:'original',raw:messWelcomeLegacyRaw(person,warehouse),revision:1};
-  const assignments=Object.fromEntries((person.registries?.[warehouse]?.pageTypes||[]).map(type=>[type.typeId,original.id]));
-  return person.messWelcomeByWarehouseV1[warehouse]={version:1,presets:[original],assignments};
+  const assignments=Object.fromEntries(pages.map(page=>[String(page.pageId),original.id]));
+  return person.messWelcomeByWarehouseV1[warehouse]={version:2,presets:[original],assignments,migrationConflicts:{}};
 }
 function messWelcomeInitAll(state=db){
   let count=0;
   for(const person of state.users||[]){
     const warehouses=new Set(Object.keys(person.templates||{}).filter(key=>key.endsWith('|MESS')).map(key=>key.slice(0,-5)));
     for(const warehouse of state.warehouses||[])if(warehouse.channels?.includes('MESS')&&person.registries?.[warehouse.id])warehouses.add(warehouse.id);
-    for(const warehouse of warehouses)if(!person.messWelcomeByWarehouseV1?.[warehouse]){messWelcomeEnsure(person,warehouse);count++;}
+    for(const warehouse of Object.keys(person.messWelcomeByWarehouseV1||{}))warehouses.add(warehouse);
+    for(const warehouse of warehouses)if(!person.messWelcomeByWarehouseV1?.[warehouse]||person.messWelcomeByWarehouseV1[warehouse].version===1){messWelcomeEnsure(person,warehouse);count++;}
   }
   return count;
 }
@@ -56,13 +71,13 @@ function messWelcomePreview(greeting,buttons){
   return `<div class="mess-welcome-preview" aria-label="Xem trước tin nhắn"><small>Xem trước nội dung</small><div class="mess-welcome-bubble">${esc(text||'Lời chào sẽ hiện ở đây…')}</div><div class="mess-welcome-buttons">${buttons.map(title=>`<span>${esc(title)}</span>`).join('')}</div><small>Bố cục minh họa; giữ nguyên biến tên khách trong file xuất.</small></div>`;
 }
 function messWelcomeView(){
-  const state=messWelcomeState(),scope=messWelcomeScope(),types=registry().pageTypes.filter(type=>type.isActive);
+  const state=messWelcomeState(),scope=messWelcomeScope(),pages=registry().pages.filter(page=>page.isActive);
   const options=selected=>`<option value="">Chưa gán mẫu</option>${state.presets.map(preset=>`<option value="${esc(preset.id)}" ${preset.id===selected?'selected':''}>${esc(preset.name)}</option>`).join('')}`;
   return card('Mẫu tin nhắn MESS',`<p class="muted">Riêng ${esc(user().name)} · ${esc(wh().name)}. Title tiếp tục theo loại Page. Mẫu “Đang dùng” giữ thiết lập hiện tại của mẫu xuất.</p><div class="actions">${btn('mess-welcome-new','+ Thêm mẫu',{},'primary')}</div><div class="mess-welcome-library">${state.presets.map(preset=>{
     let fields;try{fields=messWelcomeRead(messWelcomeRaw(preset));}catch{}
     const used=Object.values(state.assignments).filter(id=>id===preset.id).length;
-    return `<article class="mess-welcome-preset"><div><b>${esc(preset.name)}</b><small>${used} loại Page đang dùng${preset.mode==='original'?' · Theo mẫu xuất hiện tại':''}</small><p>${esc(fields?.greeting||'Chưa có lời chào hỗ trợ xem trước.')}</p></div><div class="actions">${btn('mess-welcome-edit','Sửa',{id:preset.id})}${btn('mess-welcome-copy','Nhân bản',{id:preset.id})}${preset.id!=='original'&&!used?btn('mess-welcome-remove','Xóa',{id:preset.id}):''}</div></article>`;
-  }).join('')}</div>`)+card('Gán mẫu cho loại Page',`<p class="muted">Một mẫu có thể dùng cho nhiều loại Page. Thay đổi lựa chọn được lưu ngay.</p><div class="table-wrap"><table><thead><tr><th>Loại Page</th><th>Mẫu tin nhắn</th></tr></thead><tbody>${types.map(type=>`<tr><td>${esc(type.name)}</td><td><select data-mess-welcome-type="${esc(type.typeId)}" data-mess-welcome-scope="${esc(scope)}" aria-label="Mẫu tin nhắn cho ${esc(type.name)}">${options(state.assignments[type.typeId])}</select></td></tr>`).join('')}</tbody></table></div>${!types.length?'<p>Thêm và lưu loại Page tại mục Page trước khi gán mẫu.</p>':''}`);
+    return `<article class="mess-welcome-preset"><div><b>${esc(preset.name)}</b><small>${used} Page đang dùng${preset.mode==='original'?' · Theo mẫu xuất hiện tại':''}</small><p>${esc(fields?.greeting||'Chưa có lời chào hỗ trợ xem trước.')}</p></div><div class="actions">${btn('mess-welcome-edit','Sửa',{id:preset.id})}${btn('mess-welcome-copy','Nhân bản',{id:preset.id})}${preset.id!=='original'&&!used?btn('mess-welcome-remove','Xóa',{id:preset.id}):''}</div></article>`;
+  }).join('')}</div>`)+card('Gán mẫu cho Page',`<p class="muted">Mỗi Page chọn một mẫu; nhiều Page có thể dùng chung mẫu. Thay đổi lựa chọn được lưu ngay.</p><div class="table-wrap"><table><thead><tr><th>Page</th><th>Mẫu tin nhắn</th></tr></thead><tbody>${pages.map(page=>`<tr><td>${esc(page.name)}<small class="muted"> · ID ${esc(page.pageId)}</small>${state.migrationConflicts?.[String(page.pageId)]?'<p class="muted">Các loại của Page này đang dùng mẫu khác nhau. Chọn lại một mẫu cho Page.</p>':''}</td><td><select data-mess-welcome-page="${esc(page.pageId)}" data-mess-welcome-scope="${esc(scope)}" aria-label="Mẫu tin nhắn cho ${esc(page.name)}">${options(state.assignments[String(page.pageId)])}</select></td></tr>`).join('')}</tbody></table></div>${!pages.length?'<p>Thêm và lưu Page tại mục Page trước khi gán mẫu.</p>':''}`);
 }
 function messWelcomeOpen(presetId,copy=false){
   const state=messWelcomeState(),preset=state.presets.find(preset=>preset.id===presetId);
@@ -85,21 +100,21 @@ function messWelcomeCommit(draft=messWelcomeEditor){
   if(prior)state.presets[state.presets.indexOf(prior)]=preset;else state.presets.push(preset);
   save();messWelcomeEditor=null;return preset;
 }
-function messWelcomeAssign(typeId,presetId,scope=messWelcomeScope()){
+function messWelcomeAssign(pageId,presetId,scope=messWelcomeScope()){
   if(scope!==messWelcomeScope()||db.session.channel!=='MESS')throw Error('Hồ sơ hoặc Kho đã đổi.');
-  const state=messWelcomeState();if(!registry().pageTypes.some(type=>type.isActive&&type.typeId===typeId))throw Error('Loại Page không còn hoạt động.');
+  const state=messWelcomeState();pageId=String(pageId);if(!registry().pages.some(page=>page.isActive&&String(page.pageId)===pageId))throw Error('Page không còn hoạt động.');
   if(presetId&&!state.presets.some(preset=>preset.id===presetId))throw Error('Mẫu không còn tồn tại.');
-  state.assignments[typeId]=presetId;save();
+  state.assignments[pageId]=presetId;delete state.migrationConflicts?.[pageId];save();
 }
 function messWelcomeApply(result){
   if(db.session.channel!=='MESS')return result;
   const state=messWelcomeState(),errors=[...result.errors],diagnostics=[];let changed=false;
   const rows=result.rows.map((row,index)=>{
-    const item=result.items[index],typeId=item?.pageSelection?.pageTypeId;
-    if(!typeId)return row;
-    const preset=state.presets.find(preset=>preset.id===state.assignments[typeId]);
-    if(!preset){errors.push('Dòng '+(index+1)+': Loại Page chưa gán mẫu tin nhắn MESS. Vào Cấu hình → Tin nhắn MESS.');return row;}
-    diagnostics.push({entryIndex:index,presetId:preset.id,presetName:preset.name});
+    const item=result.items[index],pageId=item?.pageSelection?.pageId;
+    if(!pageId)return row;
+    const preset=state.presets.find(preset=>preset.id===state.assignments[String(pageId)]);
+    if(!preset){errors.push('Dòng '+(index+1)+': Page chưa gán mẫu tin nhắn MESS. Vào Cấu hình → Tin nhắn MESS.');return row;}
+    diagnostics.push({entryIndex:index,pageId:String(pageId),presetId:preset.id,presetName:preset.name});
     if(preset.mode==='original')return row;
     try{if(!messWelcomeRead(preset.raw).greeting.trim())throw Error('Lời chào trống');}catch{errors.push('Dòng '+(index+1)+': Mẫu tin nhắn “'+preset.name+'” không hợp lệ.');return row;}
     changed=true;return {...row,'Page Welcome Message':preset.raw};
@@ -120,7 +135,7 @@ settingsView=function(...values){
 const messWelcomeOriginalConfigNav=configNav;
 configNav=function(...values){const html=messWelcomeOriginalConfigNav(...values);return db.session.channel==='MESS'?html.replace('</div>',btn('simple-config','Tin nhắn MESS',{tab:'mess-welcome'},ui.simpleConfig==='mess-welcome'?'active':'')+'</div>'):html;};
 const messWelcomeOriginalRegistryView=simpleRegistryView;
-simpleRegistryView=function(...values){const html=messWelcomeOriginalRegistryView(...values);return db.session.channel==='MESS'?html+card('Lời chào theo loại Page',`<p>Thêm, nhân bản và gán mẫu tin nhắn tại đây. Title vẫn chỉnh ở bảng loại Page phía trên.</p>${btn('simple-config','Mở mẫu tin nhắn MESS',{tab:'mess-welcome'})}`):html;};
+simpleRegistryView=function(...values){const html=messWelcomeOriginalRegistryView(...values);return db.session.channel==='MESS'?html+card('Lời chào theo Page',`<p>Thêm, nhân bản và gán mẫu tin nhắn cho từng Page tại đây. Title vẫn chỉnh ở bảng loại Page phía trên.</p>${btn('simple-config','Mở mẫu tin nhắn MESS',{tab:'mess-welcome'})}`):html;};
 const messWelcomeOriginalPerform=perform;
 perform=async function(action,a={},...rest){
   if(typeof action!=='string'||!action.startsWith('mess-welcome-'))return messWelcomeOriginalPerform(action,a,...rest);
@@ -142,6 +157,6 @@ document.addEventListener('input',event=>{
   if(preview)preview.innerHTML=messWelcomePreview(draft.greeting,draft.buttons.split(/\r?\n/).map(title=>title.trim()).filter(Boolean));
 });
 document.addEventListener('change',event=>{
-  const typeId=event.target.dataset?.messWelcomeType;if(!typeId)return;
-  safely(()=>{messWelcomeAssign(typeId,event.target.value,event.target.dataset.messWelcomeScope);render();});
+  const pageId=event.target.dataset?.messWelcomePage;if(!pageId)return;
+  safely(()=>{messWelcomeAssign(pageId,event.target.value,event.target.dataset.messWelcomeScope);render();});
 });
