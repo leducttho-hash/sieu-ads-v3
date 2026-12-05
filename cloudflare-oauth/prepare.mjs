@@ -77,6 +77,11 @@ const huyenTargetingPolicy=JSON.parse(await readFile(resolve(here,'huyen-mess-ta
 const huyenTargetingAddon=await readFile(resolve(here,'pilot-huyen-mess-targeting.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_HUYEN_MESS_TARGETING='+JSON.stringify(huyenTargetingPolicy)+';\n'+huyenTargetingAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('+messWelcomeInitAll();', '+messWelcomeInitAll()+pilotRepairHuyenMessTargeting();');
+// Daily MESS reuses the existing Daily permalink input and bulk-copy action.
+// No new mapping, storage, report or export behavior is introduced.
+crmReplace("daily-inputs daily-catalog-only ${isMess?'':'daily-links-split'}", 'daily-inputs daily-catalog-only daily-links-split');
+crmReplace("${isMess?'':card('2. Link bài viết · Ad Name | Permalink',", "${card('2. Link bài viết · Ad Name | Permalink',");
+crmReplace("${isMess?'':btn('copy-posts',`Copy Link (${rows.filter(x=>x.selected&&x.postPermalink).length}/${selected})`,{},'outline-strong')}", "${btn('copy-posts',`Copy Link (${rows.filter(x=>x.selected&&x.postPermalink).length}/${selected})`,{},'outline-strong')}");
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
