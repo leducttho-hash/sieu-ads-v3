@@ -11,9 +11,9 @@ const PILOT_MY_CD_WEBSITE_FIELDS=Object.freeze({
   'Optimized Event':'COMPLETE_REGISTRATION',
   'Conversion Tracking Pixels':'tp:885764915601470'
 });
-function pilotRepairMyCdWebsiteConfig(state=db){
+function pilotRepairMyCdWebsiteConfig(state=db,markerKey='pilotCdWebsiteFixV1',version=1){
   const person=state.users?.find(person=>person.id==='Mynnh'),scope='tieu-hoc|CD';
-  if(!person||person.pilotCdWebsiteFixV1?.version===1)return 0;
+  if(!person||person[markerKey]?.version===version)return 0;
   const active=person.templates?.[scope]||SEED.users.find(person=>person.id==='Mynnh')?.templates?.[scope];
   if(!Array.isArray(active?.payload?.fields))return 0;
   const snapshot={active:clone(person.templates?.[scope]||null),draft:clone(person.templateDrafts?.[scope]||null),test:clone(person.templateTests?.[scope]||null),buildEdits:{}};
@@ -42,7 +42,7 @@ function pilotRepairMyCdWebsiteConfig(state=db){
       if(Object.keys(previous).length)(snapshot.buildEdits[key]??={})[id]=previous;
     }
   }
-  person.pilotCdWebsiteFixV1={version:1,at:new Date().toISOString(),before:snapshot};
+  person[markerKey]={version,at:new Date().toISOString(),before:snapshot};
   person.localVersion=(person.localVersion||1)+1;
   return 1;
 }

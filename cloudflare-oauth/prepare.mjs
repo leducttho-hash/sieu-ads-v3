@@ -69,6 +69,10 @@ crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.
 // Initialize after all prior one-time configuration repairs, including Huyen's.
 crmReplace('+pilotRepairHuyenMessConfig();', '+pilotRepairHuyenMessConfig()+messWelcomeInitAll();');
 crmReplace('</head>','<link rel="stylesheet" href="/mess-welcome.css?v=1"></head>');
+// My explicitly approved website/pixel/registration settings for ADS and Scale.
+const myCdExportAddon=await readFile(resolve(here,'pilot-my-cd-export.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",myCdExportAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace('+pilotRepairMyCdWebsiteConfig()', '+pilotRepairMyCdWebsiteConfig()+pilotRepairMyCdWebsiteExportsV2()');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
