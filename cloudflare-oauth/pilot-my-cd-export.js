@@ -43,3 +43,18 @@ scaleData=function(...args){
     generatedRows:pilotMyCdWebsiteRows(result.generatedRows||[],settings.values),
     exportRows:canExport?pilotMyCdWebsiteRows(result.exportRows||[],settings.values):[],errors:[...new Set(errors)],canExport};
 };
+// The actual export action performs a second clone-integrity check. Permit only
+// the approved conversion exception there; retain every other original check.
+const pilotMyCdOriginalScaleIntegrity=C.validateScaleCdOutputAgainstSources;
+C.validateScaleCdOutputAgainstSources=function(source,requests,rows){
+  const failures=pilotMyCdOriginalScaleIntegrity(source,requests,rows);
+  if(!pilotMyCdWebsiteScope())return failures;
+  const settings=pilotMyCdWebsiteSettings();
+  if(settings.errors.length)return [...failures,{adId:'',copyIndex:0,differences:[{field:'My CĐ configuration',error:settings.errors.join(' | ')}]}];
+  const remaining=failures.map(failure=>({...failure,differences:failure.differences.filter(diff=>!Object.prototype.hasOwnProperty.call(settings.values,diff.field))})).filter(failure=>failure.differences.length);
+  for(const [index,row]of rows.entries()){
+    const differences=Object.entries(settings.values).filter(([field,value])=>String(row[field]??'')!==value).map(([field,value])=>({field,sourceValue:value,outputValue:row[field]}));
+    if(differences.length)remaining.push({adId:String(row['Ad ID']||''),copyIndex:index+1,outputCampaignName:String(row['Campaign Name']||''),differences});
+  }
+  return remaining;
+};

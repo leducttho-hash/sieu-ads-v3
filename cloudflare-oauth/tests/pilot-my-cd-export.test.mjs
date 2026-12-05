@@ -69,6 +69,25 @@ test('different source ads retain their own budgets, audiences and media after b
   const batch=f.context.C.buildScaleCdBatch(source,[...source.rowsByAdId.keys()].map(adId=>({adId,count:1,sourceLine:1})),new Date('2026-12-05T03:00:00Z'));f.setScale({...batch,headers,source});const result=f.context.scaleData();assert.equal(result.canExport,true);
   for(const [i,original]of [row,other].entries())for(const field of ['Campaign Daily Budget','Excluded Custom Audiences','Image Hash','Title','Body'])assert.equal(result.exportRows[i][field],original[field]);
 });
+test('the real last export integrity gate accepts the approved seven-field conversion exception',()=>{
+  const f=fixture();f.upgrade();const {output}=scaleSource(f),result=f.context.scaleData();
+  const failures=f.context.C.validateScaleCdOutputAgainstSources(output.source,[{adId:[...output.source.rowsByAdId.keys()][0],count:2,sourceLine:1}],result.exportRows);
+  assert.equal(failures.length,0,'approved normalization must survive the final export gate, not just preview');
+});
+test('the final gate still rejects audience, budget, creative and unapproved conversion changes',()=>{
+  const f=fixture();f.upgrade();const {output}=scaleSource(f),result=f.context.scaleData(),requests=[{adId:[...output.source.rowsByAdId.keys()][0],count:2,sourceLine:1}];
+  for(const [field,value]of Object.entries({'Age Max':'65','Excluded Custom Audiences':'tampered audience','Campaign Daily Budget':'1',Body:'tampered body','Image Hash':'tampered hash','Destination Type':'WEBSITE_AND_APP','Conversion Tracking Pixels':'tp:123456'})){
+    const tampered=plain(result.exportRows);tampered[0][field]=value;
+    assert(f.context.C.validateScaleCdOutputAgainstSources(output.source,requests,tampered).length>0,field);
+  }
+});
+test('actual export action case reaches serialization with approved settings and untouched audiences',async()=>{
+  const f=fixture();f.upgrade();const {output,row}=scaleSource(f);output.requests=[{adId:[...output.source.rowsByAdId.keys()][0],count:2,sourceLine:1}];let captured;
+  const app=scripts.find(s=>s[2].includes('function normalizedFive()'))[2],action=app.split('\n').find(line=>line.startsWith("case 'save-build':case 'export-build':case 'copy-build':"));assert(action);
+  Object.assign(f.context,{workspace:()=>({}),exportFileName:()=> 'scale.xlsx',activeTemplate:()=>f.person().templates['tieu-hoc|CD'],exportXlsx:async(headers,rows)=>captured={headers:plain(headers),rows:plain(rows)}});
+  vm.runInContext('async function testExportAction(action,a){const u=user(),ws=workspace();switch(action){'+action+'}}',f.context);
+  await f.context.testExportAction('export-build',{kind:'scale'});assert(captured);for(const copy of captured.rows){assert.equal(copy['Destination Type'],'WEBSITE');assert.equal(copy['Age Max'],row['Age Max']);assert.equal(copy['Excluded Custom Audiences'],row['Excluded Custom Audiences']);}
+});
 for(const [user,warehouse,channel]of [['Mynnh','tieu-hoc','MESS'],['Mynnh','gia-su-toan-khtn','CD'],['Huyenbtt','tieu-hoc','CD'],['ThoLD','thcs','CD']])test('unrelated scope stays byte-equivalent: '+[user,warehouse,channel].join('/'),()=>{
   const f=fixture();f.upgrade();const {output}=scaleSource(f);Object.assign(f.db.session,{user,warehouse,channel});const before=JSON.stringify(f.db);
   assert.equal(f.context.buildData(),f.build);assert.equal(f.context.scaleData(),output);assert.equal(JSON.stringify(f.db),before);
