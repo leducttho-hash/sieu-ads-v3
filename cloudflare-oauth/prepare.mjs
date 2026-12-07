@@ -77,6 +77,17 @@ const huyenTargetingPolicy=JSON.parse(await readFile(resolve(here,'huyen-mess-ta
 const huyenTargetingAddon=await readFile(resolve(here,'pilot-huyen-mess-targeting.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_HUYEN_MESS_TARGETING='+JSON.stringify(huyenTargetingPolicy)+';\n'+huyenTargetingAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('+messWelcomeInitAll();', '+messWelcomeInitAll()+pilotRepairHuyenMessTargeting();');
+// Durable CRM/Meta merge pairs: clearing a report cannot clear configuration.
+const savedMergesAddon=await readFile(resolve(here,'pilot-saved-merges.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",savedMergesAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+const reportFactory=html.match(/^function report\(\)\{return (db\.reports\[key\(db\.session\.user,db\.session\.channel\)\]\?\?=.*);\}$/m)?.[0];
+if(!reportFactory)throw Error('Saved merge report factory changed');
+crmReplace(reportFactory,reportFactory.replace('return db.reports','const r=db.reports').replace(/;\}$/, ';return pilotBindSavedMerges(r);}'));
+crmReplace('r.mappings={...r.mappings,...Object.fromEntries(m.pairs.map(p=>[p.crm,p.meta]))};','pilotSetSavedMerges(r,{...r.mappings,...Object.fromEntries(m.pairs.map(p=>[p.crm,p.meta]))});');
+crmReplace('r.mappings=before;reportCache=null;', 'pilotSetSavedMerges(r,before);reportCache=null;');
+crmReplace('db.reports[key(u.id,p.channel)]=clone(p.report);', 'pilotRestoreReportWithMerges(p.report);');
+crmReplace('db.reports[key(u.id,db.session.channel)]=clone(c.report);', 'pilotRestoreReportWithMerges(c.report);');
+crmReplace('db.reports[key(user().id,db.session.channel)]=clone(data.data);', 'pilotRestoreReportWithMerges(data.data);');
 // Daily MESS reuses the existing Daily permalink input and bulk-copy action.
 // No new mapping, storage, report or export behavior is introduced.
 crmReplace("daily-inputs daily-catalog-only ${isMess?'':'daily-links-split'}", 'daily-inputs daily-catalog-only daily-links-split');
