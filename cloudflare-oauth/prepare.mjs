@@ -77,6 +77,24 @@ const huyenTargetingPolicy=JSON.parse(await readFile(resolve(here,'huyen-mess-ta
 const huyenTargetingAddon=await readFile(resolve(here,'pilot-huyen-mess-targeting.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_HUYEN_MESS_TARGETING='+JSON.stringify(huyenTargetingPolicy)+';\n'+huyenTargetingAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('+messWelcomeInitAll();', '+messWelcomeInitAll()+pilotRepairHuyenMessTargeting();');
+// Tho GS MESS setup is independent of his existing THCS and MOET settings.
+html=html.replace(/\buser\(\)\.config\b/g,'pilotScopedConfig()');
+html=html.replace(/\buser\(\)\.(masterDraft|master)\b/g,'pilotScopedConfigOwner().$1');
+// Route only existing configuration actions, never migrations or profile identity.
+html=html.replace(/^case [^\n]+/gm,line=>line.replace(/\bu\.(configHistory|config|draft|masterDraft|master)\b/g,'pilotScopedConfigOwner().$1'));
+crmReplace('(u.configHistory||[])','(pilotScopedConfigOwner().configHistory||[])');
+html=html.replace(/fingerprint\(u\.config\)/g,'fingerprint(pilotScopedConfig())');
+const thoGsAddon=await readFile(resolve(here,'pilot-tho-gs.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoGsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace('+pilotRepairHuyenMessTargeting();', '+pilotRepairHuyenMessTargeting()+pilotInitThoGs();');
+// Config reads and drafts resolve by scope; raw profiles remain backup-safe objects.
+crmReplace('function configDraft(){return user().draft??=clone(pilotScopedConfig());}', 'function configDraft(){const setup=pilotThoGsSetup();return setup?(setup.draft??=clone(setup.config)):(user().draft??=clone(pilotScopedConfig()));}');
+crmReplace("workflow:user().workflowDrafts[db.session.channel]??=clone(user().workflows[db.session.channel]||C[db.session.channel==='CD'?'DEFAULT_OPS_WORKFLOW_CD':'DEFAULT_OPS_WORKFLOW_MESS'])", "workflow:pilotScopedWorkflowDraft()");
+crmReplace("if(['Mynnh','Huyenbtt'].includes(user().id)&&((wh().id==='tieu-hoc'&&db.session.channel==='CD')||(wh().id==='gia-su-toan-khtn'&&db.session.channel==='MESS')))o.companyPage", "if(profilePageRoutingEnabled())o.companyPage");
+crmReplace("function profilePageRoutingEnabled(){return ['Mynnh','Huyenbtt'].includes(user().id)", "function profilePageRoutingEnabled(){return pilotThoGsSetup()||['Mynnh','Huyenbtt'].includes(user().id)");
+crmReplace("user().workflows?.MESS?.dailyBudget", "pilotScopedWorkflow()?.dailyBudget");
+crmReplace("user().workflows.MESS?.startTime", "pilotScopedWorkflow()?.startTime");
+crmReplace("$('#scope-label').textContent=u.config.nameCode+", "$('#scope-label').textContent=pilotScopedConfig().nameCode+");
 // Durable CRM/Meta merge pairs: clearing a report cannot clear configuration.
 const savedMergesAddon=await readFile(resolve(here,'pilot-saved-merges.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",savedMergesAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
