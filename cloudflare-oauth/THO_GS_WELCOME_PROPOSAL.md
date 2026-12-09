@@ -1,12 +1,10 @@
-# Đề xuất lời chào GS MESS của Thọ · 09/12/2026
+# Lời chào GS MESS của Thọ · triển khai 09/12/2026
 
-Trạng thái: phương án để xem xét, CHƯA áp dụng thay đổi cách gán hoặc nội dung lời chào. Lượt hiện tại chỉ thiết lập Page 3 môn sang Page ID 728323133706364.
+Trạng thái: người dùng đã duyệt triển khai gán theo loại Page, giữ nguyên nội dung lời chào trong file, bao gồm câu “hơn 91% phụ huynh Việt Nam tin tưởng và lựa chọn”. Chỉ thay tên ví dụ “ĐôLa” bằng biến tên khách đang dùng. Phạm vi duy nhất: `ThoLD / gia-su-toan-khtn / MESS`.
 
-## Cách chọn mẫu
+## Quy tắc
 
-Giữ nguyên thư viện mẫu hiện có. Với riêng Thọ / kho GIA SƯ TOÁN - KHTN / MESS, đề xuất đổi bảng “Gán mẫu cho Page” thành “Gán mẫu theo loại Page”. Mỗi loại chọn một mẫu bằng dropdown, có thể mở xem trước/sửa mẫu. Một mẫu dùng cho nhiều loại được.
-
-| Loại Page của dòng Daily | Mẫu đề xuất |
+| Loại Page đã chọn của dòng Daily | Mẫu |
 |---|---|
 | Page 3 môn | GS 3 môn |
 | Toán KHTN Page chung | GS 3 môn |
@@ -14,24 +12,39 @@ Giữ nguyên thư viện mẫu hiện có. Với riêng Thọ / kho GIA SƯ TO�
 | Page Toán - KHTN 1 kèm 1 | GS Toán - KHTN 1 kèm 1 |
 | Page Toán | GS Toán tổng quát |
 
-Bốn mẫu cho năm loại. Loại Page Toán - KHTN 1 kèm 1 chưa có trong bộ clone ban đầu; cần thêm riêng khi triển khai phương án, với danh sách Page được phép xác định rõ theo cấu hình đã chốt.
+- Bốn mẫu dùng cho năm loại; chỉnh mẫu GS 3 môn cập nhật cả hai loại đang cùng gán mẫu đó.
+- Lấy type ID đã xác nhận trên dòng, kiểm tra Page Facebook còn hoạt động và còn thuộc loại đó, rồi chọn preset theo type ID. Không dò K1/GM/GMK1 để đoán lời chào. Không dùng Page-level fallback trong phạm vi này.
+- Thiếu loại, sai membership, loại/Page bị tắt, mẫu chưa gán, JSON lỗi hoặc thiếu ba nút đều chặn xuất dòng đó. Không coi mẫu mặc định cũ là lời chào đã xác nhận.
+- Gán mẫu theo loại lưu ngay. Chỉnh/nhân bản mẫu dùng thư viện hiện có; GS MESS yêu cầu đúng ba nút gợi ý. Mẫu đang được gán không được xóa.
+- Trong Xuất Ads có nút “Xem lời chào”: chọn dòng để xem Page, loại, mẫu, nội dung và ba nút từ chính payload chuẩn bị xuất. Bản xem trước thay biến tên bằng [Tên khách]; XLSX giữ nguyên biến.
+- Title quảng cáo tiếp tục cơ chế hiện tại. Không sửa tên/mã camp THOLD, ngân sách, tệp, Body, media, Scale, báo cáo, OAuth hoặc quyền Google.
 
-Khi xuất: kiểm tra Page Facebook được chọn còn thuộc loại Page đó → lấy mẫu đã gán cho đúng type ID của dòng → xuất Page Welcome Message. Cùng Page Facebook, loại khác nhau có thể cho lời chào khác nhau.
+## Dữ liệu và nâng cấp
 
-Cột Page trong kho là bằng chứng loại. K1/GM/GMK1 giữ vai trò nhận diện mã/sản phẩm; không thêm bộ luật dò hậu tố để đoán mẫu. GM có thể xuất hiện ở hai loại Page nhưng cả hai đều dùng GS 3 môn.
+`pilotInitThoGsTypeWelcome` chạy một lần sau khởi tạo GS và sửa Page 3 môn. Nó giữ nguyên các preset và assignments theo Page cũ, thêm bốn preset custom mới, bật `assignmentMode: PAGE_TYPE` và ghi `typeAssignments` trong cấu hình welcome của đúng kho này. Marker `pilotThoGsTypeWelcomeV1` lưu bản trước gồm thư viện welcome, active registry và registry draft. Có marker thì không ghi đè chỉnh sửa sau này; khôi phục backup hiện tại giữ mapping/preset đã sửa.
 
-Nếu loại chưa được chọn, không còn hoạt động, không thuộc Page đã chọn hoặc chưa có mẫu hợp lệ: hiện cảnh báo ngay tại dòng và yêu cầu chọn, không âm thầm quay về mẫu 1 kèm 1 của Page. Title quảng cáo tiếp tục theo cơ chế loại Page hiện có, độc lập với lời chào.
+Loại mới Toán - KHTN 1 kèm 1 lấy Title khởi tạo từ loại Toán 1 kèm 1 đang có. Bốn Page được phép dùng loại mới là các ID người dùng đã nêu trong file:
 
-## Nội dung dự thảo
+- `107782810582724` — Gia Sư Toán Nhóm Nhỏ - Học Kèm Với Giáo Viên Chuyên
+- `728323133706364` — Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện
+- `621803714346488` — Giỏi Toàn Diện Lý - Hóa - Sinh Cùng Gia Sư Vuihoc
+- `175059809334230` — Vuihoc Tutor - Gia Sư Toán Online 1 kèm 1
 
-Dựa theo file người dùng gửi. Giữ biến `{{user_first_name}}` đang dùng trong template thay cho tên khách minh họa “ĐôLa”. Phần “Câu hỏi và câu trả lời” được cấu hình thành ba nút gợi ý, không chèn nguyên nhãn này vào đoạn chào.
+Chỉ bổ sung membership của loại mới cho bốn Page này; Page đã có giữ nguyên tên, trạng thái và các membership khác. Page chưa có được thêm với loại mới. Không viết lại các gán loại Page cũ. Registry draft hợp lệ được bổ sung tương ứng, giữ các chỉnh sửa khác; loại mới đã có trong draft được giữ ID.
+
+My, Huyền và Thọ THCS/MOET tiếp tục giao diện và cơ chế theo Page như cũ. Không đổi dữ liệu của các scope đó. Không sửa root index; tích hợp qua prepare của Pilot.
+
+## Nguồn nội dung đã duyệt
+
+File: `cấu hình gs toán thold.xlsx`, SHA-256 `c798ca10435f475a3b40ae59d80bb8daeafbb66e082f2ec6cf5614731947e4cb`.
+Nội dung dưới đây lấy từ G11–G14, giữ lời văn và tỷ lệ 91%. Nhãn “Câu hỏi và câu trả lời” và chú thích loại Page trong file không chèn vào lời chào/nút.
 
 ### GS 3 môn
 
-Chào ba mẹ {{user_first_name}}! Lớp Gia Sư 3 môn Toán - Tiếng Anh - KHTN:
+Chào ba mẹ {{user_first_name}}! Lớp Gia Sư 3 môn Toán-Tiếng Anh-KHTN:
 ✨ Lộ trình cá nhân hóa - Giáo trình bám sát SGK của Bộ
-✨ Giáo viên chuyên môn cao - Cam kết đầu ra bằng văn bản
-👉 Ba mẹ đăng ký cho con tham gia vui lòng để lại SĐT. Nếu chưa tiện nghe máy, ba mẹ để lại số Zalo để thầy cô hỗ trợ nhé!
+✨ Giáo viên chuyên môn cao => Cam kết đầu ra bằng văn bản
+👉 Ba mẹ đký cho con tham gia để lại SĐT, nếu ba mẹ không tiện nghe máy thì để lại số zalo, thầy cô sẽ liên hệ sớm ạ!
 
 Nút gợi ý:
 - Khóa gia sư Toán
@@ -68,8 +81,7 @@ Nút gợi ý:
 
 ### GS Toán tổng quát
 
-VUIHOC xin chào ba mẹ {{user_first_name}}!
-Lớp Gia sư Toán Online tại VUIHOC:
+Vuihoc xin chào ba mẹ {{user_first_name}}! Lớp Gia sư Toán Online tại Vuihoc - Tự hào chất lượng được hơn 91% phụ huynh Việt Nam tin tưởng và lựa chọn:
 👉 Giáo trình chuẩn SGK của Bộ
 👉 Cam kết đầu ra
 📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ con tham gia kiểm tra học lực miễn phí nhé!
@@ -79,15 +91,6 @@ Nút gợi ý:
 - Đăng ký kiểm tra học lực miễn phí
 - Học phí và ưu đãi
 
-Bản đề xuất rút gọn câu “hơn 91% phụ huynh Việt Nam…” do file chưa kèm nguồn của tỷ lệ này. Chỉ là nội dung dự thảo, không thay nội dung đang chạy.
+## Kiểm tra
 
-## Phạm vi nếu được triển khai
-
-- Chỉ Thọ / GS / MESS; My/Huyền và Thọ THCS/MOET giữ nguyên cách gán.
-- Không thêm API, quyền Google hay thay cách lấy Kho.
-- Giữ các mẫu/assignments cũ trong bản sao cấu hình; không mất chỉnh sửa sau reload, backup/restore hoặc đổi scope.
-- Không thay ngân sách, tệp, nội dung quảng cáo, media, mã/campaign owner THOLD, Title hoặc logic Scale.
-
-## Nghiệm thu dự kiến
-
-Cùng một Page dùng hai loại phải xuất được hai lời chào khác nhau. Hai loại 3 môn phải dùng cùng mẫu; các nút gợi ý và biến tên khách giữ nguyên trong XLSX. Kiểm tra thiếu loại/mẫu, đổi Page, lưu/sửa mẫu, tải lại, backup/restore và chuyển qua lại giữa các hồ sơ. Đối chiếu byte dữ liệu của các scope ngoài phạm vi.
+Kiểm tra cùng Page dùng các loại khác nhau; hai loại chia sẻ một mẫu; loại mới và bốn Page; lỗi thiếu/sai loại/mẫu; giữ dữ liệu gốc ngoài phạm vi; sửa/gán/nhân bản/xóa; lưu/tải lại/khôi phục; xem trước và XLSX đọc lại. Kiểm tra serialize bằng cùng realm JavaScript cho exporter và ExcelJS để mô phỏng môi trường trình duyệt chính xác. Các kiểm tra mã và file không thay thế bước xem bản nháp nhập vào Meta; không đăng quảng cáo tự động.

@@ -10,11 +10,11 @@ const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)],s
 const app=scripts.find(s=>s[2].includes('function normalizedFive()'))[2],plain=v=>JSON.parse(JSON.stringify(v)),wid='gia-su-toan-khtn',sk=wid+'|MESS';
 function fixture({migrate=true,generated=true}={}){
  const raw=generated?app:[...root.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)].find(s=>s[2].includes('function normalizedFive()'))[2];
- const element={addEventListener(){},classList:{toggle(){},remove(){},add(){}},style:{setProperty(){}},dataset:{},querySelector(){return null;},querySelectorAll(){return [];},getBoundingClientRect(){return {width:1000};},textContent:'',innerHTML:''};
- const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element};
+ const element={addEventListener(){},classList:{toggle(){},remove(){},add(){}},style:{setProperty(){}},dataset:{},querySelector(){return null;},querySelectorAll(){return [];},getBoundingClientRect(){return {width:1000};},showModal(){},close(){},focus(){},textContent:'',innerHTML:''};
+ const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element,createElement:()=>({innerHTML:'',content:{querySelectorAll:()=>[],querySelector:()=>null}})};
  const context=vm.createContext({document,window:{addEventListener(){},SieuGoogleBackend:{clientId:''}},structuredClone,crypto:{randomUUID},console,URL,Blob,TextEncoder,TextDecoder,performance,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:()=>{},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},matchMedia:()=>({matches:false})});
  let code=raw.replace(/^\(async\(\)=>\{await (?:window\.SieuGoogleBackend\.ready;await )?initDisk\(\);.*$/m,'');
- const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
+ const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
  code=code.replace(/\}\)\(\);\s*$/,expose+'})();');vm.runInContext(core+'\n'+code,context);
  const api=context.window.testApp;api.repair();if(migrate)api.init();return {...api,api,context,db:api.db,person:id=>api.db.users.find(u=>u.id===id),scope:(u='ThoLD',w=wid,ch='MESS')=>Object.assign(api.db.session,{user:u,warehouse:w,channel:ch})};
 }
@@ -138,5 +138,107 @@ test('Page replacement preserves every welcome preset byte and inherits only the
 test('missing profile or ambiguous/missing target type delays the correction without partial writes; startup runs after GS initialization',()=>{
  const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),before);
  f.init();const target=f.person('ThoLD');target.registries[wid].pageTypes=target.registries[wid].pageTypes.filter(t=>t.typeId!==threeType);const missing=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),missing);
- assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage();'));
+ assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome();'));
+});
+
+const welcomePolicy=JSON.parse(readFileSync(new URL('../tho-gs-welcome-policy.json',import.meta.url),'utf8'));
+function typeWelcomeFixture(){const f=fixture();f.setupThreeSubjectsPage();f.initTypeWelcome();f.scope();return f;}
+function welcomeRows(f,keys=welcomePolicy.types.map(type=>type.key),samePage){
+ f.scope();const reg=f.registry(),state=f.welcomeState(),work=f.workspace();Object.assign(work,{buildDate:'2026-12-09',dailyPaste:'',fiveRows:[],overrides:{},buildEdits:{}});
+ const items=keys.map((key,i)=>{
+  const definition=welcomePolicy.types.find(type=>type.key===key),type=reg.pageTypes.find(type=>type.typeId===definition.typeId),page=samePage?reg.pages.find(page=>page.pageId===samePage):reg.pages.find(page=>page.isActive&&page.pageTypeIds.includes(type.typeId));
+  const mix='TO'+(2800+i)+'ANV'+(600+i),content='TO'+(2800+i);work.dailyPaste+=(i?'\n':'')+'09/12\t'+mix;work.fiveRows.push([content,'ANV'+(600+i),'Synthetic caption '+i,type.name,mix]);work.overrides[i+'|'+mix]={pageId:page.pageId,pageTypeId:type.typeId};
+  return {key,type,page,mix,preset:state.presets.find(preset=>preset.id===state.typeAssignments[type.typeId])};
+ });return {items,work};
+}
+test('approved text policy preserves 91 percent, source greetings and all three buttons; examples use a name variable',()=>{
+ assert.equal(welcomePolicy.presets.length,4);for(const preset of welcomePolicy.presets){assert.equal(preset.buttons.length,3);assert(!preset.greeting.includes('ĐôLa'));assert(preset.greeting.includes('{{user_first_name}}'));assert(!preset.greeting.includes('Câu hỏi và câu trả lời'));}
+ const math=welcomePolicy.presets.find(preset=>preset.key==='math');assert(math.greeting.includes('hơn 91% phụ huynh Việt Nam tin tưởng và lựa chọn'));assert.equal(welcomePolicy.presets.find(preset=>preset.key==='three').buttons[2],'Khóa gia sư Tiếng Anh');
+});
+test('welcome migration adds four editable presets and five type assignments only to Tho GS, with a complete one-time backup',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();const before=plain(f.db),person=f.person('ThoLD'),old=plain(person.messWelcomeByWarehouseV1[wid]);assert.equal(f.initTypeWelcome(),1);f.scope();const welcome=f.welcomeState();assert.equal(welcome.assignmentMode,'PAGE_TYPE');assert.equal(welcome.presets.length,old.presets.length+4);
+ assert.deepEqual(plain(welcome.presets.slice(0,old.presets.length)),old.presets);assert.deepEqual(plain(welcome.assignments),old.assignments);assert.equal(Object.keys(welcome.typeAssignments).length,5);
+ for(const u of before.users)if(u.id!=='ThoLD')assert.deepEqual(plain(f.person(u.id)),u);
+ const prior=before.users.find(u=>u.id==='ThoLD');for(const k of ['config','draft','master','workflows','templates','messSetupByWarehouseV1','defaultKho','sources'])assert.deepEqual(plain(person[k]??null),prior[k]??null,k);
+ for(const w of ['thcs','moet'])assert.deepEqual(plain(person.registries[w]),prior.registries[w]);assert.deepEqual(plain(f.db.scopes),before.scopes);assert.deepEqual(plain(f.db.reports),before.reports);
+ assert.deepEqual(plain(person.pilotThoGsTypeWelcomeV1.before.welcome),old);assert.deepEqual(plain(person.pilotThoGsTypeWelcomeV1.before.registry),prior.registries[wid]);
+ for(const type of welcomePolicy.types){const id=welcome.typeAssignments[type.typeId];const preset=welcome.presets.find(preset=>preset.id===id);const document=JSON.parse(preset.raw),parsed=f.context.window.SieuOffline.core;assert(!('template_id' in document));assert(!('template_version'in document));assert.equal(document.text_format.message.ice_breakers.length,3);assert.equal(document.user_edit,true);}
+});
+test('new 1-to-1 math/science type is available to the four approved Pages and preserves all existing Page/type fields',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();const person=f.person('ThoLD'),before=plain(person.registries[wid]);person.registryDrafts[wid]=structuredClone(person.registries[wid]);person.registryDrafts[wid].pageTypes[0].messTitle='Keep draft title';f.initTypeWelcome();const after=person.registries[wid],newType=welcomePolicy.types.find(type=>type.new);
+ for(const page of welcomePolicy.eligibleNewTypePages)assert(after.pages.find(p=>p.pageId===page.pageId).pageTypeIds.includes(newType.typeId));
+ assert(!after.pages.find(p=>p.pageId==='105136344184283').pageTypeIds.includes(newType.typeId));
+ for(const type of before.pageTypes)assert.deepEqual(plain(after.pageTypes.find(t=>t.typeId===type.typeId)),type);
+ for(const page of before.pages){const actual=after.pages.find(p=>p.pageId===page.pageId);for(const [key,value]of Object.entries(page))if(key!=='pageTypeIds')assert.deepEqual(plain(actual[key]),value,key);assert(page.pageTypeIds.every(id=>actual.pageTypeIds.includes(id)));}
+ assert.equal(person.registryDrafts[wid].pageTypes[0].messTitle,'Keep draft title');assert(person.registryDrafts[wid].pageTypes.some(type=>type.typeId===newType.typeId));
+});
+test('a drafted new type keeps its ID and draft edits when the approved type is introduced',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();const person=f.person('ThoLD'),reg=person.registries[wid];person.registryDrafts[wid]=structuredClone(reg);person.registryDrafts[wid].pageTypes.push({typeId:'my-drafted-type',name:'Page Toán - KHTN 1 kèm 1',code:'DRAFTTYPE',aliases:[],isActive:true,messTitle:'Draft-only title',defaultPageId:null});
+ f.initTypeWelcome();const current=person.registries[wid].pageTypes.find(t=>t.typeId==='my-drafted-type');assert(current);assert.equal(person.registryDrafts[wid].pageTypes.find(t=>t.typeId==='my-drafted-type').messTitle,'Draft-only title');assert(!person.registries[wid].pageTypes.some(t=>t.typeId==='b70a5ec5-b6bc-4d44-aeea-7128c6df1bb1'));
+});
+test('real Daily to Build selects the four exact greetings/questions by confirmed type and preserves source caption/Title/media',()=>{
+ const f=typeWelcomeFixture(),{items}=welcomeRows(f),build=f.buildData();assert.equal(build.ready,true,build.errors.join('\n'));assert.equal(build.rows.length,5);
+ for(const [i,item]of items.entries()){
+  const row=build.rows[i],document=JSON.parse(row['Page Welcome Message']),source=welcomePolicy.presets.find(preset=>preset.key===welcomePolicy.types.find(type=>type.key===item.key).preset);
+  assert.equal(document.text_format.message.text,source.greeting,item.key);assert.deepEqual(plain(document.text_format.message.ice_breakers.map(b=>b.title)),source.buttons);assert.equal(row.Title,item.type.messTitle);assert.equal(row.Body,'Synthetic caption '+i);assert.equal(row['Link Object ID'].replace(/^o:/,''),item.page.pageId);assert(row['Campaign Name'].includes('_*THOLD*_'));assert.equal(build.welcomeDiagnostics[i].pageTypeId,item.type.typeId);
+ }
+ assert.equal(build.rows[0]['Page Welcome Message'],build.rows[1]['Page Welcome Message']);assert(build.rows[3]['Page Welcome Message'].includes('91%'));
+});
+test('the same Facebook Page produces different greetings for each selected Page type; Page assignments cannot override type choices',()=>{
+ const f=typeWelcomeFixture(),reg=f.registry(),page=reg.pages.find(p=>p.pageId===newThreePage),keys=['three','one','math'];for(const key of keys){const type=welcomePolicy.types.find(type=>type.key===key);if(!page.pageTypeIds.includes(type.typeId))page.pageTypeIds.push(type.typeId);}
+ const {items}=welcomeRows(f,keys,newThreePage);f.welcomeState().assignments[newThreePage]='original';const build=f.buildData();assert.equal(build.ready,true,build.errors.join('\n'));assert.equal(new Set(build.rows.map(row=>row['Page Welcome Message'])).size,3);
+ for(const [i,item]of items.entries())assert.equal(JSON.parse(build.rows[i]['Page Welcome Message']).text_format.message.text,welcomePolicy.presets.find(preset=>preset.key===item.key).greeting);
+});
+for(const fault of ['no-type','wrong-membership','disabled-type','disabled-page','missing-preset','invalid-json','two-buttons'])test('invalid welcome routing blocks export without falling back to a Page/default preset: '+fault,()=>{
+ const f=typeWelcomeFixture(),{items}=welcomeRows(f,['three']),item=items[0],state=f.welcomeState(),selection={pageId:item.page.pageId,pageTypeId:item.type.typeId};
+ if(fault==='no-type')delete selection.pageTypeId;
+ if(fault==='wrong-membership')selection.pageId='105136344184283';
+ if(fault==='disabled-type')item.type.isActive=false;
+ if(fault==='disabled-page')item.page.isActive=false;
+ if(fault==='missing-preset')state.typeAssignments[item.type.typeId]='';
+ if(fault==='invalid-json')item.preset.raw='{}';
+ if(fault==='two-buttons'){const doc=JSON.parse(item.preset.raw);doc.text_format.message.ice_breakers.pop();item.preset.raw=JSON.stringify(doc);}
+ const result=f.welcomeApply({rows:[{'Page Welcome Message':'old fallback must not be previewed'}],items:[{pageSelection:selection}],headers:['Page Welcome Message'],errors:[],warnings:[],ready:true});
+ assert.equal(result.ready,false);assert(result.errors.length);assert.equal(result.welcomeDiagnostics.length,0);assert(!f.welcomePreviewRow(result,0).includes('old fallback'));
+});
+test('shared preset edits update both 3-subject types; used presets cannot be deleted and editor retains the three-button requirement',async()=>{
+ const f=typeWelcomeFixture(),{items}=welcomeRows(f,['three','common']),preset=items[0].preset,doc=JSON.parse(preset.raw),buttons=doc.text_format.message.ice_breakers.map(b=>b.title),scope=f.welcomeScope();
+ f.welcomeCommit({scope,id:preset.id,revision:preset.revision,name:preset.name,greeting:'Chào mới {{user_first_name}}',buttons:buttons.join('\n'),raw:preset.raw});const build=f.buildData();assert.equal(build.ready,true,build.errors.join('\n'));for(const row of build.rows)assert.equal(JSON.parse(row['Page Welcome Message']).text_format.message.text,'Chào mới {{user_first_name}}');
+ await assert.rejects(f.perform('mess-welcome-remove',{id:preset.id}),/đang được gán cho loại Page/);assert.throws(()=>f.welcomeCommit({scope,id:preset.id,revision:preset.revision,name:preset.name,greeting:'Chào',buttons:'One\nTwo',raw:preset.raw}),/đúng ba/);
+});
+test('type assignments save immediately, survive JSON reload/idempotent initialization and guard stale scope changes',()=>{
+ const f=typeWelcomeFixture(),scope=f.welcomeScope(),state=f.welcomeState(),three=welcomePolicy.types.find(t=>t.key==='three'),math=welcomePolicy.types.find(t=>t.key==='math'),chosen=state.typeAssignments[math.typeId];
+ f.welcomeAssign(three.typeId,chosen,scope);const saved=plain(f.db);assert.equal(f.initTypeWelcome(),0);assert.deepEqual(plain(f.db),saved);
+ const reloaded=fixture();reloaded.api.replaceDb(saved);assert.equal(reloaded.api.initTypeWelcome(),0);assert.equal(reloaded.api.welcomeState().typeAssignments[three.typeId],chosen);
+ f.scope('Mynnh',wid,'MESS');assert.throws(()=>f.welcomeAssign(three.typeId,chosen,scope),/Hồ sơ hoặc Kho đã đổi/);
+});
+test('preset ID collisions preserve prior custom messages and produce separate seeded presets',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();const state=f.person('ThoLD').messWelcomeByWarehouseV1[wid],id='tho-gs-welcome-20261209-three';state.presets.push({id,name:'Existing user message',raw:'keep',mode:'custom',revision:7});f.initTypeWelcome();f.scope();assert.equal(f.welcomeState().presets.find(p=>p.id===id).raw,'keep');assert.equal(f.welcomeState().typeAssignments[threeType],id+'-1');
+});
+test('configuration and export preview expose the same greeting/three buttons, with safe rendering and scope guards',async()=>{
+ const f=typeWelcomeFixture();welcomeRows(f,['math']);const html=f.welcomeView();assert(html.includes('Gán mẫu theo loại Page'));assert(!html.includes('data-mess-welcome-page='));assert(html.includes('data-tho-welcome-type='));assert(html.includes('91%'));
+ const buildHtml=f.api.buildView();assert.equal((buildHtml.match(/data-action="tho-gs-welcome-preview"/g)||[]).length,1);const captured=[];f.api.setModalCapture((...args)=>captured.push(args));await f.perform('tho-gs-welcome-preview',{scope:f.welcomeScope()});assert(captured[0][1].includes('91%'));assert(captured[0][1].includes('[Tên khách]'));assert(!captured[0][1].includes('ĐôLa'));assert(captured[0][1].includes('Đăng ký kiểm tra học lực miễn phí'));
+ const build=f.buildData(),preview=f.welcomePreviewRow(build,0);assert(preview.includes('GS Toán tổng quát'));assert(preview.includes('91%'));const scope=f.welcomeScope();f.scope('ThoLD','moet','MESS');await assert.rejects(f.perform('tho-gs-welcome-preview',{scope}),/Hồ sơ hoặc Kho đã đổi/);
+});
+test('all unrelated profiles/scopes retain exact welcome configuration UI and build outputs after the migration',()=>{
+ for(const [uid,w,ch]of [['Mynnh',wid,'MESS'],['Huyenbtt',wid,'MESS'],['ThoLD','moet','MESS'],['ThoLD','thcs','CD']]){
+  const f=fixture();f.setupThreeSubjectsPage();f.scope(uid,w,ch);const before=JSON.stringify(f.buildData()),view=ch==='MESS'?f.welcomeView():null,person=plain(f.person(uid));f.initTypeWelcome();assert.equal(JSON.stringify(f.buildData()),before,[uid,w,ch].join('/'));if(ch==='MESS')assert.equal(f.welcomeView(),view);if(uid!=='ThoLD')assert.deepEqual(plain(f.person(uid)),person);
+ }
+});
+test('actual XLSX serialization roundtrips all five typed messages including the approved 91 percent wording and name token',{timeout:10000},async()=>{
+ const f=typeWelcomeFixture();welcomeRows(f);const result=f.buildData();assert.equal(result.ready,true,result.errors.join('\n'));
+ const vendor=scripts.find(script=>/\bid="vendor"/.test(script[1]))[2],ExcelJS=new Function('module','exports','setTimeout','clearTimeout',vendor+'\nreturn module.exports;')({exports:{}},{},setTimeout,clearTimeout);
+ const exporterSource=app.match(/^async function exportXlsx\(.*$/m)[0];
+ const exporter=new Function('C','ExcelJS','capture','guard','download','notice',exporterSource+';return exportXlsx;')(f.context.window.SieuOffline.core,ExcelJS,()=> 'scope',()=>{},()=>{},()=>{});
+ const bytes=await exporter(plain(result.headers),plain(result.rows),'gs-welcome.xlsx'),book=new ExcelJS.Workbook();await book.xlsx.load(bytes);const sheet=book.worksheets[0],headers=sheet.getRow(1).values.slice(1),column=headers.indexOf('Page Welcome Message')+1;
+ for(let i=0;i<result.rows.length;i++){const raw=sheet.getCell(i+2,column).value;assert.equal(raw,result.rows[i]['Page Welcome Message']);const doc=JSON.parse(raw);assert.equal(doc.text_format.message.ice_breakers.length,3);assert(doc.text_format.message.text.includes('{{user_first_name}}'));}
+ assert(sheet.getCell(5,column).value.includes('91%'));
+});
+
+test('enabling typed welcomes changes only Page Welcome Message in an existing real Build row',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();daily(f);const before=f.buildData();assert.equal(before.ready,true,before.errors.join('\n'));f.initTypeWelcome();const after=f.buildData();assert.equal(after.ready,true,after.errors.join('\n'));assert.notEqual(after.rows[0]['Page Welcome Message'],before.rows[0]['Page Welcome Message']);
+ assert.deepEqual(plain(after.headers),plain(before.headers));for(const field of before.headers)if(field!=='Page Welcome Message')assert.equal(after.rows[0][field],before.rows[0][field],field);
+});
+test('ambiguous custom new types delay welcome initialization without modifying another scope or partial configuration',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();const person=f.person('ThoLD');person.registries[wid].pageTypes.push(...['one','two'].map(typeId=>({typeId,name:'Page Toán - KHTN 1 kèm 1',aliases:[],isActive:true})));const before=JSON.stringify(f.db);assert.equal(f.initTypeWelcome(),0);assert.equal(JSON.stringify(f.db),before);
 });

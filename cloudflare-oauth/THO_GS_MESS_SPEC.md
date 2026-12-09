@@ -23,4 +23,4 @@ Acceptance: real generated application syntax, original root blob unchanged, mig
 - Back up the active registry, registry draft, Page welcome state and changed Daily/export Page choices in `pilotThoGsThreeSubjectsPageV1`. Remap saved choices only where the old Page/type unambiguously refers to Page 3 môn; preserve other types, unrelated work, content, budgets, media and saved exports/history.
 - Keep welcome preset texts and the existing per-Page assignment policy. Carry the old assignment to the new Page only if it has no saved assignment of its own. This is not approval of new welcome content or type-based welcome routing.
 - Preserve My, Huyền, Thọ THCS/MOET and all other GS Page types. Keep the bundled root index unchanged. Marker idempotence protects later local edits.
-- The welcome-routing proposal is documented separately and remains unimplemented until the user requests it.
+- The later approved type-based welcome implementation is documented in `THO_GS_WELCOME_PROPOSAL.md` and scoped to Thọ GS MESS. The Page replacement step itself does not change message text.

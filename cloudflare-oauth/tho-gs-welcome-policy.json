@@ -1,0 +1,118 @@
+{
+  "sourceFile": "cấu hình gs toán thold.xlsx",
+  "sourceSha256": "c798ca10435f475a3b40ae59d80bb8daeafbb66e082f2ec6cf5614731947e4cb",
+  "scope": {
+    "user": "ThoLD",
+    "warehouse": "gia-su-toan-khtn",
+    "channel": "MESS"
+  },
+  "presets": [
+    {
+      "key": "three",
+      "name": "GS 3 môn",
+      "sourceCell": "G11",
+      "greeting": "Chào ba mẹ {{user_first_name}}! Lớp Gia Sư 3 môn Toán-Tiếng Anh-KHTN:\n✨ Lộ trình cá nhân hóa - Giáo trình bám sát SGK của Bộ\n✨ Giáo viên chuyên môn cao => Cam kết đầu ra bằng văn bản\n👉 Ba mẹ đký cho con tham gia để lại SĐT, nếu ba mẹ không tiện nghe máy thì để lại số zalo, thầy cô sẽ liên hệ sớm ạ!",
+      "buttons": [
+        "Khóa gia sư Toán",
+        "Khóa gia sư KHTN",
+        "Khóa gia sư Tiếng Anh"
+      ]
+    },
+    {
+      "key": "one",
+      "name": "GS Toán 1 kèm 1",
+      "sourceCell": "G12",
+      "greeting": "VUIHOC xin chào ba mẹ {{user_first_name}},\nLớp Gia sư Toán 1 kèm 1 tại VUIHOC – Chương trình học cá nhân hóa giúp con tiến bộ nhanh.\n👉 Học 1 thầy/cô kèm 1 học sinh\n👉 Giáo trình chuẩn SGK của Bộ\n👉 Cam kết đầu ra\n📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ kiểm tra học lực miễn phí nhé!",
+      "buttons": [
+        "Tư vấn lớp Gia sư Toán 1 kèm 1",
+        "Đăng ký kiểm tra học lực miễn phí Gia sư Toán 1 kèm 1",
+        "Học phí Gia sư Toán 1 kèm 1 và ưu đãi"
+      ]
+    },
+    {
+      "key": "math-science-one",
+      "name": "GS Toán - KHTN 1 kèm 1",
+      "sourceCell": "G13",
+      "greeting": "VUIHOC xin chào ba mẹ {{user_first_name}}!\nLớp Gia sư Toán - KHTN 1 kèm 1 tại VUIHOC – Chương trình học cá nhân hóa giúp con tiến bộ nhanh.\n👉 Học 1 thầy/cô kèm 1 học sinh\n👉 Giáo trình chuẩn SGK của Bộ\n👉 Cam kết đầu ra\n📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ kiểm tra học lực miễn phí nhé!",
+      "buttons": [
+        "Tư vấn lớp Gia sư Toán - KHTN 1 kèm 1",
+        "Đăng ký kiểm tra học lực miễn phí Gia sư Toán - KHTN 1 kèm 1",
+        "Học phí Gia sư Toán - KHTN 1 kèm 1 và ưu đãi"
+      ]
+    },
+    {
+      "key": "math",
+      "name": "GS Toán tổng quát",
+      "sourceCell": "G14",
+      "greeting": "Vuihoc xin chào ba mẹ {{user_first_name}}! Lớp Gia sư Toán Online tại Vuihoc - Tự hào chất lượng được hơn 91% phụ huynh Việt Nam tin tưởng và lựa chọn:\n👉 Giáo trình chuẩn SGK của Bộ\n👉 Cam kết đầu ra\n📌 Ba mẹ vui lòng để lại SĐT để thầy cô hỗ trợ con tham gia kiểm tra học lực miễn phí nhé!",
+      "buttons": [
+        "Tư vấn lộ trình học cá nhân hóa cho con",
+        "Đăng ký kiểm tra học lực miễn phí",
+        "Học phí và ưu đãi"
+      ]
+    }
+  ],
+  "types": [
+    {
+      "key": "three",
+      "typeId": "fa46e4b3-c030-49ff-9b8d-bb48eed0ce26",
+      "labels": [
+        "Page 3 môn"
+      ],
+      "preset": "three"
+    },
+    {
+      "key": "common",
+      "typeId": "4f948ab6-9fd8-4dd8-aad8-53adb1746db8",
+      "labels": [
+        "Toán KHTN Page chung"
+      ],
+      "preset": "three"
+    },
+    {
+      "key": "one",
+      "typeId": "85d04423-d63c-46ed-82e5-e5d6832f49cf",
+      "labels": [
+        "Page Toán 1 kèm 1"
+      ],
+      "preset": "one"
+    },
+    {
+      "key": "math",
+      "typeId": "8a02486c-f114-44f7-948f-8f5e5701f77e",
+      "labels": [
+        "Page Toán"
+      ],
+      "preset": "math"
+    },
+    {
+      "key": "math-science-one",
+      "typeId": "b70a5ec5-b6bc-4d44-aeea-7128c6df1bb1",
+      "labels": [
+        "Page Toán - KHTN 1 kèm 1",
+        "Page Toán KHTN 1 kèm 1",
+        "Toán KHTN 1 kèm 1"
+      ],
+      "preset": "math-science-one",
+      "new": true
+    }
+  ],
+  "eligibleNewTypePages": [
+    {
+      "pageId": "107782810582724",
+      "name": "Gia Sư Toán Nhóm Nhỏ - Học Kèm Với Giáo Viên Chuyên"
+    },
+    {
+      "pageId": "728323133706364",
+      "name": "Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện"
+    },
+    {
+      "pageId": "621803714346488",
+      "name": "Giỏi Toàn Diện Lý - Hóa - Sinh Cùng Gia Sư Vuihoc"
+    },
+    {
+      "pageId": "175059809334230",
+      "name": "Vuihoc Tutor - Gia Sư Toán Online 1 kèm 1"
+    }
+  ]
+}
