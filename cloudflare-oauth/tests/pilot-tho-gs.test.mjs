@@ -14,7 +14,7 @@ function fixture({migrate=true,generated=true}={}){
  const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element,createElement:()=>({innerHTML:'',content:{querySelectorAll:()=>[],querySelector:()=>null}})};
  const context=vm.createContext({document,window:{addEventListener(){},SieuGoogleBackend:{clientId:''}},structuredClone,crypto:{randomUUID},console,URL,Blob,TextEncoder,TextDecoder,performance,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:()=>{},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},matchMedia:()=>({matches:false})});
  let code=raw.replace(/^\(async\(\)=>\{await (?:window\.SieuGoogleBackend\.ready;await )?initDisk\(\);.*$/m,'');
- const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
+ const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},repairGsTv:()=>${generated?'pilotRepairHuyenGsTvBudget()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
  code=code.replace(/\}\)\(\);\s*$/,expose+'})();');vm.runInContext(core+'\n'+code,context);
  const api=context.window.testApp;api.repair();if(migrate)api.init();return {...api,api,context,db:api.db,person:id=>api.db.users.find(u=>u.id===id),scope:(u='ThoLD',w=wid,ch='MESS')=>Object.assign(api.db.session,{user:u,warehouse:w,channel:ch})};
 }
@@ -138,7 +138,7 @@ test('Page replacement preserves every welcome preset byte and inherits only the
 test('missing profile or ambiguous/missing target type delays the correction without partial writes; startup runs after GS initialization',()=>{
  const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),before);
  f.init();const target=f.person('ThoLD');target.registries[wid].pageTypes=target.registries[wid].pageTypes.filter(t=>t.typeId!==threeType);const missing=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),missing);
- assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));
+ assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig()+pilotRepairHuyenGsTvBudget();'));
 });
 
 const welcomePolicy=JSON.parse(readFileSync(new URL('../tho-gs-welcome-policy.json',import.meta.url),'utf8'));
@@ -302,7 +302,7 @@ test('historical three-Page stage remains idempotent before the latest two-Page 
  assert.deepEqual(plain(f.registry().pages.map(page=>page.pageId)),['105136344184283','621803714346488',newThreePage]);
  assert.deepEqual(plain(f.registry().pages.map(page=>page.pageTypeIds.length)),[2,1,1]);
  const saved=JSON.stringify(f.db);assert.equal(f.init()+f.setupThreeSubjectsPage()+f.initTypeWelcome()+f.cleanupPages(),0);assert.equal(JSON.stringify(f.db),saved);
- assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));
+ assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig()+pilotRepairHuyenGsTvBudget();'));
 });
 test('corrected Daily to Build keeps original fields and greetings for all four Huyen-based types and emits only retained Page IDs',()=>{
  const f=legacyPageExpansionFixture();welcomeRows(f,['three','common','one','math']);const before=f.buildData();assert.equal(before.ready,true,before.errors.join(' | '));
@@ -396,7 +396,7 @@ test('new setup does not guess the selected Page for Toan one-to-one and can exp
 test('latest setup waits for complete GS initialization; startup bypasses the obsolete three-Page cleanup',()=>{
  const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.approvedConfig(),0);assert.equal(JSON.stringify(f.db),before);
  const initialized=typeWelcomeFixture();initialized.person('ThoLD').registries[wid].pageTypes=initialized.person('ThoLD').registries[wid].pageTypes.filter(type=>type.typeId!==welcomePolicy.types.find(type=>type.new).typeId);const missing=JSON.stringify(initialized.db);assert.equal(initialized.approvedConfig(),0);assert.equal(JSON.stringify(initialized.db),missing);
- const startup=app.match(/^\(async\(\)=>.*$/m)[0];assert(startup.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));assert(!startup.includes('pilotRepairThoGsPageExpansion()'));
+ const startup=app.match(/^\(async\(\)=>.*$/m)[0];assert(startup.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig()+pilotRepairHuyenGsTvBudget();'));assert(!startup.includes('pilotRepairThoGsPageExpansion()'));
 });
 
 test('saving the three-Page draft shown in the screenshot preserves edited memberships and clears only stale defaults',async()=>{
@@ -457,4 +457,77 @@ test('the Save Page correction remains limited to Tho GS MESS; other scopes reta
   const f=approvedGsFixture();f.scope(uid,w,ch);const person=f.person(uid),draft=structuredClone(person.registries[w]);draft.pages[0].pageTypeIds=[];person.registryDrafts[w]=draft;
   await assert.rejects(f.perform('save-registry'),/INVALID_REQUEST/);
  }
+});
+
+
+const gsTvFixture=JSON.parse(readFileSync(new URL('./fixtures/huyen-gstv-before.json',import.meta.url),'utf8'));
+function huyenGsTvFixture(warehouse='local-gstv'){
+ const f=fixture(),person=f.person('Huyenbtt'),scope=warehouse+'|MESS';
+ const wh=structuredClone(f.db.warehouses.find(wh=>wh.id===wid));wh.id=warehouse;wh.name='GIA SƯ TIẾNG VIỆT';f.db.warehouses.push(wh);
+ const reg=structuredClone(person.registries[wid]),type=reg.pageTypes.find(type=>type.typeId===threeType);type.name='Page GS Tiếng Việt';type.aliases=['Page GS Tiếng Việt'];type.messTitle=gsTvFixture.values.Title;type.defaultPageId='1548782654975864';
+ reg.pageTypes=[type];reg.pages=[{pageId:'1548782654975864',name:'GS Tiếng Việt',aliases:[],isActive:true,pageTypeId:type.typeId,pageTypeIds:[type.typeId]}];person.registries[warehouse]=reg;
+ const C=f.context.window.SieuOffline.core,dynamic=new Set(['Campaign Name','Ad Set Name','Ad Name','Campaign ID','Ad Set ID','Ad ID','Campaign Start Time','Ad Set Time Start','Campaign Daily Budget','Link Object ID','Title','Body','Image Hash','Video ID','Creative Type']);
+ const fields=gsTvFixture.headers.map((name,i)=>{
+  const field=C.inferAdsTemplateField(name,gsTvFixture.values[name]||'',i+1);field.enabled=true;field.archived=false;
+  if(dynamic.has(name)){field.source='WORKFLOW';field.sourceKey=name.toUpperCase().replace(/[^A-Z0-9]+/g,'_');delete field.fixedValue;}
+  else{field.source='FIXED';field.fixedValue=gsTvFixture.values[name]||'';delete field.sourceKey;}
+  return field;
+ });
+ person.templates[scope]={version:8,payload:{channel:'MESS',enabled:true,templateName:'ADS MESS GSTV',workflowProfileKey:'ops-ads-workflow-mess',fields,sourceFileName:gsTvFixture.sourceFile,sourceSheetName:'ADS MESS',headerRow:1,orderLocked:true,regressionCases:[]}};
+ f.scope('Huyenbtt',warehouse,'MESS');const work=f.workspace();Object.assign(work,{buildDate:'2026-12-09',dailyPaste:'',fiveRows:[],overrides:{},buildEdits:{}});
+ for(const [i,item]of gsTvFixture.cases.entries()){
+  const content=item.code.match(/^TO\d+/)[0],media=item.code.slice(content.length);work.dailyPaste+=(i?'\n':'')+'09/12\t'+item.code;
+  work.fiveRows.push([content,media,'GS TV source caption '+i,type.name,item.code]);work.overrides[i+'|'+item.code]={pageId:'1548782654975864',pageTypeId:type.typeId,format:item.creative==='Video Page Post Ad'?'VIDEO':'ANH'};
+ }
+ return {...f,person:uid=>f.person(uid),target:person,scopeKey:scope,warehouse,work};
+}
+test('GS TV correction discovers the custom Huyen warehouse and sets only a 300000 ad-set budget with no bidding or ROAS columns',()=>{
+ for(const warehouse of ['local-gstv','arbitrary-local-warehouse']){
+  const f=huyenGsTvFixture(warehouse),before=plain(f.db),person=f.target,active=person.templates[f.scopeKey];person.templateDrafts[f.scopeKey]=structuredClone(active.payload);person.templateTests[f.scopeKey]={oldReceipt:true};
+  assert.equal(f.repairGsTv(),1);const payload=person.templates[f.scopeKey].payload,headers=payload.fields.map(field=>field.columnName),budget=payload.fields.find(field=>field.columnName==='Ad Set Daily Budget');
+  assert.equal(budget.fixedValue,'300000');assert.equal(budget.source,'FIXED');assert.equal(budget.dataType,'NUMBER');assert.equal(budget.required,true);assert(!headers.includes('Campaign Daily Budget'));assert(!headers.some(name=>/bid|roas/i.test(name)));assert.equal(headers.length,64);
+  for(const name of ['Brand Safety Inventory Filtering Levels','Instagram Account ID','Link Description'])assert.equal(payload.fields.find(field=>field.columnName===name).fixedValue,'');
+  assert.equal(payload.fields.find(field=>field.columnName==='Use Page as Actor').fixedValue,'Yes');
+  assert.deepEqual(plain(payload.fields.filter(field=>field.columnName!=='Ad Set Daily Budget').map(({order,...field})=>field)),plain(active.payload.fields.filter(field=>!['Campaign Daily Budget','Campaign Bid Strategy'].includes(field.columnName)).map(({order,...field})=>field)));
+  assert.deepEqual(plain(person.templateDrafts[f.scopeKey].fields),plain(payload.fields));assert(!person.templateTests[f.scopeKey]);assert.equal(f.work.budgetOverride,300000);
+  assert.deepEqual(plain(person.pilotHuyenGsTvBudgetV1.scopes[f.scopeKey].before.active),plain(active));
+  for(const u of before.users)if(u.id!=='Huyenbtt')assert.deepEqual(plain(f.person(u.id)),u);
+  const original=before.users.find(user=>user.id==='Huyenbtt');for(const key of ['config','workflows','registries','messWelcomeByWarehouseV1'])assert.deepEqual(plain(person[key]??null),original[key]??null,key);
+  for(const key of Object.keys(original.templates))if(key!==f.scopeKey)assert.deepEqual(plain(person.templates[key]),original.templates[key]);
+ }
+});
+test('all eight real GS TV codes build with the requested ad-set budget, original assets/settings and no bid-strategy or ROAS headers',()=>{
+ const f=huyenGsTvFixture();f.repairGsTv();const b=f.buildData();assert.equal(b.ready,true,b.errors.join(' | '));assert.equal(b.rows.length,8);assert(b.headers.includes('Ad Set Daily Budget'));assert(!b.headers.includes('Campaign Daily Budget'));assert(!b.headers.some(name=>/bid|roas/i.test(name)));
+ for(const [i,row]of b.rows.entries()){
+  assert.equal(Number(row['Ad Set Daily Budget']),300000);assert.equal(row['Campaign Objective'],'Outcome Leads');assert.equal(row['Optimization Goal'],'LEAD_GENERATION');assert.equal(row['Destination Type'],'MESSENGER');assert.equal(row['Link Object ID'],'o:1548782654975864');assert.equal(row['Page Welcome Message'],gsTvFixture.values['Page Welcome Message']);
+  assert.equal(row.Body,'GS TV source caption '+i);assert(row['Campaign Name'].includes('_*Huyenbtt*_'));assert.equal(row['Creative Type'],gsTvFixture.cases[i].creative);
+  for(const name of ['Brand Safety Inventory Filtering Levels','Instagram Account ID','Link Description'])assert.equal(row[name],'');
+  assert.equal(row['Use Page as Actor'],'Yes');
+ }
+});
+test('stale GS TV campaign/ad-set budget and bidding edits are cleared once; captions, media and every unrelated workspace remain',()=>{
+ const f=huyenGsTvFixture(),key='0|'+gsTvFixture.cases[0].code;f.work.budgetOverride=200000;
+ f.work.buildEdits[key]={'Campaign Daily Budget':900000,'Campaign Bid Strategy':'Minimum ROAS','Ad Set Bid Strategy':'Bid cap','Bid Amount':99999,'ROAS Average Floor':2,'Ad Set Daily Budget':1,Body:'Keep body','Image Hash':'Keep media',Title:'Keep title'};
+ f.db.scopes['Huyenbtt|'+wid+'|MESS']={budgetOverride:288888,buildEdits:{a:{'Ad Set Bid Strategy':'Highest volume or value'}}};const unrelated=plain(f.db.scopes['Huyenbtt|'+wid+'|MESS']);
+ f.repairGsTv();assert.deepEqual(plain(f.work.buildEdits[key]),{Body:'Keep body','Image Hash':'Keep media',Title:'Keep title'});assert.deepEqual(plain(f.db.scopes['Huyenbtt|'+wid+'|MESS']),unrelated);assert.equal(f.target.pilotHuyenGsTvBudgetV1.scopes[f.scopeKey].before.work.buildEdits[key]['Bid Amount'],99999);
+});
+test('later GS TV budget edits survive reload; zero/blank budgets block export; no change to another MESS warehouse',()=>{
+ const f=huyenGsTvFixture();f.repairGsTv();f.work.budgetOverride=350000;const saved=plain(f.db);assert.equal(f.repairGsTv(),0);assert.deepEqual(plain(f.db),saved);
+ const reloaded=fixture();reloaded.api.replaceDb(saved);assert.equal(reloaded.api.repairGsTv(),0);assert.deepEqual(plain(reloaded.api.db),saved);
+ assert.equal(Number(f.buildData().rows[0]['Ad Set Daily Budget']),350000);
+ for(const value of [0,'',-1]){f.work.budgetOverride=value;const result=f.buildData();assert.equal(result.ready,false);assert(result.errors.some(error=>/Ngân sách|Budget/.test(error)));}
+});
+test('GS TV detection never upgrades a math template, a foreign profile, or an unrecognized warehouse',()=>{
+ const f=fixture(),before=JSON.stringify(f.db);assert.equal(f.repairGsTv(),0);assert.equal(JSON.stringify(f.db),before);
+ const foreign=huyenGsTvFixture();foreign.target.registries[foreign.warehouse].pages[0].pageId='111111111111111';const foreignBefore=JSON.stringify(foreign.db);assert.equal(foreign.repairGsTv(),0);assert.equal(JSON.stringify(foreign.db),foreignBefore);
+});
+
+test('actual GS TV XLSX contains 300000 on every ad-set row and exports no campaign-budget, bidding or ROAS columns',{timeout:10000},async()=>{
+ const f=huyenGsTvFixture();f.repairGsTv();const result=f.buildData();assert.equal(result.ready,true,result.errors.join(' | '));
+ const vendor=scripts.find(script=>/\bid="vendor"/.test(script[1]))[2],ExcelJS=new Function('module','exports','setTimeout','clearTimeout',vendor+'\nreturn module.exports;')({exports:{}},{},setTimeout,clearTimeout);
+ const exporterSource=app.match(/^async function exportXlsx\(.*$/m)[0],exporter=new Function('C','ExcelJS','capture','guard','download','notice',exporterSource+';return exportXlsx;')(f.context.window.SieuOffline.core,ExcelJS,()=> 'scope',()=>{},()=>{},()=>{});
+ const bytes=await exporter(plain(result.headers),plain(result.rows),'gstv-budget-check.xlsx'),book=new ExcelJS.Workbook();await book.xlsx.load(bytes);const sheet=book.worksheets[0],headers=sheet.getRow(1).values.slice(1),budgetColumn=headers.indexOf('Ad Set Daily Budget')+1;
+ assert.equal(headers.length,64);assert(budgetColumn>0);assert(!headers.includes('Campaign Daily Budget'));assert(!headers.some(name=>/bid|roas/i.test(name)));assert.equal(sheet.rowCount,9);
+ for(let row=2;row<=9;row++)assert.equal(Number(sheet.getCell(row,budgetColumn).value),300000);
+ for(const name of ['Brand Safety Inventory Filtering Levels','Instagram Account ID','Link Description'])for(let row=2;row<=9;row++)assert.equal(sheet.getCell(row,headers.indexOf(name)+1).value??'','');
 });

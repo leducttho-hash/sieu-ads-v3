@@ -103,6 +103,10 @@ crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.
 const thoApprovedConfigAddon=await readFile(resolve(here,'pilot-tho-gs-approved-config.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoApprovedConfigAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('+pilotSetupThoThreeSubjectsPage();', '+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();');
+// Huyen's custom GS TV template uses an ad-set budget and no bidding columns.
+const huyenGsTvBudgetAddon=await readFile(resolve(here,'pilot-huyen-gstv-budget.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",huyenGsTvBudgetAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace('+pilotApplyThoGsApprovedConfig();','+pilotApplyThoGsApprovedConfig()+pilotRepairHuyenGsTvBudget();');
 const thoPageSaveAddon=await readFile(resolve(here,'pilot-tho-gs-page-save.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoPageSaveAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 // Durable CRM/Meta merge pairs: clearing a report cannot clear configuration.
