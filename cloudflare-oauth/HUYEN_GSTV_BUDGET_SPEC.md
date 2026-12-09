@@ -1,5 +1,18 @@
 # Huyền · MESS GS Tiếng Việt · ad-set budget
 
+
+## Current approval: normal GS Toán strategy · export_20261209_1650.xlsx
+
+The user supplied a manually corrected Meta export with Ad Set Daily Budget = 300000 and Ad Set Bid Strategy = Highest volume or value, with no bid amount or ROAS constraints, and explicitly approved using this strategy field. This supersedes the earlier instruction to omit all strategy columns. The V1 omission remains documented below as history.
+
+- After the one-time budget correction, run `pilotRepairHuyenGsTvNormalStrategy` once per recognized Huyền GS TV MESS scope. Add the exact normal strategy field after Billing Event. Do not reintroduce campaign-level budget/strategy, bid limits or ROAS fields.
+- Repair the same strategy field in an existing draft, invalidate only the matching test receipt and remove stale strategy/bid-limit/ROAS row overrides once. Preserve existing ad-set budgets and later budget edits.
+- Keep all other active/draft fields unchanged, including the three intentionally blank columns, Use Page as Actor = Yes, Page/welcome, audiences, locations, titles, captions, media and Huyenbtt owner names. The Meta reference's Link Description, Instagram Account ID and actor setting are outside this approved correction.
+- Marker `pilotHuyenGsTvStrategyV2.scopes[scope]` backs up the previous active/draft/test and changed row fields. Startup must migrate profiles that already have the V1 marker; re-running or reloading must preserve subsequent deliberate edits.
+- Validate all eight codes and the serialized XLSX: 65 headers, 300000 at ad-set level, normal strategy exactly Highest volume or value, no Bid Amount/Bid Constraints/ROAS fields, and unchanged remaining fields. Actual Meta import remains the final acceptance step.
+
+## Earlier V1 budget-only correction
+
 Approved scope: only Huyenbtt's local GS Tiếng Việt MESS template. The user explicitly wants 300,000 VND/day at the ad-set level and no explicit bidding/ROAS setup. This latest clarification overrides the original reference file's campaign-level budget and Campaign Bid Strategy column.
 
 Sources reviewed: `MESS_GSTV_09-12.xlsx` (eight Pilot rows, 65 columns) and `export_20261209_1400.xlsx` (reference). The current Pilot workbook has empty Campaign Daily Budget on all eight rows. The user explicitly confirms that Brand Safety Inventory Filtering Levels, Instagram Account ID and Link Description are intentionally blank. Preserve them, as well as Use Page as Actor = Yes, the GS TV Page `1548782654975864`, welcome JSON, Titles, targeting, campaign owner, captions and placeholder media.

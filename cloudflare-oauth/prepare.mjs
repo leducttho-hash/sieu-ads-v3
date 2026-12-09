@@ -107,6 +107,9 @@ crmReplace('+pilotSetupThoThreeSubjectsPage();', '+pilotSetupThoThreeSubjectsPag
 const huyenGsTvBudgetAddon=await readFile(resolve(here,'pilot-huyen-gstv-budget.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",huyenGsTvBudgetAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('+pilotApplyThoGsApprovedConfig();','+pilotApplyThoGsApprovedConfig()+pilotRepairHuyenGsTvBudget();');
+const huyenGsTvStrategyAddon=await readFile(resolve(here,'pilot-huyen-gstv-strategy.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",huyenGsTvStrategyAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace('+pilotRepairHuyenGsTvBudget();','+pilotRepairHuyenGsTvBudget()+pilotRepairHuyenGsTvNormalStrategy();');
 const thoPageSaveAddon=await readFile(resolve(here,'pilot-tho-gs-page-save.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoPageSaveAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 // Durable CRM/Meta merge pairs: clearing a report cannot clear configuration.
