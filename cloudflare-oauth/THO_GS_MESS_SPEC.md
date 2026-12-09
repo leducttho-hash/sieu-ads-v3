@@ -18,6 +18,18 @@ This latest approval supersedes the three-Page mapping below. Source: `MESS_GS_0
 - `pilotThoGsApprovedConfigV1` backs up active/draft registries, template/draft/test and affected row choices/fields. Re-running must preserve exclusions, drafts and Page choices added deliberately after migration, even if older migration markers are absent in an imported backup.
 - Acceptance includes the approved 18-row routing pattern (14 rows to 728323..., 4 to 107782...), all five type-based greetings, Toán 1 kèm 1 on either Page, blank exclusions, later saved exclusions across reload, migration from old 3/5-Page state, and unchanged unrelated profiles/scopes. Placeholder media `123456789` / `987654321` are explicitly approved and must remain.
 
+## Editable Page saving · 2026-12-09
+
+The two-Page approved setup is an initial migration, not a permanent Page lock. Later user edits may add a third Page or move type memberships. Preserve those choices.
+
+- Scope the Save Page correction to `ThoLD / gia-su-toan-khtn / MESS` and leave other profiles/scopes on their existing validation path.
+- Before the existing save action, validate a cloned draft atomically. Normalize the V3 compatibility `pageTypeId` to the first ID in the selected `pageTypeIds`. Do not add, remove or reorder user-selected memberships.
+- Clear only a type default whose Page is missing, inactive, or no longer has that type. Leave valid defaults intact and report which defaults were cleared. A removed default is not permission to select another Page silently.
+- Keep names, aliases, added Pages, per-type Titles, presets/type assignments, exclusions added later and all unrelated settings. A successful save uses the existing persistence and render flow. Subsequent initialization recognizes the existing approval marker and must not restore the initial two-Page set over saved edits.
+- Require at least one valid type for every stored Page. Preserve the draft and active registry on any failed validation. Provide a readable validation message instead of exposing only `INVALID_REQUEST`.
+- Reproduce the screenshot's edited three-Page draft (107782... Toán + Toán 1 kèm 1; 621803... KHTN chung + Toán–KHTN 1 kèm 1; 728323... 3 môn), prove that the old handler rejects stale defaults, and verify real Save Page succeeds and reloads without restoring the old mapping.
+- Also make the initial two-Page migration emit canonical primary membership order for pre-existing Pages. The strict Registry validator remains enabled.
+
 ## Historical setup and migrations
 
 Approved scope: Thọ uses his own ad account, with campaign owner `THOLD`. His GS setup starts as an independent copy of Huyền’s repaired configuration. The subsequent approved Page 3 môn replacement below changes only that specific Page mapping. Extension reporting is deferred.

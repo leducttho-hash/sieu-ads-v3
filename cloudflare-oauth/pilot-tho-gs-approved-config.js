@@ -22,7 +22,7 @@ function pilotApplyThoGsApprovedConfig(state=db){
     reg.pages=pages.map(definition=>{
       const page=reg.pages.find(page=>String(page.pageId)===definition.pageId)||{pageId:definition.pageId,name:definition.name,aliases:[]};
       const ids=definition.keys.map(key=>resolved[key]);
-      return {...page,isActive:true,pageTypeIds:ids,pageTypeId:ids.includes(page.pageTypeId)?page.pageTypeId:ids[0]};
+      return {...page,isActive:true,pageTypeIds:ids,pageTypeId:ids[0]};
     });
     for(const [key,id]of Object.entries(resolved)){
       let type=reg.pageTypes.find(type=>type.typeId===id);

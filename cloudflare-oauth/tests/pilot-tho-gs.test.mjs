@@ -398,3 +398,63 @@ test('latest setup waits for complete GS initialization; startup bypasses the ob
  const initialized=typeWelcomeFixture();initialized.person('ThoLD').registries[wid].pageTypes=initialized.person('ThoLD').registries[wid].pageTypes.filter(type=>type.typeId!==welcomePolicy.types.find(type=>type.new).typeId);const missing=JSON.stringify(initialized.db);assert.equal(initialized.approvedConfig(),0);assert.equal(JSON.stringify(initialized.db),missing);
  const startup=app.match(/^\(async\(\)=>.*$/m)[0];assert(startup.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));assert(!startup.includes('pilotRepairThoGsPageExpansion()'));
 });
+
+test('saving the three-Page draft shown in the screenshot preserves edited memberships and clears only stale defaults',async()=>{
+ const f=approvedGsFixture(),person=f.person('ThoLD'),draft=structuredClone(person.registries[wid]),typeId=key=>welcomePolicy.types.find(type=>type.key===key).typeId;
+ const commonPage=structuredClone(f.person('Huyenbtt').registries[wid].pages.find(page=>page.pageId==='621803714346488'));
+ const math=draft.pages.find(page=>page.pageId===approvedMathPage),general=draft.pages.find(page=>page.pageId===approvedGeneralPage);
+ math.pageTypeIds=[typeId('math'),typeId('one')];math.pageTypeId=math.pageTypeIds[0];
+ commonPage.pageTypeIds=[typeId('common'),typeId('math-science-one')];commonPage.pageTypeId=commonPage.pageTypeIds[0];
+ general.pageTypeIds=[typeId('three')];general.pageTypeId=general.pageTypeIds[0];draft.pages=[math,commonPage,general];person.registryDrafts[wid]=draft;
+ const expectedPages=plain(draft.pages),welcome=plain(person.messWelcomeByWarehouseV1[wid]),otherUsers=plain(f.db.users.filter(user=>user.id!=='ThoLD'));
+ await f.perform('save-registry');assert.deepEqual(plain(person.registries[wid].pages),expectedPages);assert(!person.registryDrafts[wid]);
+ for(const key of ['common','math-science-one'])assert.equal(person.registries[wid].pageTypes.find(type=>type.typeId===typeId(key)).defaultPageId,null);
+ assert.equal(person.registries[wid].pageTypes.find(type=>type.typeId===typeId('three')).defaultPageId,approvedGeneralPage);assert.equal(person.registries[wid].pageTypes.find(type=>type.typeId===typeId('math')).defaultPageId,approvedMathPage);
+ assert.deepEqual(plain(person.messWelcomeByWarehouseV1[wid]),welcome);assert.deepEqual(plain(f.db.users.filter(user=>user.id!=='ThoLD')),otherUsers);
+ assert.equal(f.approvedConfig(),0);assert.equal(person.registries[wid].pages.length,3);
+ const saved=plain(f.db),reloaded=fixture();reloaded.api.replaceDb(saved);assert.equal(reloaded.api.init()+reloaded.api.setupThreeSubjectsPage()+reloaded.api.initTypeWelcome()+reloaded.api.cleanupPages()+reloaded.api.approvedConfig(),0);assert.deepEqual(plain(reloaded.api.db),saved);
+});
+
+test('an existing math Page keeps canonical primary order after migration and the real Save Page action succeeds',async()=>{
+ const f=typeWelcomeFixture(),person=f.person('ThoLD'),one=welcomePolicy.types.find(type=>type.key==='one').typeId;
+ person.registries[wid].pages.push({pageId:approvedMathPage,name:'Existing math Page',aliases:[],isActive:true,pageTypeId:one,pageTypeIds:[one]});
+ f.approvedConfig();const page=person.registries[wid].pages.find(page=>page.pageId===approvedMathPage);assert.equal(page.pageTypeId,page.pageTypeIds[0]);
+ await f.perform('save-registry');assert.equal(f.registry().pages.length,2);assert(!person.registryDrafts[wid]);
+});
+test('Save Page repairs a stale compatibility primary type without changing memberships or any other Page/type fields',async()=>{
+ const f=approvedGsFixture(),person=f.person('ThoLD'),draft=structuredClone(person.registries[wid]),page=draft.pages.find(page=>page.pageId===approvedMathPage);page.pageTypeId=page.pageTypeIds[2];person.registryDrafts[wid]=draft;
+ const expected=plain(draft);expected.pages.find(page=>page.pageId===approvedMathPage).pageTypeId=page.pageTypeIds[0];
+ await f.perform('save-registry');assert.deepEqual(plain(person.registries[wid]),expected);
+});
+test('archived defaults are cleared on save, while valid defaults and selected memberships are retained',async()=>{
+ const f=approvedGsFixture(),person=f.person('ThoLD'),draft=structuredClone(person.registries[wid]);draft.pages.find(page=>page.pageId===approvedMathPage).isActive=false;person.registryDrafts[wid]=draft;
+ await f.perform('save-registry');const types=f.registry().pageTypes;
+ for(const key of ['math','math-science-one'])assert.equal(types.find(type=>type.typeId===welcomePolicy.types.find(type=>type.key===key).typeId).defaultPageId,null);
+ for(const key of ['three','common'])assert.equal(types.find(type=>type.typeId===welcomePolicy.types.find(type=>type.key===key).typeId).defaultPageId,approvedGeneralPage);
+ assert.equal(f.registry().pages.find(page=>page.pageId===approvedMathPage).isActive,false);
+});
+test('invalid Page drafts show a useful error and preserve both the active registry and unsaved edits atomically',async()=>{
+ for(const fault of ['empty-types','duplicate-id','unknown-type']){
+  const f=approvedGsFixture(),person=f.person('ThoLD'),draft=structuredClone(person.registries[wid]);
+  if(fault==='empty-types')draft.pages[0].pageTypeIds=[];
+  if(fault==='duplicate-id')draft.pages[1].pageId=draft.pages[0].pageId;
+  if(fault==='unknown-type')draft.pages[0].pageTypeIds.push('00000000-0000-4000-8000-999999999999');
+  person.registryDrafts[wid]=draft;const before=plain(f.db);
+  await assert.rejects(f.perform('save-registry'),fault==='empty-types'?/chưa có loại/:/Chưa lưu Page/);assert.deepEqual(plain(f.db),before,fault);
+ }
+});
+test('editing Page memberships never resets saved exclusions, welcomes, other warehouses or another profile',async()=>{
+ const f=approvedGsFixture(),person=f.person('ThoLD');exclusionField(person.templates[sk].payload).fixedValue='123456789012345:Added after update';
+ person.registryDrafts[wid]=structuredClone(person.registries[wid]);const draft=person.registryDrafts[wid],one=welcomePolicy.types.find(type=>type.key==='one').typeId;
+ const page=draft.pages.find(page=>page.pageId===approvedGeneralPage);page.pageTypeIds=page.pageTypeIds.filter(id=>id!==one);f.workspace();f.context.window.SieuOffline.report();const before=plain(f.db);
+ await f.perform('save-registry');assert.equal(exclusionField(person.templates[sk].payload).fixedValue,'123456789012345:Added after update');assert.deepEqual(plain(person.messWelcomeByWarehouseV1),before.users.find(user=>user.id==='ThoLD').messWelcomeByWarehouseV1);
+ for(const original of before.users)if(original.id!=='ThoLD')assert.deepEqual(plain(f.person(original.id)),original);
+ for(const warehouse of ['thcs','moet'])assert.deepEqual(plain(person.registries[warehouse]),before.users.find(user=>user.id==='ThoLD').registries[warehouse]);
+ assert.deepEqual(plain(f.db.scopes),before.scopes);assert.deepEqual(plain(f.db.reports),before.reports);
+});
+test('the Save Page correction remains limited to Tho GS MESS; other scopes retain the original save validation',async()=>{
+ for(const [uid,w,ch]of [['Mynnh',wid,'MESS'],['Huyenbtt',wid,'MESS'],['ThoLD','moet','MESS'],['ThoLD','thcs','CD']]){
+  const f=approvedGsFixture();f.scope(uid,w,ch);const person=f.person(uid),draft=structuredClone(person.registries[w]);draft.pages[0].pageTypeIds=[];person.registryDrafts[w]=draft;
+  await assert.rejects(f.perform('save-registry'),/INVALID_REQUEST/);
+ }
+});
