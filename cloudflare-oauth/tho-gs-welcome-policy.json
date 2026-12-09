@@ -96,23 +96,5 @@
       "preset": "math-science-one",
       "new": true
     }
-  ],
-  "eligibleNewTypePages": [
-    {
-      "pageId": "107782810582724",
-      "name": "Gia Sư Toán Nhóm Nhỏ - Học Kèm Với Giáo Viên Chuyên"
-    },
-    {
-      "pageId": "728323133706364",
-      "name": "Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện"
-    },
-    {
-      "pageId": "621803714346488",
-      "name": "Giỏi Toàn Diện Lý - Hóa - Sinh Cùng Gia Sư Vuihoc"
-    },
-    {
-      "pageId": "175059809334230",
-      "name": "Vuihoc Tutor - Gia Sư Toán Online 1 kèm 1"
-    }
   ]
 }

@@ -99,7 +99,7 @@ crmReplace("$('#scope-label').textContent=u.config.nameCode+", "$('#scope-label'
 const thoWelcomePolicy=JSON.parse(await readFile(resolve(here,'tho-gs-welcome-policy.json'),'utf8'));
 const thoWelcomeAddon=await readFile(resolve(here,'pilot-tho-gs-welcome.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_THO_GS_WELCOME_POLICY='+JSON.stringify(thoWelcomePolicy)+';\n'+thoWelcomeAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
-crmReplace('+pilotSetupThoThreeSubjectsPage();', '+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome();');
+crmReplace('+pilotSetupThoThreeSubjectsPage();', '+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotRepairThoGsPageExpansion();');
 // Durable CRM/Meta merge pairs: clearing a report cannot clear configuration.
 const savedMergesAddon=await readFile(resolve(here,'pilot-saved-merges.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",savedMergesAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");

@@ -41,24 +41,69 @@ function pilotInitThoGsTypeWelcome(state=db){
     const stem='tho-gs-welcome-20261209-'+preset.key;let presetId=stem,n=1;while(ids.has(presetId))presetId=stem+'-'+n++;ids.add(presetId);
     newPresets[preset.key]={id:presetId,name:preset.name,mode:'custom',raw:thoGsWelcomeNewRaw(base,preset),revision:1};
   }
-  function addTypeAndMemberships(original){
+  // Welcome templates never create Pages or infer Page/type memberships.
+  function addType(original){
     const reg=clone(original);if(!Array.isArray(reg?.pageTypes)||!Array.isArray(reg?.pages))return reg;
-    let type=reg.pageTypes.find(type=>type.typeId===newType.typeId);
-    if(!type){type=clone(newType);reg.pageTypes.push(type);}
-    for(const approved of policy.eligibleNewTypePages){
-      let page=reg.pages.find(page=>String(page.pageId)===approved.pageId);
-      if(!page){page={...clone(approved),aliases:[],isActive:true,pageTypeId:type.typeId,pageTypeIds:[type.typeId]};reg.pages.push(page);}
-      else{const types=[...new Set([...C.registryPageTypeIds(page),type.typeId])];page.pageTypeIds=types;page.pageTypeId=types.includes(page.pageTypeId)?page.pageTypeId:types[0];}
-    }
+    if(!reg.pageTypes.some(type=>type.typeId===newType.typeId))reg.pageTypes.push(clone(newType));
     return reg;
   }
-  const registry=addTypeAndMemberships(current),registryDraft=draft?addTypeAndMemberships(draft):null;
+  const registry=addType(current),registryDraft=draft?addType(draft):null;
   welcome.presets.push(...Object.values(newPresets));welcome.assignmentMode='PAGE_TYPE';
   welcome.typeAssignments={...(welcome.typeAssignments||{})};
   for(const type of policy.types)welcome.typeAssignments[resolved[type.key].typeId]=newPresets[type.preset].id;
-  person.pilotThoGsTypeWelcomeV1={version:1,at:new Date().toISOString(),sourceSha256:policy.sourceSha256,before:{welcome:clone(oldWelcome),registry:clone(current),registryDraft:clone(draft||null)}};
+  person.pilotThoGsTypeWelcomeV1={version:1,pageRegistryPolicy:'PRESERVE_EXISTING',at:new Date().toISOString(),sourceSha256:policy.sourceSha256,before:{welcome:clone(oldWelcome),registry:clone(current),registryDraft:clone(draft||null)}};
   person.registries[warehouse]=registry;if(draft)person.registryDrafts[warehouse]=registryDraft;
   person.messWelcomeByWarehouseV1[warehouse]=welcome;person.localVersion=(person.localVersion||1)+1;
+  return 1;
+}
+/* Undo the two Pages and inferred memberships added by the first welcome release.
+ * Run once after welcome initialization, including for already-saved Pilot profiles.
+ * Keep presets and types; a new type needs an explicit Page choice by the user. */
+function pilotRepairThoGsPageExpansion(state=db){
+  const person=state.users?.find(person=>person.id==='ThoLD'),warehouse='gia-su-toan-khtn';
+  if(!person||person.pilotThoGsPageCleanupV1?.version===1)return 0;
+  const migration=person.pilotThoGsTypeWelcomeV1,current=person.registries?.[warehouse];
+  if(migration?.version!==1||!Array.isArray(current?.pages)||!Array.isArray(current?.pageTypes))return 0;
+  const keptIds=['105136344184283','621803714346488','728323133706364'];
+  if(keptIds.some(id=>!current.pages.some(page=>String(page.pageId)===id)))return 0;
+  const removedIds=new Set(['107782810582724','175059809334230']);
+  const newTypeDefinition=PILOT_THO_GS_WELCOME_POLICY.types.find(type=>type.new);
+  const labels=new Set(newTypeDefinition.labels.map(value=>String(value).replace(/\s+/g,' ').trim().toLowerCase()));
+  const newTypes=current.pageTypes.filter(type=>type.typeId===newTypeDefinition.typeId||[type.name,...(type.aliases||[])].some(value=>labels.has(String(value||'').replace(/\s+/g,' ').trim().toLowerCase())));
+  if(newTypes.length!==1)return 0;
+  const newTypeId=newTypes[0].typeId,legacyExpansion=!migration.pageRegistryPolicy;
+  const draft=person.registryDrafts?.[warehouse],welcome=person.messWelcomeByWarehouseV1?.[warehouse];
+  const before={registry:clone(current),registryDraft:clone(draft||null),welcome:clone(welcome||null),overrides:{},buildEdits:{}};
+  function cleanup(original,prior){
+    if(!Array.isArray(original?.pages)||!Array.isArray(original?.pageTypes))return original;
+    const reg=clone(original);reg.pages=reg.pages.filter(page=>!removedIds.has(String(page.pageId)));
+    for(const page of reg.pages){
+      if(!legacyExpansion||!['621803714346488','728323133706364'].includes(String(page.pageId)))continue;
+      const oldPage=prior?.pages?.find(old=>String(old.pageId)===String(page.pageId));
+      if(!oldPage||C.registryPageTypeIds(oldPage).includes(newTypeId))continue;
+      const types=C.registryPageTypeIds(page).filter(id=>id!==newTypeId);
+      page.pageTypeIds=types;page.pageTypeId=types.includes(page.pageTypeId)?page.pageTypeId:types[0]||null;
+    }
+    for(const type of reg.pageTypes)if(removedIds.has(String(type.defaultPageId)))type.defaultPageId=null;
+    return reg;
+  }
+  person.registries[warehouse]=cleanup(current,migration.before?.registry);
+  if(draft)person.registryDrafts[warehouse]=cleanup(draft,migration.before?.registryDraft||migration.before?.registry);
+  for(const id of removedIds){
+    if(welcome?.assignments)delete welcome.assignments[id];
+    if(welcome?.migrationConflicts)delete welcome.migrationConflicts[id];
+  }
+  const work=state.scopes?.['ThoLD|'+warehouse+'|MESS'];
+  for(const [rowId,choice]of Object.entries(work?.overrides||{})){
+    if(!removedIds.has(String(choice?.pageId)))continue;
+    before.overrides[rowId]=clone(choice);delete choice.pageId;
+  }
+  for(const [rowId,edits]of Object.entries(work?.buildEdits||{})){
+    if(!removedIds.has(String(edits?.['Link Object ID']||'').replace(/^o:/i,'')))continue;
+    before.buildEdits[rowId]={'Link Object ID':edits['Link Object ID']};delete edits['Link Object ID'];
+  }
+  person.pilotThoGsPageCleanupV1={version:1,at:new Date().toISOString(),warehouse,removedPageIds:[...removedIds],before};
+  person.localVersion=(person.localVersion||1)+1;
   return 1;
 }
 function thoGsWelcomeResolve(item){

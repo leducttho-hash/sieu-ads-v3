@@ -24,3 +24,8 @@ Acceptance: real generated application syntax, original root blob unchanged, mig
 - Keep welcome preset texts and the existing per-Page assignment policy. Carry the old assignment to the new Page only if it has no saved assignment of its own. This is not approval of new welcome content or type-based welcome routing.
 - Preserve My, Huyền, Thọ THCS/MOET and all other GS Page types. Keep the bundled root index unchanged. Marker idempotence protects later local edits.
 - The later approved type-based welcome implementation is documented in `THO_GS_WELCOME_PROPOSAL.md` and scoped to Thọ GS MESS. The Page replacement step itself does not change message text.
+
+
+## Confirmed minimal Page set · 2026-12-09
+
+Keep the three Huyền-based Pages only, with the previously approved 1–9 replacement: `105136344184283` (Toán and Toán 1 kèm 1), `621803714346488` (Toán KHTN Page chung), `728323133706364` (Page 3 môn). Welcome initialization must not add Facebook Pages or infer additional memberships. Repair the two accidentally added IDs `107782810582724` and `175059809334230` in saved Thọ GS data once, with backups. Retain the new math/science one-to-one type and template without choosing a Page for it. See the welcome specification for migration and acceptance details.

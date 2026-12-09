@@ -23,14 +23,24 @@ Trạng thái: người dùng đã duyệt triển khai gán theo loại Page, g
 
 `pilotInitThoGsTypeWelcome` chạy một lần sau khởi tạo GS và sửa Page 3 môn. Nó giữ nguyên các preset và assignments theo Page cũ, thêm bốn preset custom mới, bật `assignmentMode: PAGE_TYPE` và ghi `typeAssignments` trong cấu hình welcome của đúng kho này. Marker `pilotThoGsTypeWelcomeV1` lưu bản trước gồm thư viện welcome, active registry và registry draft. Có marker thì không ghi đè chỉnh sửa sau này; khôi phục backup hiện tại giữ mapping/preset đã sửa.
 
-Loại mới Toán - KHTN 1 kèm 1 lấy Title khởi tạo từ loại Toán 1 kèm 1 đang có. Bốn Page được phép dùng loại mới là các ID người dùng đã nêu trong file:
+Loại mới Toán - KHTN 1 kèm 1 lấy Title khởi tạo từ loại Toán 1 kèm 1 đang có. Giữ loại và mẫu này để người dùng có thể tự gán sau; không suy luận membership hoặc thêm Facebook Page khi khởi tạo lời chào.
 
-- `107782810582724` — Gia Sư Toán Nhóm Nhỏ - Học Kèm Với Giáo Viên Chuyên
-- `728323133706364` — Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện
-- `621803714346488` — Giỏi Toàn Diện Lý - Hóa - Sinh Cùng Gia Sư Vuihoc
-- `175059809334230` — Vuihoc Tutor - Gia Sư Toán Online 1 kèm 1
+## Sửa phạm vi Page đã chốt · 09/12/2026
 
-Chỉ bổ sung membership của loại mới cho bốn Page này; Page đã có giữ nguyên tên, trạng thái và các membership khác. Page chưa có được thêm với loại mới. Không viết lại các gán loại Page cũ. Registry draft hợp lệ được bổ sung tương ứng, giữ các chỉnh sửa khác; loại mới đã có trong draft được giữ ID.
+Ghi chú “cả 4 Page” trong file đã bị diễn giải quá rộng ở bản đầu. Yêu cầu được xác nhận lại: chỉ dùng bộ ba Page của Huyền, thay Page lớp 1–9 bằng Page của Thọ tương ứng:
+
+| Page ID | Loại theo bộ gốc |
+|---|---|
+| `105136344184283` | Page Toán 1 kèm 1; Page Toán |
+| `621803714346488` | Toán KHTN Page chung |
+| `728323133706364` | Page 3 môn |
+
+- Bỏ danh sách tự thêm Page/membership khỏi khởi tạo lời chào. Không thêm `107782810582724` hoặc `175059809334230`.
+- `pilotRepairThoGsPageExpansion` chạy một lần sau khởi tạo lời chào, sửa cả dữ liệu đã lưu từ bản đầu. Xóa đúng hai Page bị thêm thừa trong Thọ GS; bỏ membership loại mới bị tự thêm vào hai Page đang giữ, theo bản backup trước khi thêm lời chào. Giữ các mẫu, gán mẫu theo loại, Title, alias, trạng thái, các membership khác và chỉnh sửa draft không liên quan.
+- Loại mới Toán - KHTN 1 kèm 1 chưa tự gán vào Page nào; không đoán thay người dùng. Dòng dùng loại này khi chưa có Page hợp lệ phải chặn xuất và yêu cầu chọn cấu hình.
+- Dọn default Page, gán welcome theo Page và lựa chọn Daily/Link Object ID chỉ khi trỏ đúng hai Page bị bỏ. Không chuyển quảng cáo sang Page khác một cách ngầm định. Giữ nội dung, media, Title, ngân sách và các sửa trường khác.
+- Marker `pilotThoGsPageCleanupV1` lưu active registry, draft, welcome và các lựa chọn bị đổi để đối chiếu. Chạy lại hoặc tải lại không ghi đè các chỉnh sửa người dùng thực hiện sau lần sửa này.
+- Không khôi phục toàn bộ registry từ backup và không đặt lại mọi cấu hình; các Page tùy chỉnh ngoài đúng hai ID lỗi không thuộc phạm vi dọn này.
 
 My, Huyền và Thọ THCS/MOET tiếp tục giao diện và cơ chế theo Page như cũ. Không đổi dữ liệu của các scope đó. Không sửa root index; tích hợp qua prepare của Pilot.
 
@@ -93,4 +103,4 @@ Nút gợi ý:
 
 ## Kiểm tra
 
-Kiểm tra cùng Page dùng các loại khác nhau; hai loại chia sẻ một mẫu; loại mới và bốn Page; lỗi thiếu/sai loại/mẫu; giữ dữ liệu gốc ngoài phạm vi; sửa/gán/nhân bản/xóa; lưu/tải lại/khôi phục; xem trước và XLSX đọc lại. Kiểm tra serialize bằng cùng realm JavaScript cho exporter và ExcelJS để mô phỏng môi trường trình duyệt chính xác. Các kiểm tra mã và file không thay thế bước xem bản nháp nhập vào Meta; không đăng quảng cáo tự động.
+Kiểm tra cùng Page dùng các loại khác nhau; hai loại chia sẻ một mẫu; khởi tạo mới với đúng ba Page; nâng cấp phiên cũ có năm Page; loại mới chỉ dùng sau khi gán Page rõ ràng; lỗi thiếu/sai loại/mẫu; giữ dữ liệu gốc ngoài phạm vi; sửa/gán/nhân bản/xóa; lưu/tải lại/khôi phục; xem trước và XLSX đọc lại. Kiểm tra serialize bằng cùng realm JavaScript cho exporter và ExcelJS để mô phỏng môi trường trình duyệt chính xác. Các kiểm tra mã và file không thay thế bước xem bản nháp nhập vào Meta; không đăng quảng cáo tự động.
