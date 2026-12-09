@@ -1,5 +1,8 @@
 # Lời chào GS MESS của Thọ · triển khai 09/12/2026
 
+
+**Cấu hình Page mới nhất đã duyệt:** chỉ dùng `728323133706364` (3 môn, KHTN chung, Toán 1 kèm 1) và `107782810582724` (Toán, Toán 1 kèm 1, Toán–KHTN 1 kèm 1). Giữ các mẫu/lời chào bên dưới. Tệp loại trừ để trống một lần; các tệp người dùng thêm sau đó được giữ nguyên. Bộ ba Page và bước cleanup ghi dưới đây là lịch sử, đã được thay thế bởi `pilotApplyThoGsApprovedConfig`; xem `THO_GS_MESS_SPEC.md` để biết quy tắc hiện hành.
+
 Trạng thái: người dùng đã duyệt triển khai gán theo loại Page, giữ nguyên nội dung lời chào trong file, bao gồm câu “hơn 91% phụ huynh Việt Nam tin tưởng và lựa chọn”. Chỉ thay tên ví dụ “ĐôLa” bằng biến tên khách đang dùng. Phạm vi duy nhất: `ThoLD / gia-su-toan-khtn / MESS`.
 
 ## Quy tắc

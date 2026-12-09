@@ -14,7 +14,7 @@ function fixture({migrate=true,generated=true}={}){
  const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element,createElement:()=>({innerHTML:'',content:{querySelectorAll:()=>[],querySelector:()=>null}})};
  const context=vm.createContext({document,window:{addEventListener(){},SieuGoogleBackend:{clientId:''}},structuredClone,crypto:{randomUUID},console,URL,Blob,TextEncoder,TextDecoder,performance,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:()=>{},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},matchMedia:()=>({matches:false})});
  let code=raw.replace(/^\(async\(\)=>\{await (?:window\.SieuGoogleBackend\.ready;await )?initDisk\(\);.*$/m,'');
- const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
+ const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
  code=code.replace(/\}\)\(\);\s*$/,expose+'})();');vm.runInContext(core+'\n'+code,context);
  const api=context.window.testApp;api.repair();if(migrate)api.init();return {...api,api,context,db:api.db,person:id=>api.db.users.find(u=>u.id===id),scope:(u='ThoLD',w=wid,ch='MESS')=>Object.assign(api.db.session,{user:u,warehouse:w,channel:ch})};
 }
@@ -138,7 +138,7 @@ test('Page replacement preserves every welcome preset byte and inherits only the
 test('missing profile or ambiguous/missing target type delays the correction without partial writes; startup runs after GS initialization',()=>{
  const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),before);
  f.init();const target=f.person('ThoLD');target.registries[wid].pageTypes=target.registries[wid].pageTypes.filter(t=>t.typeId!==threeType);const missing=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),missing);
- assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotRepairThoGsPageExpansion();'));
+ assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));
 });
 
 const welcomePolicy=JSON.parse(readFileSync(new URL('../tho-gs-welcome-policy.json',import.meta.url),'utf8'));
@@ -297,12 +297,12 @@ test('cleanup is one-time across save/reload; later explicit Page/type choices a
  const saved=plain(f.db);assert.equal(f.cleanupPages(),0);assert.deepEqual(plain(f.db),saved);
  const reloaded=fixture();reloaded.api.replaceDb(saved);assert.equal(reloaded.api.initTypeWelcome(),0);assert.equal(reloaded.api.cleanupPages(),0);assert.deepEqual(plain(reloaded.api.db),saved);
 });
-test('fresh initialization and repeated full startup finish with exactly the three approved Pages and four original Page memberships',()=>{
+test('historical three-Page stage remains idempotent before the latest two-Page approval is applied',()=>{
  const f=fixture();f.setupThreeSubjectsPage();f.initTypeWelcome();assert.equal(f.cleanupPages(),1);f.scope();
  assert.deepEqual(plain(f.registry().pages.map(page=>page.pageId)),['105136344184283','621803714346488',newThreePage]);
  assert.deepEqual(plain(f.registry().pages.map(page=>page.pageTypeIds.length)),[2,1,1]);
  const saved=JSON.stringify(f.db);assert.equal(f.init()+f.setupThreeSubjectsPage()+f.initTypeWelcome()+f.cleanupPages(),0);assert.equal(JSON.stringify(f.db),saved);
- assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotRepairThoGsPageExpansion();'));
+ assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));
 });
 test('corrected Daily to Build keeps original fields and greetings for all four Huyen-based types and emits only retained Page IDs',()=>{
  const f=legacyPageExpansionFixture();welcomeRows(f,['three','common','one','math']);const before=f.buildData();assert.equal(before.ready,true,before.errors.join(' | '));
@@ -312,4 +312,89 @@ test('corrected Daily to Build keeps original fields and greetings for all four 
 test('uninitialized or incomplete GS state delays cleanup without any partial mutation',()=>{
  const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.cleanupPages(),0);assert.equal(JSON.stringify(f.db),before);
  const legacy=legacyPageExpansionFixture();legacy.person('ThoLD').registries[wid].pages=legacy.person('ThoLD').registries[wid].pages.filter(page=>page.pageId!==newThreePage);const missing=JSON.stringify(legacy.db);assert.equal(legacy.cleanupPages(),0);assert.equal(JSON.stringify(legacy.db),missing);
+});
+
+
+const approvedGeneralPage='728323133706364',approvedMathPage='107782810582724',exclusionColumn='Excluded Custom Audiences';
+function approvedGsFixture(){const f=fixture();f.setupThreeSubjectsPage();f.initTypeWelcome();f.approvedConfig();f.scope();return f;}
+function exclusionField(payload){return payload.fields.find(field=>field.columnName===exclusionColumn);}
+test('latest approved setup uses exactly two Pages and five explicit type mappings, with no excluded audiences inherited from Huyen',()=>{
+ const f=fixture();f.setupThreeSubjectsPage();f.initTypeWelcome();const before=plain(f.db),person=f.person('ThoLD');assert.equal(f.approvedConfig(),1);f.scope();const reg=f.registry();
+ assert.deepEqual(plain(reg.pages.map(page=>page.pageId)),[approvedGeneralPage,approvedMathPage]);
+ const memberships=Object.fromEntries(reg.pages.map(page=>[page.pageId,plain(page.pageTypeIds)]));
+ assert.deepEqual(memberships[approvedGeneralPage],welcomePolicy.types.filter(type=>['three','common','one'].includes(type.key)).map(type=>type.typeId));
+ assert.deepEqual(memberships[approvedMathPage],['math','one','math-science-one'].map(key=>welcomePolicy.types.find(type=>type.key===key).typeId));
+ assert(reg.pages.every(page=>page.isActive));
+ for(const definition of welcomePolicy.types){const type=reg.pageTypes.find(type=>type.typeId===definition.typeId);assert.equal(type.defaultPageId,definition.key==='one'?null:['three','common'].includes(definition.key)?approvedGeneralPage:approvedMathPage);}
+ const field=exclusionField(person.templates[sk].payload);assert.equal(field.fixedValue,'');assert.equal(field.source,'FIXED');assert.equal(field.enabled,true);assert.equal(field.archived,false);
+ assert.deepEqual(plain(person.messWelcomeByWarehouseV1[wid]),before.users.find(user=>user.id==='ThoLD').messWelcomeByWarehouseV1[wid]);
+ for(const type of before.users.find(user=>user.id==='ThoLD').registries[wid].pageTypes)assert.equal(reg.pageTypes.find(t=>t.typeId===type.typeId).messTitle,type.messTitle);
+ assert.deepEqual(plain(person.pilotThoGsApprovedConfigV1.before.active),before.users.find(user=>user.id==='ThoLD').templates[sk]);
+});
+test('two-Page upgrade works from both older three-Page and expanded five-Page setups without resetting any unrelated profile or workspace',()=>{
+ for(const expanded of [false,true]){
+  const f=expanded?legacyPageExpansionFixture():typeWelcomeFixture(),person=f.person('ThoLD'),before=plain(f.db);assert.equal(f.approvedConfig(),1);
+  assert.deepEqual(plain(person.registries[wid].pages.map(page=>page.pageId)),[approvedGeneralPage,approvedMathPage]);
+  for(const original of before.users)if(original.id!=='ThoLD')assert.deepEqual(plain(f.person(original.id)),original);
+  const previous=before.users.find(user=>user.id==='ThoLD'),allowed=new Set(['registries','registryDrafts','templates','templateDrafts','templateTests','pilotThoGsApprovedConfigV1','localVersion']);
+  for(const [key,value]of Object.entries(previous))if(!allowed.has(key))assert.deepEqual(plain(person[key]),value,key);
+  for(const warehouse of ['thcs','moet'])assert.deepEqual(plain(person.registries[warehouse]),previous.registries[warehouse]);
+  for(const scope of Object.keys(previous.templates))if(scope!==sk)assert.deepEqual(plain(person.templates[scope]),previous.templates[scope]);
+  assert.deepEqual(plain(f.db.scopes),before.scopes);assert.deepEqual(plain(f.db.reports),before.reports);
+ }
+});
+test('user two-Page setup keeps existing Page names and aliases; draft Titles and every unrelated template field survive correction',()=>{
+ const f=typeWelcomeFixture(),person=f.person('ThoLD'),newType=welcomePolicy.types.find(type=>type.new);
+ person.registries[wid].pages=person.registries[wid].pages.filter(page=>page.pageId===approvedGeneralPage);
+ person.registries[wid].pages.push({pageId:approvedMathPage,name:'My edited label',aliases:['User alias'],isActive:true,pageTypeId:newType.typeId,pageTypeIds:[newType.typeId]});
+ person.registryDrafts[wid]=structuredClone(person.registries[wid]);person.registryDrafts[wid].pageTypes[0].messTitle='Keep draft Title';
+ person.templateDrafts[sk]=structuredClone(person.templates[sk].payload);const draft=person.templateDrafts[sk],field=exclusionField(draft);Object.assign(field,{source:'EXPRESSION',formula:'old formula',fallbackValue:'old exclusions',enabled:false,archived:true});
+ draft.fields.find(field=>field.columnName==='Age Min').fixedValue='29';const originalFields=plain(draft.fields.filter(field=>field.columnName!==exclusionColumn));person.templateTests[sk]={oldReceipt:true};
+ f.approvedConfig();const page=person.registries[wid].pages.find(page=>page.pageId===approvedMathPage);assert.equal(page.name,'My edited label');assert.deepEqual(plain(page.aliases),['User alias']);
+ assert.equal(person.registryDrafts[wid].pageTypes[0].messTitle,'Keep draft Title');assert.deepEqual(plain(person.templateDrafts[sk].fields.filter(field=>field.columnName!==exclusionColumn)),originalFields);
+ const cleared=exclusionField(person.templateDrafts[sk]);assert.equal(cleared.fixedValue,'');assert.equal(cleared.source,'FIXED');assert(!Object.hasOwn(cleared,'formula'));assert(!Object.hasOwn(cleared,'fallbackValue'));assert.equal(cleared.enabled,true);assert.equal(cleared.archived,false);assert(!person.templateTests[sk]);
+ assert.equal(person.pilotThoGsApprovedConfigV1.before.templateTest.oldReceipt,true);
+});
+test('migration preserves valid current choices, moves removed Pages only for unambiguous types, and leaves Toan one-to-one for explicit selection',()=>{
+ const f=typeWelcomeFixture(),person=f.person('ThoLD'),work=f.workspace(),typeId=key=>welcomePolicy.types.find(type=>type.key===key).typeId;
+ work.overrides={common:{pageId:'621803714346488',pageTypeId:typeId('common')},math:{pageId:'105136344184283',pageTypeId:typeId('math')},one:{pageId:'105136344184283',pageTypeId:typeId('one')},newOne:{pageId:'621803714346488',pageTypeId:typeId('math-science-one')},keepGeneral:{pageId:approvedGeneralPage,pageTypeId:typeId('one')},keepMath:{pageId:approvedMathPage,pageTypeId:typeId('one')}};
+ work.buildEdits={common:{'Link Object ID':'o:621803714346488',[exclusionColumn]:'old audience',Body:'Keep caption'},math:{'Link Object ID':'105136344184283',Title:'Keep Title'},one:{'Link Object ID':'o:105136344184283'},keepMath:{'Link Object ID':'o:'+approvedMathPage}};
+ f.db.scopes['Mynnh|'+sk]=structuredClone(work);const unrelated=plain(f.db.scopes['Mynnh|'+sk]);f.approvedConfig();
+ assert.equal(work.overrides.common.pageId,approvedGeneralPage);assert.equal(work.overrides.math.pageId,approvedMathPage);assert.equal(work.overrides.newOne.pageId,approvedMathPage);assert(!work.overrides.one.pageId);
+ assert.equal(work.overrides.keepGeneral.pageId,approvedGeneralPage);assert.equal(work.overrides.keepMath.pageId,approvedMathPage);
+ assert.equal(work.buildEdits.common['Link Object ID'],'o:'+approvedGeneralPage);assert.equal(work.buildEdits.math['Link Object ID'],approvedMathPage);assert(!Object.hasOwn(work.buildEdits.one,'Link Object ID'));assert.equal(work.buildEdits.common.Body,'Keep caption');assert.equal(work.buildEdits.math.Title,'Keep Title');assert(!Object.hasOwn(work.buildEdits.common,exclusionColumn));
+ assert.deepEqual(plain(f.db.scopes['Mynnh|'+sk]),unrelated);assert.equal(person.pilotThoGsApprovedConfigV1.before.buildEdits.common[exclusionColumn],'old audience');
+});
+test('user can add exclusions later: fresh reload and all superseded migrations preserve added audiences and the two-Page choices',()=>{
+ const f=approvedGsFixture(),person=f.person('ThoLD');exclusionField(person.templates[sk].payload).fixedValue='123456789012345:User added later';
+ person.templateDrafts[sk]=structuredClone(person.templates[sk].payload);exclusionField(person.templateDrafts[sk]).fixedValue='999999999999999:User draft later';
+ // Even if an older migration marker is absent in an imported backup, the latest approval wins.
+ for(const key of ['pilotThoGsV1','pilotThoGsThreeSubjectsPageV1','pilotThoGsTypeWelcomeV1','pilotThoGsPageCleanupV1'])delete person[key];
+ const saved=plain(f.db);assert.equal(f.init()+f.setupThreeSubjectsPage()+f.initTypeWelcome()+f.cleanupPages()+f.approvedConfig(),0);assert.deepEqual(plain(f.db),saved);
+ const reloaded=fixture();reloaded.api.replaceDb(saved);assert.equal(reloaded.api.init()+reloaded.api.setupThreeSubjectsPage()+reloaded.api.initTypeWelcome()+reloaded.api.cleanupPages()+reloaded.api.approvedConfig(),0);assert.deepEqual(plain(reloaded.api.db),saved);
+});
+test('approved Daily to Build covers all 18 exported rows, including Toan one-to-one on both Pages, with all exact welcomes and no exclusions',()=>{
+ const f=approvedGsFixture(),reg=f.registry(),work=f.workspace();Object.assign(work,{buildDate:'2026-12-09',dailyPaste:'',fiveRows:[],overrides:{},buildEdits:{}});
+ const cases=[['TO2075LTA108GMRM','three',approvedGeneralPage],['TO2071ANV283GMK1','math-science-one',approvedMathPage],['TO745TNV745GM','three',approvedGeneralPage],['TO2100TNA2006GM','common',approvedGeneralPage],['TO2034ANV278GM','three',approvedGeneralPage],['TO2504LTV323GM','common',approvedGeneralPage],['TO941LTV90GM','three',approvedGeneralPage],['TO2525LTV326GM','three',approvedGeneralPage],['TO1008ANV119','math',approvedMathPage],['TO2640TNV1147K1','one',approvedGeneralPage],['TO2639TNA2121GM','three',approvedGeneralPage],['TO2638LTA403K1','one',approvedMathPage],['TO2637LTV341GM','common',approvedGeneralPage],['TO2636ANA412GM','common',approvedGeneralPage],['TO2635ANV359GM','three',approvedGeneralPage],['TO2634LTA402','math',approvedMathPage],['TO2633LTV340GM','three',approvedGeneralPage],['TO2632LTV339GM','common',approvedGeneralPage]];
+ for(const [i,[mix,key,pageId]]of cases.entries()){
+  const definition=welcomePolicy.types.find(type=>type.key===key),type=reg.pageTypes.find(type=>type.typeId===definition.typeId),content=mix.match(/^TO\d+/)[0],media=mix.slice(content.length);
+  work.dailyPaste+=(i?'\n':'')+'09/12\t'+mix;work.fiveRows.push([content,media,'Approved source caption '+i,type.name,mix]);work.overrides[i+'|'+mix]={pageId,pageTypeId:type.typeId};
+ }
+ const result=f.buildData();assert.equal(result.ready,true,result.errors.join(' | '));assert.equal(result.rows.length,18);
+ for(const [i,row]of result.rows.entries()){
+  const [mix,key,pageId]=cases[i],preset=welcomePolicy.presets.find(preset=>preset.key===welcomePolicy.types.find(type=>type.key===key).preset),doc=JSON.parse(row['Page Welcome Message']);
+  assert.equal(row['Link Object ID'].replace(/^o:/,''),pageId,mix);assert.equal(row[exclusionColumn],'');assert.equal(doc.text_format.message.text,preset.greeting,mix);assert.deepEqual(plain(doc.text_format.message.ice_breakers.map(button=>button.title)),preset.buttons);assert(row['Campaign Name'].includes('_*THOLD*_'));assert.equal(row.Body,'Approved source caption '+i);assert.equal(String(row['Ad Set Daily Budget']),'288888');
+ }
+ assert.equal(result.rows.filter(row=>row['Link Object ID']==='o:'+approvedGeneralPage).length,14);assert.equal(result.rows.filter(row=>row['Link Object ID']==='o:'+approvedMathPage).length,4);
+});
+test('new setup does not guess the selected Page for Toan one-to-one and can export a later manually added audience unchanged',()=>{
+ const f=approvedGsFixture(),{items,work}=welcomeRows(f,['one'],approvedMathPage),rowId='0|'+items[0].mix;
+ delete work.overrides[rowId].pageId;assert.equal(f.buildData().ready,false);
+ work.overrides[rowId].pageId=approvedMathPage;exclusionField(f.person('ThoLD').templates[sk].payload).fixedValue='123456789012345:My future audience';
+ assert.equal(f.approvedConfig(),0);const build=f.buildData();assert.equal(build.ready,true,build.errors.join(' | '));assert.equal(build.rows[0][exclusionColumn],'123456789012345:My future audience');
+});
+test('latest setup waits for complete GS initialization; startup bypasses the obsolete three-Page cleanup',()=>{
+ const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.approvedConfig(),0);assert.equal(JSON.stringify(f.db),before);
+ const initialized=typeWelcomeFixture();initialized.person('ThoLD').registries[wid].pageTypes=initialized.person('ThoLD').registries[wid].pageTypes.filter(type=>type.typeId!==welcomePolicy.types.find(type=>type.new).typeId);const missing=JSON.stringify(initialized.db);assert.equal(initialized.approvedConfig(),0);assert.equal(JSON.stringify(initialized.db),missing);
+ const startup=app.match(/^\(async\(\)=>.*$/m)[0];assert(startup.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage()+pilotInitThoGsTypeWelcome()+pilotApplyThoGsApprovedConfig();'));assert(!startup.includes('pilotRepairThoGsPageExpansion()'));
 });

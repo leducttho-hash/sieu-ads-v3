@@ -18,7 +18,7 @@ function thoGsWelcomeNewRaw(base,preset){
 }
 function pilotInitThoGsTypeWelcome(state=db){
   const policy=PILOT_THO_GS_WELCOME_POLICY,person=state.users?.find(person=>person.id===policy.scope.user),warehouse=policy.scope.warehouse;
-  if(!person||person.pilotThoGsTypeWelcomeV1?.version===1)return 0;
+  if(!person||person.pilotThoGsApprovedConfigV1?.version===1||person.pilotThoGsTypeWelcomeV1?.version===1)return 0;
   const current=person.registries?.[warehouse],oldWelcome=person.messWelcomeByWarehouseV1?.[warehouse];
   if(!Array.isArray(current?.pageTypes)||!Array.isArray(current?.pages)||oldWelcome?.version!==2||!Array.isArray(oldWelcome.presets))return 0;
   const norm=value=>String(value||'').normalize('NFC').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim().toLowerCase();
@@ -61,7 +61,7 @@ function pilotInitThoGsTypeWelcome(state=db){
  * Keep presets and types; a new type needs an explicit Page choice by the user. */
 function pilotRepairThoGsPageExpansion(state=db){
   const person=state.users?.find(person=>person.id==='ThoLD'),warehouse='gia-su-toan-khtn';
-  if(!person||person.pilotThoGsPageCleanupV1?.version===1)return 0;
+  if(!person||person.pilotThoGsApprovedConfigV1?.version===1||person.pilotThoGsPageCleanupV1?.version===1)return 0;
   const migration=person.pilotThoGsTypeWelcomeV1,current=person.registries?.[warehouse];
   if(migration?.version!==1||!Array.isArray(current?.pages)||!Array.isArray(current?.pageTypes))return 0;
   const keptIds=['105136344184283','621803714346488','728323133706364'];

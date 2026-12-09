@@ -2,7 +2,7 @@
 function pilotInitThoGs(state=db){
   const target=state.users?.find(person=>person.id==='ThoLD'),source=state.users?.find(person=>person.id==='Huyenbtt');
   const warehouse='gia-su-toan-khtn',scope=warehouse+'|MESS';
-  if(!target||!source||target.pilotThoGsV1?.version===1)return 0;
+  if(!target||!source||target.pilotThoGsApprovedConfigV1?.version===1||target.pilotThoGsV1?.version===1)return 0;
   const template=source.templates?.[scope],registry=source.registries?.[warehouse];
   if(!Array.isArray(template?.payload?.fields)||!registry?.pages?.length)return 0;
   const before={template:clone(target.templates?.[scope]||null),templateDraft:clone(target.templateDrafts?.[scope]||null),templateTest:clone(target.templateTests?.[scope]||null),registry:clone(target.registries?.[warehouse]||null),registryDraft:clone(target.registryDrafts?.[warehouse]||null),welcome:clone(target.messWelcomeByWarehouseV1?.[warehouse]||null),setup:clone(target.messSetupByWarehouseV1?.[warehouse]||null)};
@@ -24,7 +24,7 @@ function pilotInitThoGs(state=db){
  * Welcome text/preset policy and all other profile settings stay as they were. */
 function pilotSetupThoThreeSubjectsPage(state=db){
   const person=state.users?.find(person=>person.id==='ThoLD'),warehouse='gia-su-toan-khtn';
-  if(!person||person.pilotThoGsThreeSubjectsPageV1?.version===1)return 0;
+  if(!person||person.pilotThoGsApprovedConfigV1?.version===1||person.pilotThoGsThreeSubjectsPageV1?.version===1)return 0;
   const registry=person.registries?.[warehouse];
   const stableType='fa46e4b3-c030-49ff-9b8d-bb48eed0ce26',oldId='103883902429403',newId='728323133706364';
   const name='Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện';

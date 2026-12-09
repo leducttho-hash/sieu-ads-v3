@@ -1,5 +1,25 @@
 # Thọ · GS MESS setup
 
+
+## Current approved setup · two Pages, no exclusions · 2026-12-09
+
+This latest approval supersedes the three-Page mapping below. Source: `MESS_GS_09-12 (4).xlsx`, SHA-256 `8ce5afbf2954342cdf99bd250dea00dbdf8539c44c75b8184ac43bded5240473`. The user explicitly confirms using these two Pages and leaving all excluded audiences blank for now, to add later.
+
+| Page | Allowed existing type keys |
+|---|---|
+| `728323133706364` — Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện | three, common, one |
+| `107782810582724` — Gia Sư Toán Nhóm Nhỏ - Học Kèm Với Giáo Viên Chuyên | math, one, math-science-one |
+
+- Run `pilotApplyThoGsApprovedConfig` once after the GS clone, original replacement and typed welcome initialization. Do not run the superseded three-Page cleanup in startup. Its function and the older migrations also recognize the latest marker so imported backups cannot resurrect the old Page set automatically.
+- Apply only to `ThoLD / gia-su-toan-khtn / MESS`. Set the two active Page memberships explicitly, preserve names/aliases and per-type Titles, and set a default only for types with one eligible Page. Toán 1 kèm 1 has two eligible Pages, retains valid per-row choices, and needs explicit selection if no choice exists.
+- Update an existing registry draft while preserving unrelated draft edits. Keep welcome texts, type assignments, THOLD naming configuration, budget, targeting locations/age/Advantage, Body, media placeholders, Scale, reports and all other profiles/warehouses unchanged.
+- Set only the GS template's `Excluded Custom Audiences` field to a fixed empty value once, and repair the same field in its draft. Clear stale per-row exclusion overrides so they cannot reintroduce inherited Huyền IDs. Invalidate only this template's stale test receipt.
+- Keep valid Daily and export Page choices for the two retained IDs. For removed IDs, map only where the selected type has exactly one eligible Page. Otherwise clear only the obsolete Page choice/explicit export ID so the existing selection check asks the user to choose. Never infer Page/type from K1/GM/GMK1 suffixes.
+- `pilotThoGsApprovedConfigV1` backs up active/draft registries, template/draft/test and affected row choices/fields. Re-running must preserve exclusions, drafts and Page choices added deliberately after migration, even if older migration markers are absent in an imported backup.
+- Acceptance includes the approved 18-row routing pattern (14 rows to 728323..., 4 to 107782...), all five type-based greetings, Toán 1 kèm 1 on either Page, blank exclusions, later saved exclusions across reload, migration from old 3/5-Page state, and unchanged unrelated profiles/scopes. Placeholder media `123456789` / `987654321` are explicitly approved and must remain.
+
+## Historical setup and migrations
+
 Approved scope: Thọ uses his own ad account, with campaign owner `THOLD`. His GS setup starts as an independent copy of Huyền’s repaired configuration. The subsequent approved Page 3 môn replacement below changes only that specific Page mapping. Extension reporting is deferred.
 
 - Reuse the existing `gia-su-toan-khtn / MESS` content warehouse and shared Sheet sync configuration. No duplicate corporate content source or changes to another person's source link.
