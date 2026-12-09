@@ -20,6 +20,70 @@ function pilotInitThoGs(state=db){
   target.localVersion=(target.localVersion||1)+1;
   return 1;
 }
+/* Approved Page replacement for Tho's three-subject GS rows only.
+ * Welcome text/preset policy and all other profile settings stay as they were. */
+function pilotSetupThoThreeSubjectsPage(state=db){
+  const person=state.users?.find(person=>person.id==='ThoLD'),warehouse='gia-su-toan-khtn';
+  if(!person||person.pilotThoGsThreeSubjectsPageV1?.version===1)return 0;
+  const registry=person.registries?.[warehouse];
+  const stableType='fa46e4b3-c030-49ff-9b8d-bb48eed0ce26',oldId='103883902429403',newId='728323133706364';
+  const name='Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện';
+  const typeIn=reg=>{
+    if(!Array.isArray(reg?.pages)||!Array.isArray(reg?.pageTypes))return null;
+    const stable=reg.pageTypes.find(type=>type.typeId===stableType);if(stable)return stable;
+    const matches=reg.pageTypes.filter(type=>[type.name,...(type.aliases||[])].some(value=>String(value||'').normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase()==='page 3 môn'));
+    return matches.length===1?matches[0]:null;
+  };
+  const activeType=typeIn(registry);if(!activeType)return 0;
+  const oldPage=registry.pages.find(page=>String(page.pageId)===oldId);
+  const oldTypes=oldPage?C.registryPageTypeIds(oldPage):[];
+  const oldOnlyThree=oldTypes.length===1&&oldTypes[0]===activeType.typeId;
+  const before={registry:clone(registry),registryDraft:clone(person.registryDrafts?.[warehouse]||null),welcome:clone(person.messWelcomeByWarehouseV1?.[warehouse]||null),overrides:{},buildEdits:{}};
+  function replacePage(original){
+    const reg=clone(original),type=typeIn(reg);if(!type)return reg;
+    let page=reg.pages.find(page=>String(page.pageId)===newId);
+    if(!page){page={pageId:newId,name,aliases:[],isActive:true,pageTypeId:type.typeId,pageTypeIds:[type.typeId]};reg.pages.push(page);}
+    else{
+      const memberships=[...new Set([...C.registryPageTypeIds(page),type.typeId])];
+      page.pageTypeIds=memberships;page.pageTypeId=memberships.includes(page.pageTypeId)?page.pageTypeId:memberships[0];page.isActive=true;
+    }
+    type.defaultPageId=newId;type.isActive=true;
+    reg.pages=reg.pages.flatMap(page=>{
+      if(String(page.pageId)!==oldId)return [page];
+      const memberships=C.registryPageTypeIds(page);if(!memberships.includes(type.typeId))return [page];
+      const kept=memberships.filter(id=>id!==type.typeId);if(!kept.length)return [];
+      return [{...page,pageTypeIds:kept,pageTypeId:kept.includes(page.pageTypeId)?page.pageTypeId:kept[0]}];
+    });
+    return reg;
+  }
+  person.registries[warehouse]=replacePage(registry);
+  if(person.registryDrafts?.[warehouse])person.registryDrafts[warehouse]=replacePage(person.registryDrafts[warehouse]);
+  const welcome=person.messWelcomeByWarehouseV1?.[warehouse];
+  if(welcome?.version===2&&welcome.assignments){
+    // Move the former Page's assignment, preserving the actual preset/text.
+    if(!Object.prototype.hasOwnProperty.call(welcome.assignments,newId))welcome.assignments[newId]=welcome.assignments[oldId]??'';
+    if(!person.registries[warehouse].pages.some(page=>String(page.pageId)===oldId)){
+      delete welcome.assignments[oldId];
+      if(welcome.migrationConflicts?.[oldId]){
+        welcome.migrationConflicts[newId]??=clone(welcome.migrationConflicts[oldId]);delete welcome.migrationConflicts[oldId];
+      }
+    }
+  }
+  const work=state.scopes?.['ThoLD|'+warehouse+'|MESS'];
+  const threeSubjectChoice=choice=>choice?.pageTypeId===activeType.typeId||!choice?.pageTypeId&&oldOnlyThree;
+  for(const [rowId,choice]of Object.entries(work?.overrides||{})){
+    if(String(choice?.pageId)!==oldId||!threeSubjectChoice(choice))continue;
+    before.overrides[rowId]=clone(choice);choice.pageId=newId;
+  }
+  for(const [rowId,edits]of Object.entries(work?.buildEdits||{})){
+    const value=edits?.['Link Object ID'];
+    if(String(value||'').replace(/^o:/i,'')!==oldId||!threeSubjectChoice(work?.overrides?.[rowId]))continue;
+    before.buildEdits[rowId]={'Link Object ID':value};edits['Link Object ID']=(/^o:/i.test(String(value))?'o:':'')+newId;
+  }
+  person.pilotThoGsThreeSubjectsPageV1={version:1,at:new Date().toISOString(),warehouse,typeId:activeType.typeId,oldPageId:oldId,newPageId:newId,before};
+  person.localVersion=(person.localVersion||1)+1;
+  return 1;
+}
 function pilotThoGsSetup(){
   if(db.session.user!=='ThoLD'||db.session.warehouse!=='gia-su-toan-khtn'||db.session.channel!=='MESS')return null;
   return user().messSetupByWarehouseV1?.['gia-su-toan-khtn']||null;

@@ -1,6 +1,6 @@
 # Thọ · GS MESS setup
 
-Approved scope: Thọ uses his own ad account and the same Pages/settings as Huyền, with campaign owner `THOLD`. Extension reporting is deferred.
+Approved scope: Thọ uses his own ad account, with campaign owner `THOLD`. His GS setup starts as an independent copy of Huyền’s repaired configuration. The subsequent approved Page 3 môn replacement below changes only that specific Page mapping. Extension reporting is deferred.
 
 - Reuse the existing `gia-su-toan-khtn / MESS` content warehouse and shared Sheet sync configuration. No duplicate corporate content source or changes to another person's source link.
 - Once, after bundled repairs, Huyền's MESS template repair, Page-welcome migration and GS targeting repair, deep-copy that local Huyền profile's Active GS template, Page registry, welcome presets/assignments, master data, configuration and MESS workflow into Thọ's GS scope. Preserve Page IDs, type membership, per-type Titles, per-Page message assignments and targeting strings exactly. Set the copied configuration/workflow owner to `THOLD`.
@@ -12,3 +12,15 @@ Approved scope: Thọ uses his own ad account and the same Pages/settings as Huy
 - No Meta API action or ad publication. Page/custom-audience availability on Thọ's ad account still needs a draft-import check in Meta.
 
 Acceptance: real generated application syntax, original root blob unchanged, migration backup/idempotence/isolation, real Daily→Build including compound Page mappings and THOLD names, scoped save/rollback and workflow edits, shared source reuse, custom Page welcome copy, and unchanged existing Thọ scope output. Run the complete Pilot suite and isolated prepare/build.
+
+
+## Approved Page 3 môn replacement · 2026-12-09
+
+- After the initial GS clone, run `pilotSetupThoThreeSubjectsPage` once for `ThoLD / gia-su-toan-khtn / MESS`.
+- Set the existing Page 3 môn type’s default Page to `728323133706364` — Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện. Add that type to an existing local Page with the same ID without removing its other memberships, custom name or aliases; otherwise add a new Page with only the approved type.
+- Remove that type’s membership from the inaccessible `103883902429403` Page. Preserve that Page if it still has unrelated memberships.
+- Apply the same narrow correction to an existing registry draft, preserving all other draft edits.
+- Back up the active registry, registry draft, Page welcome state and changed Daily/export Page choices in `pilotThoGsThreeSubjectsPageV1`. Remap saved choices only where the old Page/type unambiguously refers to Page 3 môn; preserve other types, unrelated work, content, budgets, media and saved exports/history.
+- Keep welcome preset texts and the existing per-Page assignment policy. Carry the old assignment to the new Page only if it has no saved assignment of its own. This is not approval of new welcome content or type-based welcome routing.
+- Preserve My, Huyền, Thọ THCS/MOET and all other GS Page types. Keep the bundled root index unchanged. Marker idempotence protects later local edits.
+- The welcome-routing proposal is documented separately and remains unimplemented until the user requests it.

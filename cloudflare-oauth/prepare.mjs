@@ -86,7 +86,7 @@ crmReplace('(u.configHistory||[])','(pilotScopedConfigOwner().configHistory||[])
 html=html.replace(/fingerprint\(u\.config\)/g,'fingerprint(pilotScopedConfig())');
 const thoGsAddon=await readFile(resolve(here,'pilot-tho-gs.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoGsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
-crmReplace('+pilotRepairHuyenMessTargeting();', '+pilotRepairHuyenMessTargeting()+pilotInitThoGs();');
+crmReplace('+pilotRepairHuyenMessTargeting();', '+pilotRepairHuyenMessTargeting()+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage();');
 // Config reads and drafts resolve by scope; raw profiles remain backup-safe objects.
 crmReplace('function configDraft(){return user().draft??=clone(pilotScopedConfig());}', 'function configDraft(){const setup=pilotThoGsSetup();return setup?(setup.draft??=clone(setup.config)):(user().draft??=clone(pilotScopedConfig()));}');
 crmReplace("workflow:user().workflowDrafts[db.session.channel]??=clone(user().workflows[db.session.channel]||C[db.session.channel==='CD'?'DEFAULT_OPS_WORKFLOW_CD':'DEFAULT_OPS_WORKFLOW_MESS'])", "workflow:pilotScopedWorkflowDraft()");

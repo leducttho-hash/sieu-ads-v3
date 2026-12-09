@@ -14,7 +14,7 @@ function fixture({migrate=true,generated=true}={}){
  const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element};
  const context=vm.createContext({document,window:{addEventListener(){},SieuGoogleBackend:{clientId:''}},structuredClone,crypto:{randomUUID},console,URL,Blob,TextEncoder,TextDecoder,performance,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:()=>{},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},matchMedia:()=>({matches:false})});
  let code=raw.replace(/^\(async\(\)=>\{await (?:window\.SieuGoogleBackend\.ready;await )?initDisk\(\);.*$/m,'');
- const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
+ const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
  code=code.replace(/\}\)\(\);\s*$/,expose+'})();');vm.runInContext(core+'\n'+code,context);
  const api=context.window.testApp;api.repair();if(migrate)api.init();return {...api,api,context,db:api.db,person:id=>api.db.users.find(u=>u.id===id),scope:(u='ThoLD',w=wid,ch='MESS')=>Object.assign(api.db.session,{user:u,warehouse:w,channel:ch})};
 }
@@ -91,4 +91,52 @@ test('existing THCS and MOET Build outputs remain identical to the original appl
   }
   const b=before.buildData(),a=after.buildData();assert.deepEqual(plain(a.rows),plain(b.rows),w);assert.deepEqual(plain(a.headers),plain(b.headers),w);assert.deepEqual(plain(a.errors),plain(b.errors),w);
  }
+});
+
+const oldThreePage='103883902429403',newThreePage='728323133706364',threeType='fa46e4b3-c030-49ff-9b8d-bb48eed0ce26';
+test('approved three-subject Page replacement changes only Tho GS registry, preserves Titles and backs up before state',()=>{
+ const f=fixture(),before=plain(f.db),target=f.person('ThoLD'),reg=target.registries[wid],oldType=plain(reg.pageTypes.find(t=>t.typeId===threeType));
+ assert.equal(f.setupThreeSubjectsPage(),1);const after=target.registries[wid],page=after.pages.find(p=>p.pageId===newThreePage),type=after.pageTypes.find(t=>t.typeId===threeType);
+ assert.equal(page.name,'Gia Sư Vuihoc - Giải Pháp Giúp Con C1 C2 Giỏi Toàn Diện');assert.deepEqual(plain(page.pageTypeIds),[threeType]);assert.equal(type.defaultPageId,newThreePage);assert.equal(type.messTitle,oldType.messTitle);assert(!after.pages.some(p=>p.pageId===oldThreePage));
+ assert.deepEqual(plain(target.pilotThoGsThreeSubjectsPageV1.before.registry),before.users.find(u=>u.id==='ThoLD').registries[wid]);
+ for(const u of before.users)if(u.id!=='ThoLD')assert.deepEqual(plain(f.person(u.id)),u);
+ for(const k of ['config','draft','master','workflows','templates','messSetupByWarehouseV1','defaultKho','sources'])assert.deepEqual(plain(target[k]??null),before.users.find(u=>u.id==='ThoLD')[k]??null,k);
+ for(const w of ['thcs','moet'])assert.deepEqual(plain(target.registries[w]),before.users.find(u=>u.id==='ThoLD').registries[w]);
+ assert.deepEqual(plain(f.db.scopes),before.scopes);assert.deepEqual(plain(f.db.reports),before.reports);
+ type.defaultPageId='later deliberate choice';const snapshot=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),snapshot);
+});
+test('an existing replacement Page retains its other type memberships, custom name and aliases; old Page retains unrelated roles',()=>{
+ const f=fixture(),target=f.person('ThoLD'),reg=target.registries[wid],other=reg.pageTypes.find(t=>t.typeId!==threeType).typeId;
+ reg.pages.push({pageId:newThreePage,name:'Deliberate local name',aliases:['my alias'],pageTypeId:other,pageTypeIds:[other],isActive:false});
+ const old=reg.pages.find(p=>p.pageId===oldThreePage);old.pageTypeIds.push(other);
+ f.setupThreeSubjectsPage();const page=target.registries[wid].pages.find(p=>p.pageId===newThreePage),retained=target.registries[wid].pages.find(p=>p.pageId===oldThreePage);
+ assert.equal(page.name,'Deliberate local name');assert.deepEqual(plain(page.aliases),['my alias']);assert.deepEqual(plain(page.pageTypeIds),[other,threeType]);assert.equal(page.isActive,true);assert.deepEqual(plain(retained.pageTypeIds),[other]);assert.equal(retained.pageTypeId,other);
+});
+test('existing registry drafts get the same Page correction without dropping unrelated draft edits',()=>{
+ const f=fixture(),target=f.person('ThoLD');target.registryDrafts[wid]=structuredClone(target.registries[wid]);target.registryDrafts[wid].pageTypes[1].messTitle='Draft title kept';target.registryDrafts.other={untouched:true};
+ const before=plain(target.registryDrafts[wid]);f.setupThreeSubjectsPage();assert.equal(target.registryDrafts[wid].pageTypes[1].messTitle,'Draft title kept');assert.equal(target.registryDrafts[wid].pageTypes.find(t=>t.typeId===threeType).defaultPageId,newThreePage);assert.deepEqual(plain(target.registryDrafts.other),{untouched:true});assert.deepEqual(plain(target.pilotThoGsThreeSubjectsPageV1.before.registryDraft),before);
+});
+test('saved old three-subject selections and explicit export Page IDs move with backups; other choices and fields do not change',()=>{
+ const f=fixture();f.scope();const work=f.workspace(),other=f.registry().pageTypes.find(t=>t.typeId!==threeType).typeId;
+ work.overrides={a:{pageId:oldThreePage,pageTypeId:threeType,selected:true,body:'Keep'},b:{pageId:oldThreePage},c:{pageId:oldThreePage,pageTypeId:other},d:{pageId:'55555555555',pageTypeId:threeType}};
+ work.buildEdits={a:{'Link Object ID':'o:'+oldThreePage,Title:'Keep title'},b:{'Link Object ID':oldThreePage},c:{'Link Object ID':'o:'+oldThreePage},d:{'Link Object ID':'o:55555555555'}};
+ const before=plain(work);f.setupThreeSubjectsPage();assert.equal(work.overrides.a.pageId,newThreePage);assert.equal(work.overrides.b.pageId,newThreePage);assert.deepEqual(plain(work.overrides.c),before.overrides.c);assert.deepEqual(plain(work.overrides.d),before.overrides.d);
+ assert.equal(work.buildEdits.a['Link Object ID'],'o:'+newThreePage);assert.equal(work.buildEdits.a.Title,'Keep title');assert.equal(work.buildEdits.b['Link Object ID'],newThreePage);assert.deepEqual(plain(work.buildEdits.c),before.buildEdits.c);assert.deepEqual(plain(work.buildEdits.d),before.buildEdits.d);
+ const backed=f.person('ThoLD').pilotThoGsThreeSubjectsPageV1.before;assert.deepEqual(plain(backed.overrides.a),before.overrides.a);assert.deepEqual(plain(backed.buildEdits.a),{'Link Object ID':'o:'+oldThreePage});
+});
+test('real Daily and export select the replacement Page for Page 3 mon, changing only the Page ID in an existing row',()=>{
+ const f=fixture();const {work}=daily(f),before=f.buildData();assert.equal(before.ready,true,before.errors.join(' | '));f.setupThreeSubjectsPage();const after=f.buildData();assert.equal(after.ready,true,after.errors.join(' | '));
+ assert.equal(after.rows[0]['Link Object ID'].replace(/^o:/,''),newThreePage);assert(after.rows[0]['Campaign Name'].includes('_*THOLD*_'));
+ for(const field of before.headers)if(field!=='Link Object ID')assert.equal(after.rows[0][field],before.rows[0][field],field);
+ assert.deepEqual(plain(after.headers),plain(before.headers));
+ work.overrides={};const row=f.compute()[0];assert.equal(row.pageSelection.pageId,newThreePage);assert.equal(row.pageSelection.pageTypeId,threeType);assert.equal(f.buildData().ready,true);
+});
+test('Page replacement preserves every welcome preset byte and inherits only the old assignment when the new Page is unassigned',()=>{
+ const f=fixture(),target=f.person('ThoLD'),welcome=target.messWelcomeByWarehouseV1[wid],before=plain(welcome);f.setupThreeSubjectsPage();assert.deepEqual(plain(welcome.presets),before.presets);assert.equal(welcome.assignments[newThreePage],before.assignments[oldThreePage]);assert(!Object.hasOwn(welcome.assignments,oldThreePage));
+ const second=fixture(),w=second.person('ThoLD').messWelcomeByWarehouseV1[wid];w.presets.push({id:'custom',name:'My own',raw:'keep byte-for-byte',mode:'custom',revision:2});w.assignments[newThreePage]='custom';second.setupThreeSubjectsPage();assert.equal(w.assignments[newThreePage],'custom');assert.equal(w.presets.at(-1).raw,'keep byte-for-byte');
+});
+test('missing profile or ambiguous/missing target type delays the correction without partial writes; startup runs after GS initialization',()=>{
+ const f=fixture({migrate:false}),before=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),before);
+ f.init();const target=f.person('ThoLD');target.registries[wid].pageTypes=target.registries[wid].pageTypes.filter(t=>t.typeId!==threeType);const missing=JSON.stringify(f.db);assert.equal(f.setupThreeSubjectsPage(),0);assert.equal(JSON.stringify(f.db),missing);
+ assert(app.includes('+pilotInitThoGs()+pilotSetupThoThreeSubjectsPage();'));
 });
