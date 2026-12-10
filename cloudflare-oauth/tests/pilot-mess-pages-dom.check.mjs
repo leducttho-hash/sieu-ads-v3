@@ -34,4 +34,21 @@ const passed=[];
 {
  const f=await setup('CD');assert.equal(f.w.document.querySelectorAll('[data-action="crm-mess-pages"]').length,0);assert.equal(f.w.document.querySelectorAll('#crm-mess-page-picker').length,0);passed.push('CD modal unchanged');f.close();
 }
+{
+ const f=await setup(),d=f.w.document;await f.api.pages(0);const input=d.querySelector('[data-crm-mess-search]');input.focus();input.dispatchEvent(new f.w.CompositionEvent('compositionstart',{bubbles:true,data:''}));input.value='Ho';input.setSelectionRange(2,2);input.dispatchEvent(new f.w.InputEvent('input',{bubbles:true,isComposing:true,inputType:'insertCompositionText',data:'o'}));
+ assert(d.querySelector('[data-crm-mess-search]')===input,'Vietnamese composition must keep the original input');assert.equal(d.querySelectorAll('[data-crm-mess-page]').length,3,'Do not filter partial composition');
+ input.value='Hóa';input.dispatchEvent(new f.w.CompositionEvent('compositionend',{bubbles:true,data:'Hóa'}));assert.equal(d.querySelector('[data-crm-mess-search]'),input);assert.equal(d.activeElement,input);assert.equal(input.value,'Hóa');assert.equal(d.querySelectorAll('[data-crm-mess-page]').length,1);assert.equal(d.querySelector('[data-crm-mess-page]').dataset.crmMessPage,PAGE_A);assert.equal(f.calls.filter(m=>m.op==='CATALOG').length,1);passed.push('Vietnamese composition keeps input/focus and filters accented names');f.close();
+}
+{
+ const f=await setup(),d=f.w.document;await f.api.pages(0);const input=d.querySelector('[data-crm-mess-search]');input.focus();
+ for(const [query,id] of [['toan',PAGE_B],['Toán',PAGE_B],[PAGE_A,PAGE_A]]){input.value=query;input.dispatchEvent(new f.w.InputEvent('input',{bubbles:true,inputType:'insertText'}));assert(d.querySelector('[data-crm-mess-search]')===input);assert.equal(d.querySelector('[data-crm-mess-page]').dataset.crmMessPage,id);assert.equal(d.querySelectorAll('[data-crm-mess-page]').length,1);}
+ input.value='Page Hóa';input.setSelectionRange(5,5);input.dispatchEvent(new f.w.InputEvent('input',{bubbles:true,inputType:'insertText'}));assert.equal(input.selectionStart,5);assert.equal(input.selectionEnd,5);assert.equal(d.activeElement,input);assert.equal(f.calls.filter(m=>m.op==='CATALOG').length,1);passed.push('accented/unaccented names, Page IDs and middle-edit caret stay correct');f.close();
+}
+{
+ const f=await setup(),d=f.w.document;await f.api.pages(0);const input=d.querySelector('[data-crm-mess-search]'),reply=f.options.reply;let complete;
+ f.options.reply=(m,cb,make)=>m.op==='CATALOG'?(complete=()=>reply(m,cb,make)):reply(m,cb,make);
+ const pending=f.api.perform('crm-mess-page-reload');input.focus();input.dispatchEvent(new f.w.CompositionEvent('compositionstart',{bubbles:true}));input.value='Toa';input.setSelectionRange(3,3);input.dispatchEvent(new f.w.InputEvent('input',{bubbles:true,isComposing:true,inputType:'insertCompositionText'}));complete();await pending;
+ assert(d.querySelector('[data-crm-mess-search]')===input);assert.equal(d.activeElement,input);assert.equal(input.value,'Toa');assert.equal(input.selectionStart,3);assert.equal(d.querySelectorAll('[data-crm-mess-page]').length,3);
+ input.value='Toán';input.dispatchEvent(new f.w.CompositionEvent('compositionend',{bubbles:true,data:'Toán'}));assert.equal(d.querySelectorAll('[data-crm-mess-page]').length,1);assert.equal(d.querySelector('[data-crm-mess-page]').dataset.crmMessPage,PAGE_B);assert.equal(f.calls.filter(m=>m.op==='CATALOG').length,2);passed.push('catalog response during IME preserves composition and applies final search');f.close();
+}
 console.log(JSON.stringify({passed,errors:[]}));

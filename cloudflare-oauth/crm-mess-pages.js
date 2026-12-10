@@ -56,15 +56,33 @@ crmApiOpenConfig=async function(){
   const c=crmApiConfig();for(const p of d.people)if(p.pageMode===undefined)Object.assign(p,crmMessPageState(p,(c.messLegacyNames||[]).includes(p.crmName)));
   d.pageIndex=null;d.pageQuery='';d.pageCatalog=null;d.pageLoading=false;d.pageError='';crmApiPeopleRender();
 };
+function crmMessSearchKey(value){return String(value).normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/g,'d').toLowerCase();}
 function crmMessPickerRender(){
   const d=crmApiPeopleDraft;if(!crmApiPeopleCurrent(d)||db.session.channel!=='MESS')return;
   const box=document.querySelector('#crm-api-people');let panel=box.querySelector('#crm-mess-page-picker');if(!panel){panel=document.createElement('section');panel.id='crm-mess-page-picker';box.append(panel);}
-  const p=d.people[d.pageIndex];panel.hidden=!p;if(!p)return;
-  const f=crmMessPageState(p,true),query=String(d.pageQuery||''),key=query.normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/g,'d').toLowerCase();
-  const list=(d.pageCatalog||[]).filter(x=>x.name.normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/g,'d').toLowerCase().includes(key)||x.id.includes(query));
-  panel.innerHTML=`<div class="crm-mess-picker-head"><b>${esc(p.crmName)}</b>${btn('crm-mess-page-close','×')}</div><select data-crm-mess-mode aria-label="Phạm vi Page"><option value="pages" ${f.pageMode==='pages'?'selected':''}>Chọn Page</option><option value="all" ${f.pageMode==='all'?'selected':''}>Tất cả Page</option></select><div class="crm-mess-page-body" ${f.pageMode==='all'?'hidden':''}><div class="crm-api-people-search"><input type="search" data-crm-mess-search placeholder="Tìm Page…" aria-label="Tìm Page" value="${esc(query)}">${btn('crm-mess-page-reload','↻')}</div><div class="crm-mess-selected">${f.pageIds.map(id=>`<button type="button" data-crm-mess-remove="${id}" title="${id}">${esc(f.pageNames[id])} ×</button>`).join('')}</div><div class="crm-mess-page-list">${list.map(x=>`<label title="${esc(x.id)}"><input type="checkbox" data-crm-mess-page="${x.id}" ${f.pageIds.includes(x.id)?'checked':''} ${d.busy?'disabled':''}><span>${esc(x.name)}</span></label>`).join('')}</div><small role="status">${esc(d.pageLoading?'Đang tải…':d.pageError||(!d.pageCatalog?'':!list.length?'Không tìm thấy Page':''))}</small></div>`;
-  panel.querySelector('select').disabled=d.busy;
-  panel.querySelectorAll('button,input').forEach(el=>{if(d.busy)el.disabled=true;});
+  const p=d.people[d.pageIndex];panel.hidden=!p;if(!p){delete panel.dataset.personIndex;return;}
+  const f=crmMessPageState(p,true),query=String(d.pageQuery||'');
+  // Keep the live input connected: replacing it interrupts Vietnamese IME composition.
+  if(panel.dataset.personIndex!==String(d.pageIndex)){
+    panel.innerHTML=`<div class="crm-mess-picker-head"><b></b>${btn('crm-mess-page-close','×')}</div><select data-crm-mess-mode aria-label="Phạm vi Page"><option value="pages">Chọn Page</option><option value="all">Tất cả Page</option></select><div class="crm-mess-page-body"><div class="crm-api-people-search"><input type="search" data-crm-mess-search placeholder="Tìm Page…" aria-label="Tìm Page">${btn('crm-mess-page-reload','↻')}</div><div class="crm-mess-selected"></div><div class="crm-mess-page-list"></div><small role="status"></small></div>`;
+    panel.dataset.personIndex=String(d.pageIndex);
+  }
+  panel.querySelector('.crm-mess-picker-head b').textContent=p.crmName;
+  panel.querySelector('select').value=f.pageMode;
+  panel.querySelector('.crm-mess-page-body').hidden=f.pageMode==='all';
+  const input=panel.querySelector('[data-crm-mess-search]'),composing=input.dataset.composing==='1';
+  if(!composing&&input.value!==query)input.value=query;
+  panel.querySelector('.crm-mess-selected').innerHTML=f.pageIds.map(id=>`<button type="button" data-crm-mess-remove="${id}" title="${id}">${esc(f.pageNames[id])} ×</button>`).join('');
+  if(!composing){
+    const key=crmMessSearchKey(query),list=(d.pageCatalog||[]).filter(x=>crmMessSearchKey(x.name).includes(key)||x.id.includes(query));
+    panel.querySelector('.crm-mess-page-list').innerHTML=list.map(x=>`<label title="${esc(x.id)}"><input type="checkbox" data-crm-mess-page="${x.id}" ${f.pageIds.includes(x.id)?'checked':''}><span>${esc(x.name)}</span></label>`).join('');
+    panel.querySelector('[role="status"]').textContent=d.pageLoading?'Đang tải…':d.pageError||(!d.pageCatalog?'':!list.length?'Không tìm thấy Page':'');
+  }
+  panel.querySelectorAll('select,button,input').forEach(el=>{el.disabled=!!d.busy;});
+}
+function crmMessSearchInput(target){
+  const d=crmApiPeopleDraft,panel=document.querySelector('#crm-mess-page-picker');
+  return db.session.channel==='MESS'&&crmApiPeopleCurrent(d)&&!d.busy&&!panel?.hidden&&panel?.dataset.personIndex===String(d.pageIndex)&&target===panel?.querySelector('[data-crm-mess-search]');
 }
 async function crmMessLoadCatalog(force=false){
   const d=crmApiPeopleDraft;if(!crmApiPeopleCurrent(d)||d.pageLoading||d.busy)return;if(d.pageCatalog&&!force)return;
@@ -137,7 +155,9 @@ perform=async function(action,a={},el){
   }
   return crmMessOriginalPerform(action,a,el);
 };
-document.addEventListener('input',e=>{if(!e.target.matches?.('[data-crm-mess-search]')||!crmApiPeopleCurrent(crmApiPeopleDraft))return;const d=crmApiPeopleDraft;d.pageQuery=e.target.value;const start=e.target.selectionStart;crmMessPickerRender();const input=document.querySelector('[data-crm-mess-search]');input?.focus();if(start!==null)input?.setSelectionRange(start,start);});
+document.addEventListener('compositionstart',e=>{if(crmMessSearchInput(e.target))e.target.dataset.composing='1';});
+document.addEventListener('compositionend',e=>{if(!crmMessSearchInput(e.target))return;delete e.target.dataset.composing;crmApiPeopleDraft.pageQuery=e.target.value;crmMessPickerRender();});
+document.addEventListener('input',e=>{if(!crmMessSearchInput(e.target))return;if(e.isComposing)e.target.dataset.composing='1';if(e.target.dataset.composing==='1')return;crmApiPeopleDraft.pageQuery=e.target.value;crmMessPickerRender();});
 document.addEventListener('change',e=>{if(db.session.channel!=='MESS'||!crmApiPeopleCurrent(crmApiPeopleDraft)||crmApiPeopleDraft.busy)return;const d=crmApiPeopleDraft,p=d.people[d.pageIndex];if(!p)return;if(e.target.matches?.('[data-crm-mess-mode]')){Object.assign(p,crmMessPageState({...p,pageMode:e.target.value},true));crmApiPeopleRender();if(p.pageMode==='pages')safely(()=>crmMessLoadCatalog());}else if(e.target.matches?.('[data-crm-mess-page]'))safely(()=>crmMessChangePage(e.target.dataset.crmMessPage,e.target.checked));});
 document.addEventListener('click',e=>{const button=e.target.closest?.('[data-crm-mess-remove]');if(button&&db.session.channel==='MESS')safely(()=>crmMessChangePage(button.dataset.crmMessRemove,false));});
 const crmMessOriginalDownload=crmApiDownload;
