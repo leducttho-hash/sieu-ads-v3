@@ -30,7 +30,7 @@ const downloadLink='<a class="btn" href="./index.html" download="SieuAds-v3.html
 if(html.split(downloadLink).length!==2)throw Error('Pilot HTML download hook changed');
 html=html.replace(downloadLink,'<button type="button" class="btn" data-pilot-logout>Đăng xuất</button><span id="pilot-logout-status" role="status" aria-live="polite"></span>');
 // Isolated CRM input adapter: root index and all existing report rules stay untouched.
-const crmAddon=await readFile(resolve(here,'crm-api-panel.js'),'utf8');
+const crmAddon=await readFile(resolve(here,'crm-api-panel.js'),'utf8')+'\n'+await readFile(resolve(here,'crm-mess-pages.js'),'utf8');
 function crmReplace(old,value){if(html.split(old).length!==2)throw Error('CRM hook changed or ambiguous: '+old.slice(0,80));html=html.replace(old,value);}
 const reportStart=html.indexOf('function reportView(){');
 const crmCardStart=html.indexOf("${card('2. Nguồn CRM',",reportStart);
@@ -41,7 +41,7 @@ crmReplace('<div class="report-inputs">','<div id="crm-api-report-inputs" class=
 crmReplace("a=C.parseDelimitedMatrix(r.crmPaste,'\\t');if(!a.length)return[];", "a=C.parseDelimitedMatrix(crmApiInputText(r),'\\t');if(!a.length)return[];");
 crmReplace('function switchScope(type,value){sheetScopeEpoch++;', 'function switchScope(type,value){crmApiInvalidate();sheetScopeEpoch++;');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))", crmAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
-crmReplace('</head>','<link rel="stylesheet" href="/crm-api-panel.css?v=personnel-v2-download-v1"></head>');
+crmReplace('</head>','<link rel="stylesheet" href="/crm-api-panel.css?v=personnel-v2-download-v1"><link rel="stylesheet" href="/crm-mess-pages.css?v=1"></head>');
 // Scoped feedback for existing export/copy operations and source tabs only.
 const controlsAddon=await readFile(resolve(here,'pilot-controls.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",controlsAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
@@ -132,6 +132,7 @@ await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));
+await copyFile(resolve(here,'crm-mess-pages.css'),resolve(out,'crm-mess-pages.css'));
 await copyFile(resolve(here,'pilot-controls.css'),resolve(out,'pilot-controls.css'));
 await copyFile(resolve(here,'pilot-inputs.css'),resolve(out,'pilot-inputs.css'));
 await copyFile(resolve(here,'pilot-pages.css'),resolve(out,'pilot-pages.css'));

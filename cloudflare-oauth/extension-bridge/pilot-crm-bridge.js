@@ -206,3 +206,6 @@
   });
   if(typeof globalThis.__PILOT_CRM_TEST__ === 'function')globalThis.__PILOT_CRM_TEST__({handle,cd,mess,range,reconcile,int});
 })();
+
+// New MESS Page filtering is isolated from the existing bridge operations.
+if(typeof importScripts==='function')importScripts('pilot-mess-pages-bridge.js');
