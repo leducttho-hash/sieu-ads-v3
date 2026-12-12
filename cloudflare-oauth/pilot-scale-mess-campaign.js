@@ -251,8 +251,14 @@ function pilotValidateMessGroupScale(result, rows) {
 scaleData = function() {
   if (db.session.channel !== 'MESS') return pilotMessGroupScaleData();
   const ws = workspace();
-  if (ws.messScaleMode !== 'campaign') return pilotMessGroupScale(pilotMessGroupScaleData(),pilotMessScaleStatus(ws,false));
-  return pilotBuildMessCampaignScale(C.mergeScaleSourceTables(ws.scaleSources),ws.messCampaignRequests || {},pilotMessScaleStatus(ws,true));
+  if (ws.messScaleMode !== 'campaign') {
+    const base = pilotMessGroupScaleData();
+    const result = pilotMessGroupScale(base,pilotMessScaleStatus(ws,false));
+    return thoGsScaleWelcomeGuide(result,base.source?.rows || []);
+  }
+  const source = C.mergeScaleSourceTables(ws.scaleSources);
+  const result = pilotBuildMessCampaignScale(source,ws.messCampaignRequests || {},pilotMessScaleStatus(ws,true));
+  return thoGsScaleWelcomeGuide(result,source.rows);
 };
 window.SieuOffline.scaleData = scaleData;
 
@@ -333,14 +339,15 @@ function pilotMessScaleSummary(result) {
   const money = value => value.toLocaleString('vi-VN',{maximumFractionDigits:2});
   return '<div id="pilot-mess-scale-summary">'+card('Xem trước',`<p><strong>${totals.campaigns} Camp${result.campaignMode?'':' gốc'} · ${totals.groups} nhóm · ${totals.ads} quảng cáo</strong></p>
     <p>Ngân sách ngày cài đặt của bản nhân <strong>${totals.budgetUnknown?'Chưa xác định':money(totals.daily)}</strong>${totals.lifetime ? ' · Ngân sách trọn đời '+money(totals.lifetime) : ''}</p>
-    ${warnings.map(warning=>`<p>${esc(warning)}</p>`).join('')}`)+'</div>';
+    ${warnings.map(warning=>`<p>${esc(warning)}</p>`).join('')}
+    ${thoGsScaleWelcomeGuideView(result.welcomeGuide)}`)+'</div>';
 }
 function pilotRefreshMessScaleSummary(path) {
   if (!['messCampaignRequests','messCampaignStatus','scaleRequests','messGroupStatus'].includes(path[0])) return;
   const summary = document.getElementById('pilot-mess-scale-summary');
   if (summary && ui.view === 'scale') {
     const ws = workspace();
-    const result = ws.messScaleMode === 'campaign'
+    const result = ws.messScaleMode === 'campaign' && !thoGsTypeWelcomeState()
       ? pilotBuildMessCampaignScale(C.mergeScaleSourceTables(ws.scaleSources),ws.messCampaignRequests || {},pilotMessScaleStatus(ws,true),new Date(),true)
       : scaleData();
     summary.outerHTML = pilotMessScaleSummary(result);

@@ -129,6 +129,8 @@ crmReplace("$('#scope-label').textContent=u.config.nameCode+", "$('#scope-label'
 const thoWelcomePolicy=JSON.parse(await readFile(resolve(here,'tho-gs-welcome-policy.json'),'utf8'));
 const thoWelcomeAddon=await readFile(resolve(here,'pilot-tho-gs-welcome.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_THO_GS_WELCOME_POLICY='+JSON.stringify(thoWelcomePolicy)+';\n'+thoWelcomeAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+const thoScaleWelcomeAddon=await readFile(resolve(here,'pilot-tho-gs-scale-welcome.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoScaleWelcomeAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 // The latest approved two-Page configuration supersedes the old three-Page cleanup.
 const thoApprovedConfigAddon=await readFile(resolve(here,'pilot-tho-gs-approved-config.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",thoApprovedConfigAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");

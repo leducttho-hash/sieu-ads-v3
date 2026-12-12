@@ -726,3 +726,36 @@ test('both MESS Scale modes render the same status choices and preserve saved de
  ws.messGroupStatus='ACTIVE';
  assert.deepEqual(select(),[['source',false],['ACTIVE',true],['PAUSED',false]]);
 });
+test('GS Scale identifies the Meta welcome by original content and Page in both modes',()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ f.repair();f.initTypeWelcome();f.approvedConfig();
+ const state=f.welcomeState();
+ const type=welcomePolicy.types.find(type=>type.key==='one');
+ const preset=state.presets.find(preset=>preset.id===state.typeAssignments[type.typeId]);
+ assert(preset?.raw);
+ rows[0]['Link Object ID']='o:107782810582724';
+ rows[0]['Page Welcome Message']=preset.raw;
+ rows[0].Permalink='https://www.facebook.com/example/posts/987';
+ Object.assign(rows[1],{'Link Object ID':rows[0]['Link Object ID'],Permalink:rows[0].Permalink,'Ad Name':rows[0]['Ad Name']+' - SCALE 01'});
+ rows[2]['Link Object ID']='o:728323133706364';
+ rows[2]['Page Welcome Message']=preset.raw;
+ ws.scaleSources[0].headers.push('Permalink');
+
+ const camp=f.context.window.SieuOffline.scaleData();
+ assert.equal(camp.canExport,true,JSON.stringify(camp.errors));
+ assert.deepEqual(plain(camp.welcomeGuide.map(x=>[x.names[0],x.count,x.status])),[
+  ['TOÁN 1 KÈM 1',2,'source'],['TOÁN 1 KÈM 1',2,'related'],['1 kèm 1 toán',2,'source']
+ ]);
+ assert.equal(camp.exportRows[1]['Page Welcome Message'],'');
+ assert.match(f.scaleView(),/Mẫu tin nhắn cần chọn trên Meta/);
+ assert.match(f.welcomeView(),/Tên mẫu đã lưu trên Meta/);
+ assert.match(f.welcomeView(),/Mess tiềm năng 20.6 \/ Mess tiềm năng mới Tháng 2.2026/);
+
+ ws.messScaleMode='group';
+ ws.scaleRequests={'120000000000000022':1};
+ const group=f.context.window.SieuOffline.scaleData();
+ assert.equal(group.canExport,true,JSON.stringify(group.errors));
+ assert.equal(group.welcomeGuide[0].names[0],'TOÁN 1 KÈM 1');
+ rows[1].Permalink='https://www.facebook.com/example/posts/999';
+ assert.equal(f.context.window.SieuOffline.scaleData().welcomeGuide[0].names.length,0);
+});
