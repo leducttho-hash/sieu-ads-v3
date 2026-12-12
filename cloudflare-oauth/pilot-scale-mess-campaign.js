@@ -109,13 +109,12 @@ function pilotMessUniqueNames(items) {
   }));
 }
 
-function pilotBuildMessCampaignScale(source, savedRequests, enabled, now = new Date(), summaryOnly = false) {
+function pilotBuildMessCampaignScale(source, savedRequests, status, now = new Date(), summaryOnly = false) {
   const {campaigns,unassigned} = pilotIndexMessCampaigns(source.rows);
   const errors = [], warnings = [], entries = [];
   const selections = Object.entries(savedRequests).filter(([,value]) => String(value).trim() && Number(value) !== 0);
   const totals = {campaigns:0,groups:0,ads:0,daily:0,lifetime:0};
   const reservedNames = new Set([...campaigns.values()].map(campaign => pilotMessNameKey(campaign.name)));
-  const status = enabled ? 'ACTIVE' : 'PAUSED';
   const time = C.buildScaleMessStartTime(now);
   if (unassigned) warnings.push(unassigned + ' dòng thiếu Campaign ID không thể đưa vào bản nhân.');
   if (!selections.length && source.rows.length) errors.push('Nhập số lượng cho Campaign cần nhân.');
@@ -129,6 +128,13 @@ function pilotBuildMessCampaignScale(source, savedRequests, enabled, now = new D
     if (!campaign.rows.length || campaign.errors.size) {
       errors.push(label + ': ' + ([...campaign.errors].join(' ') || 'Thiếu quảng cáo nguồn.'));
       continue;
+    }
+    if (status === 'source') {
+      const conflict = (rows,field) => new Set(rows.map(row => pilotMessName(row[field]).toUpperCase()).filter(Boolean)).size > 1;
+      if (conflict(campaign.rows,'Campaign Status') || [...campaign.groups.values()].some(group=>conflict(group.rows,'Ad Set Run Status'))) {
+        errors.push(label + ': trạng thái nguồn khác nhau trong cùng Campaign hoặc nhóm.');
+        continue;
+      }
     }
     let budget;
     try { budget = pilotMessCampaignTotals(campaign); }
@@ -164,10 +170,14 @@ function pilotBuildMessCampaignScale(source, savedRequests, enabled, now = new D
           'Campaign ID':'','Ad Set ID':'','Ad ID':'',
           'Campaign Name':campaignName,'Ad Set Name':uniqueGroupNames.get(groupId),
           'Ad Name':uniqueAdNames.get(groupId).get(pilotMessScaleId(row['Ad ID'],/^a:/i)),
-          'Campaign Status':status,'Ad Set Run Status':status,'Ad Status':status,
           'Campaign Start Time':time,'Ad Set Time Start':time,
           'Preview Link':'','Instagram Preview Link':''
         };
+        if (status !== 'source') {
+          output['Campaign Status'] = status;
+          output['Ad Set Run Status'] = status;
+          output['Ad Status'] = status;
+        }
         entries.push({source:row,output,expected:Object.fromEntries(pilotMessCampaignFields.map(key=>[key,output[key]]))});
       }
     }
@@ -241,17 +251,28 @@ function pilotValidateMessGroupScale(result, rows) {
 scaleData = function() {
   if (db.session.channel !== 'MESS') return pilotMessGroupScaleData();
   const ws = workspace();
-  if (ws.messScaleMode !== 'campaign') return pilotMessGroupScale(pilotMessGroupScaleData(),ws.messGroupStatus);
-  return pilotBuildMessCampaignScale(C.mergeScaleSourceTables(ws.scaleSources),ws.messCampaignRequests || {},ws.messCampaignActive !== false);
+  if (ws.messScaleMode !== 'campaign') return pilotMessGroupScale(pilotMessGroupScaleData(),pilotMessScaleStatus(ws,false));
+  return pilotBuildMessCampaignScale(C.mergeScaleSourceTables(ws.scaleSources),ws.messCampaignRequests || {},pilotMessScaleStatus(ws,true));
 };
 window.SieuOffline.scaleData = scaleData;
 
-function pilotMessGroupStatusControl(ws) {
+const pilotMessScaleStatuses = [['source','Giữ trạng thái nguồn'],['ACTIVE','Bật'],['PAUSED','Tắt']];
+
+function pilotMessScaleStatus(ws,campaign) {
+  const saved = campaign ? ws.messCampaignStatus : ws.messGroupStatus;
+  if (pilotMessScaleStatuses.some(([value])=>value===saved)) return saved;
+  if (campaign) return ws.messCampaignActive===false ? 'PAUSED' : 'ACTIVE';
+  return 'source';
+}
+
+function pilotMessScaleStatusControl(ws,campaign=false) {
   if (db.session.channel !== 'MESS') return '';
-  return `<label>Trạng thái nhóm và QC mới
-    <select data-root="work" data-path="${args(['messGroupStatus'])}">
-      ${[['source','Giữ trạng thái nguồn'],['ACTIVE','Bật'],['PAUSED','Tắt']].map(([value,label])=>
-        `<option value="${value}"${(ws.messGroupStatus || 'source')===value?' selected':''}>${label}</option>`).join('')}
+  const value = pilotMessScaleStatus(ws,campaign);
+  const path = campaign ? 'messCampaignStatus' : 'messGroupStatus';
+  return `<label>Trạng thái bản nhân
+    <select data-root="work" data-path="${args([path])}">
+      ${pilotMessScaleStatuses.map(([key,label])=>
+        `<option value="${key}"${key===value?' selected':''}>${label}</option>`).join('')}
     </select></label>`;
 }
 
@@ -301,7 +322,7 @@ function pilotMessCampaignRequestCard(result,ws) {
   for (const [id,qty] of Object.entries(ws.messCampaignRequests || {})) {
     if (!present.has(id) && qty) rows.push(`<tr><td>${esc(id)}</td><td>Thiếu trong nguồn</td><td class="scale-qty-cell">${field('work',['messCampaignRequests',id],qty,'number','min="0" max="100"')}</td></tr>`);
   }
-  return card('2. Số lượng Campaign',`<label>${field('work',['messCampaignActive'],ws.messCampaignActive!==false,'check')} Bật Camp, nhóm và quảng cáo mới</label>
+  return card('2. Số lượng Campaign',`${pilotMessScaleStatusControl(ws,true)}
     <div class="table-tools"><input data-ui="scaleQuery" value="${esc(ui.scaleQuery||'')}" placeholder="Tìm Campaign ID / tên / mã"><input id="scale-all-count" type="number" min="0" max="100" value="1" aria-label="Số lượng áp dụng">${btn('mess-campaign-scale-all','Điền số lượng cho dòng lọc')}</div>
     <div class="table-wrap request-list"><table><thead><tr><th>CAMPAIGN GỐC</th><th>CẤU TRÚC</th><th>SL SCALE</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
     ${folded('Paste Campaign ID + số bản',`<textarea id="campaign-scale-requests-paste" rows="3" placeholder="Campaign ID&#9;Số bản"></textarea>${btn('parse-mess-campaign-requests','Áp dụng yêu cầu')}`)}
@@ -315,12 +336,12 @@ function pilotMessScaleSummary(result) {
     ${warnings.map(warning=>`<p>${esc(warning)}</p>`).join('')}`)+'</div>';
 }
 function pilotRefreshMessScaleSummary(path) {
-  if (!['messCampaignRequests','messCampaignActive','scaleRequests','messGroupStatus'].includes(path[0])) return;
+  if (!['messCampaignRequests','messCampaignStatus','scaleRequests','messGroupStatus'].includes(path[0])) return;
   const summary = document.getElementById('pilot-mess-scale-summary');
   if (summary && ui.view === 'scale') {
     const ws = workspace();
     const result = ws.messScaleMode === 'campaign'
-      ? pilotBuildMessCampaignScale(C.mergeScaleSourceTables(ws.scaleSources),ws.messCampaignRequests || {},ws.messCampaignActive !== false,new Date(),true)
+      ? pilotBuildMessCampaignScale(C.mergeScaleSourceTables(ws.scaleSources),ws.messCampaignRequests || {},pilotMessScaleStatus(ws,true),new Date(),true)
       : scaleData();
     summary.outerHTML = pilotMessScaleSummary(result);
   }

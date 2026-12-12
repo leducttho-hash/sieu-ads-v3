@@ -706,3 +706,23 @@ test('Scale group counts its budget once per group and only changes child status
  assert.equal(result.totals.daily,0);
  assert.match(result.warnings[0],/ngân sách cấp Camp hiện có/);
 });
+test('both MESS Scale modes render the same status choices and preserve saved defaults',()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ const statuses=['Campaign Status','Ad Set Run Status','Ad Status'];
+ const select=()=>Array.from(f.scaleView().matchAll(/<option value="(source|ACTIVE|PAUSED)"( selected)?>/g),m=>[m[1],!!m[2]]);
+ assert.deepEqual(select(),[['source',false],['ACTIVE',true],['PAUSED',false]]);
+ ws.messCampaignActive=false;
+ assert.deepEqual(select(),[['source',false],['ACTIVE',false],['PAUSED',true]]);
+ ws.messCampaignStatus='source';
+ rows[0]['Ad Status']='ACTIVE';
+ rows[1]['Ad Set Run Status']='ACTIVE';
+ const result=f.context.window.SieuOffline.scaleData();
+ assert.equal(result.canExport,true,JSON.stringify(result.errors));
+ for(const [i,row] of result.exportRows.entries()) for(const field of statuses) assert.equal(row[field],rows[i%rows.length][field]);
+ assert.equal(f.validateCampaign(result,result.exportRows).length,0);
+ assert.deepEqual(select(),[['source',true],['ACTIVE',false],['PAUSED',false]]);
+ ws.messScaleMode='group';
+ assert.deepEqual(select(),[['source',true],['ACTIVE',false],['PAUSED',false]]);
+ ws.messGroupStatus='ACTIVE';
+ assert.deepEqual(select(),[['source',false],['ACTIVE',true],['PAUSED',false]]);
+});

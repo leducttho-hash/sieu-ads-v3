@@ -99,7 +99,7 @@ function scaleViewReplace(old,replacement){
 scaleViewReplace("`${btn('export-build','↓ Xuất Scale XLSX'","`${pilotMessScaleModes()}${btn('export-build','↓ Xuất Scale XLSX'");
 scaleViewReplace(":'Giữ Campaign · nhân Ad Set và Ad · kiểm tra trùng và ngân sách.'",":b.campaignMode?'Nhân toàn bộ nhóm và quảng cáo có trong nguồn.':'Giữ Campaign · nhân Ad Set và Ad · kiểm tra trùng và ngân sách.'");
 scaleViewReplace("${card('2. Số lượng Scale',","${b.campaignMode?pilotMessCampaignRequestCard(b,ws):card('2. Số lượng Scale',");
-scaleViewReplace('`<div class="table-tools">','`${pilotMessGroupStatusControl(ws)}<div class="table-tools">');
+scaleViewReplace('`<div class="table-tools">','`${pilotMessScaleStatusControl(ws)}<div class="table-tools">');
 scaleViewReplace("</div>${b.errors.length?folded('⚠ Kiểm tra Scale'","</div>${b.totals?pilotMessScaleSummary(b):''}${b.errors.length?folded('⚠ Kiểm tra Scale'");
 scaleViewReplace("b.errors.map(x=>msg(x,'error')).join(''),true)","pilotMissingScaleRequestAction(ws)+b.errors.map(x=>msg(x,'error')).join(''),true)");
 html=html.slice(0,scaleViewStart)+scaleView+html.slice(scaleViewEnd);
