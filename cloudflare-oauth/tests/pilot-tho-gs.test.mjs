@@ -14,7 +14,7 @@ function fixture({migrate=true,generated=true}={}){
  const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element,createElement:()=>({innerHTML:'',content:{querySelectorAll:()=>[],querySelector:()=>null}})};
  const context=vm.createContext({document,window:{addEventListener(){},SieuGoogleBackend:{clientId:''}},structuredClone,crypto:{randomUUID},console,URL,Blob,TextEncoder,TextDecoder,performance,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:()=>{},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},matchMedia:()=>({matches:false})});
  let code=raw.replace(/^\(async\(\)=>\{await (?:window\.SieuGoogleBackend\.ready;await )?initDisk\(\);.*$/m,'');
- const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},repairGsTv:()=>${generated?'pilotRepairHuyenGsTvBudget()':'0'},repairGsTvStrategy:()=>${generated?'pilotRepairHuyenGsTvNormalStrategy()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,exportXlsx,workflowDraft:()=>roots().workflow};`;
+ const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},repairGsTv:()=>${generated?'pilotRepairHuyenGsTvBudget()':'0'},repairGsTvStrategy:()=>${generated?'pilotRepairHuyenGsTvNormalStrategy()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,scaleView:()=>scaleView(),validateCampaign:(...a)=>pilotValidateMessCampaignScale(...a),performCore:(...a)=>performCore(...a),exportXlsx,workflowDraft:()=>roots().workflow};`;
  code=code.replace(/\}\)\(\);\s*$/,expose+'})();');vm.runInContext(core+'\n'+code,context);
  const api=context.window.testApp;api.repair();if(migrate)api.init();return {...api,api,context,db:api.db,person:id=>api.db.users.find(u=>u.id===id),scope:(u='ThoLD',w=wid,ch='MESS')=>Object.assign(api.db.session,{user:u,warehouse:w,channel:ch})};
 }
@@ -569,4 +569,96 @@ test('approved GS TV XLSX roundtrip emits the Meta-corrected normal strategy and
   assert.equal(Number(sheet.getCell(row,headers.indexOf('Ad Set Daily Budget')+1).value),300000);assert.equal(sheet.getCell(row,headers.indexOf('Ad Set Bid Strategy')+1).value,'Highest volume or value');
   for(const name of ['Brand Safety Inventory Filtering Levels','Instagram Account ID','Link Description'])assert.equal(sheet.getCell(row,headers.indexOf(name)+1).value??'','');
  }
+});
+
+function messCampaignSource(f) {
+ f.scope();
+ const rows=[0,1,2].map(i=>({
+   'Campaign ID':'cg:120000000000000123','Campaign Name':'Gia sư Toán',
+   'Campaign Status':'PAUSED','Campaign Start Time':'12/10/26 05:00',
+   'Ad Set ID':'c:1200000000000000'+(11+i),'Ad Set Name':'Nhóm '+(i+1),
+   'Ad Set Run Status':'PAUSED','Ad Set Time Start':'12/10/26 05:00',
+   'Ad ID':'a:1200000000000000'+(21+i),'Ad Name':'Ad '+(i+1),'Ad Status':'PAUSED',
+   'Destination Type':'MESSENGER','Ad Set Daily Budget':'288888','Ad Set Lifetime Budget':'0',
+   'Link Object ID':'o:123456789012345','Page Welcome Message':i?'':'{"text":"Chào ba mẹ"}',
+   'Video ID':'v:1234567890123456',Body:'Mẫu quảng cáo'
+ }));
+ const ws=f.workspace();
+ ws.scaleSources=[{name:'Nguồn Meta',headers:Object.keys(rows[0]),rows}];
+ ws.messScaleMode='campaign';
+ ws.messCampaignRequests={'120000000000000123':2};
+ return {ws,rows};
+}
+test('Scale Campaign MESS preserves source hierarchy, budgets and welcome with everything active',async()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f),before=plain(rows);
+ ws.scaleSources[0].rows.push({...rows[0]});
+ const result=f.context.window.SieuOffline.scaleData();
+ assert.equal(result.canExport,true,JSON.stringify(result.errors));
+ assert.deepEqual(plain(result.totals),{campaigns:2,groups:6,ads:6,daily:1733328,lifetime:0});
+ assert.match(result.warnings[0],/2\/3 quảng cáo thiếu lời chào/);
+ assert.deepEqual(plain(result.exportRows.map(r=>r['Campaign Name'])),[
+  ...Array(3).fill('Gia sư Toán - SCALE 01'),...Array(3).fill('Gia sư Toán - SCALE 02')
+ ]);
+ for(const [i,row] of result.exportRows.entries()){
+  for(const key of ['Campaign ID','Ad Set ID','Ad ID'])assert.equal(row[key],'');
+  for(const key of ['Campaign Status','Ad Set Run Status','Ad Status'])assert.equal(row[key],'ACTIVE');
+  for(const key of ['Link Object ID','Page Welcome Message','Video ID','Body','Ad Set Daily Budget'])assert.equal(row[key],before[i%3][key]);
+ }
+ assert.deepEqual(plain(rows.slice(0,3)),before);
+ assert.match(f.scaleView(),/2 Camp · 6 nhóm · 6 quảng cáo/);
+ assert.match(f.scaleView(),/Nhân nhóm/);
+ assert.deepEqual(plain(f.validateCampaign(result,result.exportRows)),[]);
+ const wrong=plain(result.exportRows);wrong[0]['Page Welcome Message']='Changed';
+ assert.deepEqual(plain(f.validateCampaign(result,wrong)),['Page Welcome Message']);
+ const vendor=scripts.find(script=>/\bid="vendor"/.test(script[1]))[2];
+ const ExcelJS=new Function('module','exports','setTimeout','clearTimeout',vendor+'\nreturn module.exports;')({exports:{}},{},setTimeout,clearTimeout);
+ const exporter=new Function('C','ExcelJS','capture','guard','download','notice',app.match(/^async function exportXlsx\(.*$/m)[0]+';return exportXlsx;')(f.context.window.SieuOffline.core,ExcelJS,()=> 'scope',()=>{},()=>{},()=>{});
+ const book=new ExcelJS.Workbook();
+ await book.xlsx.load(await exporter(plain(result.headers),plain(result.exportRows),'scale-mess-campaign.xlsx'));
+ const sheet=book.worksheets[0],headers=sheet.getRow(1).values.slice(1);
+ assert.equal(sheet.rowCount,7);
+ assert.equal(sheet.getRow(2).getCell(headers.indexOf('Page Welcome Message')+1).value,before[0]['Page Welcome Message']);
+ assert.equal(sheet.getRow(7).getCell(headers.indexOf('Ad Status')+1).value,'ACTIVE');
+});
+test('Scale Campaign MESS counts shared budgets once and can pause all copies',()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ for(const row of rows){row['Campaign Daily Budget']='400000';row['Ad Set Daily Budget']='0';}
+ ws.scaleSources[0].headers.push('Campaign Daily Budget');
+ ws.messCampaignActive=false;
+ const result=f.context.window.SieuOffline.scaleData();
+ assert.equal(result.totals.daily,800000);
+ assert(result.exportRows.every(row=>['Campaign Status','Ad Set Run Status','Ad Status'].every(key=>row[key]==='PAUSED')));
+});
+test('Scale Campaign MESS blocks conflicting ads and keeps requests separate from group mode',()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ ws.scaleRequests={'120000000000000021':1};
+ rows.push({...rows[0],Body:'Duplicate ad with different creative'});
+ assert.match(f.context.window.SieuOffline.scaleData().errors[0],/nhiều dòng nguồn khác nhau/);
+ rows.pop();
+ ws.messScaleMode='group';
+ const group=f.context.window.SieuOffline.scaleData();
+ assert.equal(group.canExport,true,JSON.stringify(group.errors));
+ assert.equal(group.exportRows.length,1);
+ assert.equal(group.exportRows[0]['Campaign ID'],'cg:120000000000000123');
+ assert.equal(ws.messCampaignRequests['120000000000000123'],2);
+});
+test('Scale drops only missing requests in the current mode and retains the imported source',async()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ ws.messScaleMode='group';
+ const adID=rows[0]['Ad ID'].slice(2);
+ ws.scaleRequests={120000000000000099:3,[adID]:1};
+ const campaignRequests=plain(ws.messCampaignRequests),source=plain(ws.scaleSources);
+ assert.match(f.scaleView(),/Bỏ 1 yêu cầu thiếu nguồn/);
+ assert.equal(f.context.window.SieuOffline.scaleData().canExport,false);
+ f.silenceDownload();
+ await f.performCore('dismiss-missing-scale');
+ assert.deepEqual(plain(ws.scaleRequests),{[adID]:1});
+ assert.deepEqual(plain(ws.messCampaignRequests),campaignRequests);
+ assert.deepEqual(plain(ws.scaleSources),source);
+ assert.equal(f.context.window.SieuOffline.scaleData().exportRows.length,1);
+ ws.messScaleMode='campaign';
+ ws.messCampaignRequests['120000000000000099']=1;
+ await f.performCore('dismiss-missing-scale');
+ assert.deepEqual(plain(ws.messCampaignRequests),campaignRequests);
+ assert.equal(f.context.window.SieuOffline.scaleData().exportRows.length,6);
 });

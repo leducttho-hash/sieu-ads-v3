@@ -73,6 +73,31 @@ crmReplace('</head>','<link rel="stylesheet" href="/mess-welcome.css?v=1"></head
 const myCdExportAddon=await readFile(resolve(here,'pilot-my-cd-export.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",myCdExportAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 crmReplace('+pilotRepairMyCdWebsiteConfig()', '+pilotRepairMyCdWebsiteConfig()+pilotRepairMyCdWebsiteExportsV2()');
+// Share the existing Scale source and XLSX actions with the MESS campaign mode.
+const messCampaignScaleAddon=await readFile(resolve(here,'pilot-scale-mess-campaign.js'),'utf8');
+crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",messCampaignScaleAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
+crmReplace("case 'clear-scale':checkpoint('Trước xóa nguồn Scale');ws.scaleSources=[];ws.scaleRequests={};break;",
+  "case 'mess-scale-mode':if(db.session.channel==='MESS')ws.messScaleMode=a.mode==='campaign'?'campaign':'group';break;\n"+
+  "case 'dismiss-missing-scale':pilotDismissMissingScaleRequests(ws);break;\n"+
+  "case 'clear-scale':checkpoint('Trước xóa nguồn Scale');ws.scaleSources=[];ws.scaleRequests={};if(db.session.channel==='MESS')ws.messCampaignRequests={};break;");
+crmReplace("const integrity=db.session.channel==='CD'?C.validateScaleCdOutputAgainstSources",
+  "const integrity=b.campaignMode?pilotValidateMessCampaignScale(b,rows):db.session.channel==='CD'?C.validateScaleCdOutputAgainstSources");
+crmReplace("if(el.dataset.root){updateBinding(el);if(!el.closest('#modal')){const path=el.dataset.path?decode(el.dataset.path):[];",
+  "if(el.dataset.root){updateBinding(el);if(!el.closest('#modal')){const path=el.dataset.path?decode(el.dataset.path):[];pilotRefreshMessCampaignSummary(path);");
+const scaleViewStart=html.indexOf('function scaleView(){');
+const scaleViewEnd=html.indexOf('function reportPreviewCell(',scaleViewStart);
+if(scaleViewStart<0||scaleViewEnd<0)throw Error('Scale view hook not found');
+let scaleView=html.slice(scaleViewStart,scaleViewEnd);
+function scaleViewReplace(old,replacement){
+  if(scaleView.split(old).length!==2)throw Error('Scale view hook changed: '+old);
+  scaleView=scaleView.replace(old,()=>replacement);
+}
+scaleViewReplace("`${btn('export-build','↓ Xuất Scale XLSX'","`${pilotMessScaleModes()}${btn('export-build','↓ Xuất Scale XLSX'");
+scaleViewReplace(":'Giữ Campaign · nhân Ad Set và Ad · kiểm tra trùng và ngân sách.'",":b.campaignMode?'Nhân toàn bộ nhóm và quảng cáo có trong nguồn.':'Giữ Campaign · nhân Ad Set và Ad · kiểm tra trùng và ngân sách.'");
+scaleViewReplace("${card('2. Số lượng Scale',","${b.campaignMode?pilotMessCampaignRequestCard(b,ws):card('2. Số lượng Scale',");
+scaleViewReplace("</div>${b.errors.length?folded('⚠ Kiểm tra Scale'","</div>${b.campaignMode?pilotMessCampaignSummary(b):''}${b.errors.length?folded('⚠ Kiểm tra Scale'");
+scaleViewReplace("b.errors.map(x=>msg(x,'error')).join(''),true)","pilotMissingScaleRequestAction(ws)+b.errors.map(x=>msg(x,'error')).join(''),true)");
+html=html.slice(0,scaleViewStart)+scaleView+html.slice(scaleViewEnd);
 const huyenTargetingPolicy=JSON.parse(await readFile(resolve(here,'huyen-mess-targeting.json'),'utf8'));
 const huyenTargetingAddon=await readFile(resolve(here,'pilot-huyen-mess-targeting.js'),'utf8');
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",'const PILOT_HUYEN_MESS_TARGETING='+JSON.stringify(huyenTargetingPolicy)+';\n'+huyenTargetingAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
