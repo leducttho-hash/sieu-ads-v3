@@ -14,7 +14,7 @@ function fixture({migrate=true,generated=true}={}){
  const document={getElementById:id=>id==='seed'?{textContent:seed}:element,querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){},documentElement:element,body:element,createElement:()=>({innerHTML:'',content:{querySelectorAll:()=>[],querySelector:()=>null}})};
  const context=vm.createContext({document,window:{addEventListener(){},SieuGoogleBackend:{clientId:''}},structuredClone,crypto:{randomUUID},console,URL,Blob,TextEncoder,TextDecoder,performance,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:()=>{},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},matchMedia:()=>({matches:false})});
  let code=raw.replace(/^\(async\(\)=>\{await (?:window\.SieuGoogleBackend\.ready;await )?initDisk\(\);.*$/m,'');
- const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},repairGsTv:()=>${generated?'pilotRepairHuyenGsTvBudget()':'0'},repairGsTvStrategy:()=>${generated?'pilotRepairHuyenGsTvNormalStrategy()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,scaleView:()=>scaleView(),validateCampaign:(...a)=>pilotValidateMessCampaignScale(...a),performCore:(...a)=>performCore(...a),exportXlsx,workflowDraft:()=>roots().workflow};`;
+ const expose=`render=()=>{};db=blankDB();window.testApp={get db(){return db;},init:()=>${generated?'pilotInitThoGs()':'0'},setupThreeSubjectsPage:()=>${generated?'pilotSetupThoThreeSubjectsPage()':'0'},initTypeWelcome:()=>${generated?'pilotInitThoGsTypeWelcome()':'0'},cleanupPages:()=>${generated?'pilotRepairThoGsPageExpansion()':'0'},approvedConfig:()=>${generated?'pilotApplyThoGsApprovedConfig()':'0'},repairGsTv:()=>${generated?'pilotRepairHuyenGsTvBudget()':'0'},repairGsTvStrategy:()=>${generated?'pilotRepairHuyenGsTvNormalStrategy()':'0'},welcomeState:()=>${generated?'messWelcomeState()':'null'},welcomeScope:()=>${generated?'messWelcomeScope()':'null'},welcomeApply:(x)=>${generated?'messWelcomeApply(x)':'x'},welcomeResolve:(x)=>${generated?'thoGsWelcomeResolve(x)':'null'},welcomeAssign:(...x)=>${generated?'thoGsWelcomeAssign(...x)':'null'},welcomeCommit:(x)=>${generated?'messWelcomeCommit(x)':'null'},welcomeView:()=>${generated?'messWelcomeView()':'null'},welcomePreviewRow:(...x)=>${generated?'thoGsWelcomePreviewRow(...x)':'null'},buildView:()=>buildView(),setModalCapture:fn=>{openModal=fn;},silenceDownload:()=>{download=()=>{};notice=()=>{};},replaceDb:value=>{db=clone(value);},repair:()=>{applyBundledConfigFixes();${generated?'pilotRepairMyCdWebsiteConfig();pilotRepairMyCdWebsiteExportsV2();pilotRepairHuyenMessConfig();messWelcomeInitAll();pilotRepairHuyenMessTargeting();':''}},buildData:()=>buildData(),compute:()=>compute(),workspace,configDraft,perform:(...a)=>perform(...a),rawOwner:user,config:()=>${generated?'pilotScopedConfig()':'user().config'},setup:()=>${generated?'pilotThoGsSetup()':'null'},sheetSyncConfig,registry,normalizedFive,scaleData,scaleView:()=>scaleView(),validateCampaign:(...a)=>pilotValidateMessCampaignScale(...a),performCore:(...a)=>performCore(...a),validateGroup:(...a)=>pilotValidateMessGroupScale(...a),setScaleQuery:value=>{ui.scaleQuery=value;},exportXlsx,workflowDraft:()=>roots().workflow};`;
  code=code.replace(/\}\)\(\);\s*$/,expose+'})();');vm.runInContext(core+'\n'+code,context);
  const api=context.window.testApp;api.repair();if(migrate)api.init();return {...api,api,context,db:api.db,person:id=>api.db.users.find(u=>u.id===id),scope:(u='ThoLD',w=wid,ch='MESS')=>Object.assign(api.db.session,{user:u,warehouse:w,channel:ch})};
 }
@@ -661,4 +661,48 @@ test('Scale drops only missing requests in the current mode and retains the impo
  await f.performCore('dismiss-missing-scale');
  assert.deepEqual(plain(ws.messCampaignRequests),campaignRequests);
  assert.equal(f.context.window.SieuOffline.scaleData().exportRows.length,6);
+});
+test('Scale Campaign can filter, fill counts and paste exact campaign IDs separately',async()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ const second='120000000000000456';
+ rows.push({...rows[0],'Campaign ID':'cg:'+second,'Campaign Name':'Gia sư Anh',
+  'Ad Set ID':'c:120000000000000084','Ad ID':'a:120000000000000085'});
+ f.setScaleQuery('Gia sư Anh');
+ const view=f.scaleView();
+ assert.match(view,/Paste Campaign ID \+ số bản/);
+ assert.match(view,/Điền số lượng cho dòng lọc/);
+ assert.match(view,new RegExp(second));
+ const queries=f.context.document.querySelector;
+ const fields={'#scale-all-count':{value:'3'},'#campaign-scale-requests-paste':{value:'Campaign ID\tSố bản\ncg:'+second+'\t1'}};
+ f.context.document.querySelector=selector=>fields[selector]||queries(selector);
+ ws.scaleRequests={'120000000000000021':5};
+ await f.performCore('mess-campaign-scale-all');
+ assert.equal(ws.messCampaignRequests[second],3);
+ assert.equal(ws.messCampaignRequests['120000000000000123'],2);
+ await f.performCore('parse-mess-campaign-requests');
+ assert.equal(ws.messCampaignRequests[second],1);
+ assert.equal(ws.scaleRequests['120000000000000021'],5);
+ fields['#campaign-scale-requests-paste'].value=second+'\t6\nsai\t1';
+ await assert.rejects(f.performCore('parse-mess-campaign-requests'),/Dòng 2/);
+ assert.equal(ws.messCampaignRequests[second],1);
+});
+test('Scale group counts its budget once per group and only changes child statuses',()=>{
+ const f=fixture(),{ws,rows}=messCampaignSource(f);
+ rows.splice(1,2,{...rows[0],'Ad ID':'a:120000000000000024','Ad Name':'Ad 2','Page Welcome Message':''});
+ ws.messScaleMode='group';
+ ws.scaleRequests={'120000000000000021':2,'120000000000000024':2};
+ assert.match(f.scaleView(),/Giữ trạng thái nguồn/);
+ ws.messGroupStatus='ACTIVE';
+ let result=f.context.window.SieuOffline.scaleData();
+ assert.equal(result.canExport,true,JSON.stringify(result.errors));
+ assert.deepEqual(plain(result.totals),{campaigns:1,groups:2,ads:4,daily:577776,lifetime:0});
+ assert.match(result.warnings[0],/2\/4 quảng cáo/);
+ assert(result.exportRows.every(r=>r['Campaign ID']==='cg:120000000000000123'&&r['Campaign Status']==='PAUSED'&&r['Ad Set Run Status']==='ACTIVE'&&r['Ad Status']==='ACTIVE'));
+ assert.equal(f.validateGroup(result,result.exportRows).length,0);
+ assert.notEqual(f.validateGroup(result,result.exportRows.map(r=>({...r,'Ad Status':'PAUSED'}))).length,0);
+ for(const row of rows){row['Campaign Daily Budget']='450000';row['Ad Set Daily Budget']='0';}
+ ws.scaleSources[0].headers.push('Campaign Daily Budget');
+ result=f.context.window.SieuOffline.scaleData();
+ assert.equal(result.totals.daily,0);
+ assert.match(result.warnings[0],/ngân sách cấp Camp hiện có/);
 });
