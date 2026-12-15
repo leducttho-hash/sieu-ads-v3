@@ -79,7 +79,7 @@ html body .workspace-head .middle-context-row .scope{min-height:61px;gap:10px 20
 html body .workspace-head .scope .context-pill .btn{background:var(--lilac);color:var(--ink);min-height:32px;font-size:13px;font-weight:700!important;min-width:76px;padding:5px 10px!important;border:none;border-radius:7px}
 html body .workspace-head .scope .context-pill .btn[data-action^=manage]{min-width:30px;padding:0!important;color:var(--muted);background:none}
 html body .workspace-head .scope .context-pill .btn:hover{background:var(--lilac);box-shadow:inset 0 0 0 1px var(--ink)}
-.workspace-head .kho-sync-bar{display:flex;gap:16px;margin-left:auto;align-items:center}
+.workspace-head .kho-sync-bar{display:flex;gap:16px;margin-left:0;align-items:center}
 .workspace-head #header-kho-count{font:400 13px var(--sans);color:var(--muted);border:none;border-right:1px solid var(--border);background:none;border-radius:0;padding:5px 20px 5px 0!important}
 html body .workspace-head .kho-sync-bar .btn{background:transparent;font-weight:700!important;color:var(--ink);border:none;padding:4px}
 html body .workspace-head .kho-sync-bar [data-action=quick-sheet-sync]{order:2;background:var(--surface-subtle);color:var(--text);border:1px solid var(--border);padding-inline:18px;min-width:168px}
@@ -97,16 +97,6 @@ html body .workspace-head .kho-sync-bar .btn:hover{background:var(--lilac);color
 #content .daily-inputs .section-head .actions{gap:20px}
 #content .daily-inputs .section-head button{font:400 var(--sm) var(--sans);background:none;color:var(--muted);border:none;padding:0;min-height:26px}
 #content .daily-inputs .section-head button:hover{color:var(--err)}
-#content .daily-paste-box{position:relative;overflow:hidden;flex:1;display:flex;min-height:0}
-#content .daily-paste-box textarea,#content .daily-permalink-clean textarea,.daily-permalink-clean .drop-zone{width:100%;border:1px solid var(--border);border-radius:7px;background:var(--surface-subtle);margin:0;box-sizing:border-box;min-width:0}
-#content .daily-paste-box textarea{font:400 var(--fs)/23px var(--mono);min-height:84px;height:84px;resize:vertical;padding:9px 14px 8px 51px;white-space:pre;tab-size:10;overflow:auto}
-.ux-lines{position:absolute;left:15px;pointer-events:none;color:var(--muted);font:400 12px/23px var(--mono);white-space:pre;z-index:1}
-#content .daily-permalink-clean{display:flex;flex-direction:column;gap:7px}
-#content .daily-permalink-clean .drop-zone:not(.file-drag-active){display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:5px 14px 5px 40px;min-height:38px;border:1px solid var(--border);margin:0}
-#content .daily-permalink-clean .drop-zone .dz-text{font:400 var(--sm) var(--sans);color:var(--muted)}
-#content .daily-permalink-clean .actions{margin:0 0 0 auto}
-#content .daily-permalink-clean [data-action=file]{background:none;color:var(--ink);border:none;padding:0;min-height:26px;font-size:var(--sm)}
-#content .daily-permalink-clean textarea{background:var(--surface);padding:8px 12px;height:39px;min-height:38px;font:400 var(--sm)/20px var(--sans);resize:vertical}
 #content .daily-summary{padding:13px 19px;gap:18px;margin:0;border-radius:12px 12px 0 0;border-bottom:0;display:flex;align-items:center}
 #content .daily-summary .metric-strip{display:flex;gap:14px;align-items:center;flex:1;margin:0;min-width:0}
 #content .daily-summary .metric-strip>span{font:700 calc(var(--fs) + 1px) var(--sans);white-space:nowrap;color:var(--text)}
@@ -160,9 +150,6 @@ html body .workspace-head .kho-sync-bar .btn:hover{background:var(--lilac);color
 #content .daily-output tr:has(.badge.bad) .pilot-page-control:has(.pilot-page-native option[value=""]:checked){border-color:var(--warn)}
 #content .daily-output tr:has(.badge.bad) td:first-child{box-shadow:inset 3px 0 var(--warn)}
 #content .daily-output .pilot-ui-caption-links{font-size:11px;line-height:1.35}
-/* Khung nhập Daily */
-#content .daily-inputs .daily-paste-box,#content .daily-inputs .daily-permalink-clean,#content .daily-inputs.daily-links-split textarea{flex:none}
-#content .daily-inputs .daily-permalink-clean [data-action=file].btn.primary:not([data-pilot-feedback-state=busy],[data-pilot-feedback-state=ok]){color:var(--ink);background:transparent;border:none}
 #content .daily-output td .pilot-page-status{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 #content .daily-output .row-message:not(:empty):focus{position:static;clip-path:none;width:auto;height:auto}
 #content .daily-output td.code-cell:is(:hover,:focus-within) small{position:static;clip-path:none;width:auto;height:auto;white-space:normal}
@@ -201,10 +188,6 @@ body .pilot-page-popup .pilot-page-live{font-size:13px;color:var(--muted)}
 #content :is(.compact-output,.card) .table-wrap{border-radius:0;border:0!important}
 #content :is(.compact-output,.card) thead th{font:700 var(--sm)/1.45 var(--sans);letter-spacing:0;text-transform:none;padding-block:10px;color:var(--muted);border-block:1px solid var(--border)}
 #content :is(.compact-output:not(.daily-full-card),.card) tbody td{padding-block:var(--pad);font-size:var(--fs);height:var(--row)}
-#content .build-output td textarea{font:400 var(--sm)/1.4 var(--sans);min-height:44px;padding:6px 8px;border:1px solid var(--border)}
-#content .build-output td textarea[aria-label="Campaign Name"]{font-family:var(--mono)}
-#content .build-output td input{font-size:var(--sm)}
-#content #build-validation-mount{margin:12px 0}
 #content .fold{scroll-margin-top:144px;overflow-wrap:anywhere}
 #content[data-screen=scale]>.simple-bar .actions{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:3px;display:flex;gap:0}
 #content[data-screen=scale] .simple-bar .actions:empty{display:none}
@@ -234,8 +217,6 @@ body .pilot-page-popup .pilot-page-live{font-size:13px;color:var(--muted)}
 #content .ux-example p{color:var(--muted)}
 #content .ux-example .actions{margin-top:26px}
 #content .daily-inputs .card{min-height:0!important}
-#content .daily-paste-box textarea{flex:0 0 auto!important}
-#content .daily-permalink-clean textarea{flex:0 0 auto!important}
 #content[data-screen=build]>.actions{margin-block:12px}
 #content .ux-build-fields .inline-input input[type=number]{width:210px}
 #content>.tabs.config-tabs{grid-row:2/span 9}
@@ -330,7 +311,6 @@ body .layout .workspace-head .seg-btn:focus-visible{outline:2px solid var(--ink)
  #content .daily-summary .actions .btn{flex:1;padding:7px 3px;font-size:12px;gap:4px}
  #content .daily-inputs .section-head .actions{gap:5px}
  #content .daily-inputs .section-head h2{font-size:16px}
- #content .daily-inputs .daily-permalink-clean .drop-zone .dz-text{max-width:60%}
  #content .daily-output>table,#content .daily-output tbody{display:block;width:100%;min-width:0!important}
  #content .daily-output thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  #content .daily-output tbody tr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.15fr);border-top:1px solid var(--border);padding:11px;align-items:center;gap:6px}
@@ -403,17 +383,6 @@ body #content .daily-inputs .card{padding:9px 14px 10px}
 body #content .daily-inputs .section-head{margin:0 0 5px;min-height:20px}
 body #content .daily-inputs .section-head h2{font-size:14px;line-height:20px}
 body #content .daily-inputs .section-head .count-pill{font-size:12px}
-html body .layout #content .daily-inputs .section-head .btn{padding:0;min-height:21px;font:400 12px var(--sans)}
-#content .daily-inputs .daily-paste-box textarea,.ux-lines{line-height:19px}
-#content .daily-inputs .daily-paste-box textarea{height:48px;min-height:48px;resize:none;padding:4px 10px 4px 44px;font-size:max(12px,var(--sm))}
-#content .daily-inputs .daily-paste-box textarea:focus{height:148px}
-#content .daily-inputs .daily-permalink-clean{display:grid;grid-template-columns:minmax(160px,.88fr) minmax(150px,1fr);gap:8px}
-#content .daily-inputs .daily-permalink-clean textarea{height:48px;min-height:48px;font-size:12px;padding:6px 10px;resize:none;line-height:17px}
-#content .daily-inputs .daily-permalink-clean textarea:focus{height:148px}
-#content .daily-inputs .daily-permalink-clean .drop-zone{padding:2px 9px 2px 34px;min-height:48px;gap:3px;flex-wrap:nowrap;height:48px;border-radius:6px}
-#content .daily-inputs .daily-permalink-clean .drop-zone .dz-text{font:400 12px/1.35 var(--sans);min-width:0}
-#content .daily-inputs .daily-permalink-clean .drop-zone b{font-weight:400!important}
-html body .layout #content .daily-inputs [data-action=file].btn{min-height:28px;font-size:12px;padding:2px 3px}
 body #content .daily-summary{border-radius:8px 8px 0 0;padding:8px 14px;gap:14px}
 body #content .daily-full-card,body #content .daily-full-card>.table-wrap{border-radius:0 0 8px 8px}
 body #content .daily-summary .metric-strip{gap:10px}
@@ -465,21 +434,14 @@ body #content .ux-heading small{font-size:max(12.5px,var(--sm))}
 body:not(.reduced-motion) .pilot-page-popup{animation:menu7 .12s var(--time7)}
 @media(max-width:1240px){.workspace-head .ux-top .primary-nav button{padding-inline:7px}.ux-sandbox{gap:4px;flex-direction:column}.workspace-head .scope .kho-pill select{width:161px}html body .workspace-head .middle-context-row .scope{gap:7px}.workspace-head .scope .context-pill select{max-width:141px}body #content .daily-summary .metric-strip{flex-wrap:wrap}}
 @media(min-width:768px) and (max-width:1279px){body #content .daily-output tr>:nth-child(2){position:sticky;left:0;background:var(--surface);z-index:2}body #content .daily-output tr>th:nth-child(2){z-index:5;background:var(--surface-subtle)}}
-@media(max-width:1100px){.workspace-head .ux-top .primary-nav button{height:35px}.workspace-head .ux-top .primary-nav{justify-content:flex-start}.workspace-head .kho-sync-bar{width:auto}body #content .daily-summary{flex-wrap:wrap}body #content .daily-summary .inline-filters{margin-left:auto}body #content .daily-inputs .daily-permalink-clean{grid-template-columns:1fr}body #content .daily-inputs .daily-paste-box textarea{height:105px}body #content .daily-inputs .daily-paste-box textarea:focus{height:153px}body #content>.tabs.config-tabs{top:0;max-height:none}}
-@media(max-width:840px){.workspace-head .kho-sync-bar{width:100%}body #content .daily-inputs .daily-paste-box textarea{height:49px}body #content .daily-summary .inline-filters{margin-left:0}.workspace-head .ux-top .primary-nav{justify-content:space-between}}
+@media(max-width:1100px){.workspace-head .ux-top .primary-nav button{height:35px}.workspace-head .ux-top .primary-nav{justify-content:flex-start}.workspace-head .kho-sync-bar{width:auto}body #content .daily-summary{flex-wrap:wrap}body #content .daily-summary .inline-filters{margin-left:auto}body #content>.tabs.config-tabs{top:0;max-height:none}}
+@media(max-width:840px){.workspace-head .kho-sync-bar{width:100%}body #content .daily-summary .inline-filters{margin-left:0}.workspace-head .ux-top .primary-nav{justify-content:space-between}}
 @media(max-width:650px){.tools7{padding-left:4px;margin-left:0}.ux-menu>summary{gap:4px}.ux-menu .brand-mark,.ux-menu .brand-mark img{width:24px;height:24px}.ux-menu summary b{font-size:14px}.workspace-head .ux-top .primary-nav{gap:1px}.workspace-head .ux-top .primary-nav button{height:46px;font-size:11px;padding:2px}.workspace-head .scope .context-pill select{max-width:125px}.workspace-head .scope .kho-pill{padding:0;border:0}.workspace-head .scope .kho-pill select{max-width:200px}body #content .daily-summary .actions{margin:0}body #content .daily-output tbody tr td:not(.ux-health){height:auto}.more7 .ux-list7{right:auto;left:-120px}body #content .daily-summary .inline-filters [data-ui=query]{width:155px}.ux-sandbox{max-width:90px}body #content .daily-summary .inline-filters select{width:125px}}
 body.reduced-motion *{animation:none!important;transition:none!important}
-/* Keep the work surface still when opening either paste field. */
-#content .daily-inputs .card:focus-within{position:relative;z-index:14;overflow:visible}
-#content .daily-inputs .daily-paste-box:focus-within{height:148px;margin-bottom:-100px;box-shadow:0 4px 16px #151b3619;border-radius:7px}
-#content .daily-inputs .daily-permalink-clean textarea:focus{margin-bottom:-100px;box-shadow:0 4px 16px #151b3619}
-#content .daily-inputs textarea:focus{background:var(--surface)}
 html body .layout #content .daily-output input[data-short-paste]{height:28px!important;min-height:28px!important}
 html body .layout #content .daily-summary .ux-scope7 details.more7[open]>.ux-list7{display:flex!important;flex-direction:column!important;gap:0!important;align-items:stretch!important;width:230px!important;min-width:0!important;box-sizing:border-box;right:0;left:auto}
 html body .layout #content .daily-summary .ux-scope7 details.more7:not([open])>.ux-list7{display:none!important}
 html body .layout #content .daily-summary .ux-scope7 .ux-list7 button.btn{max-width:100%;height:auto;white-space:normal;text-align:left}
-@media(max-width:1100px) and (min-width:841px){#content .daily-inputs .daily-paste-box:focus-within{margin-bottom:-48px;height:153px}}
-@media(max-width:840px){body #content .daily-inputs .daily-paste-box:focus-within{height:153px;margin-bottom:-104px}}
 @media(max-width:650px){html body .layout #content .daily-summary .ux-scope7{min-width:230px;justify-content:space-between}}
 html:root{--bg:#f7f8fa;--border:#e1e5ec;--ink:#5145cd}
 html body .layout #content .daily-output .inline-link{gap:5px;width:100%}
@@ -490,14 +452,10 @@ html body .layout #content .inline-link button.btn.done7{font-size:0!important;c
 html body .layout #content .daily-output .inline-link button.btn:hover{background:var(--lilac);color:var(--ink);text-decoration:none}
 @media(min-width:768px){
 }
-html body .layout #content[data-screen=build]>.simple-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px;margin-bottom:10px;background:var(--surface);border:1px solid var(--border)}
 html body .layout #content[data-screen=build]>.simple-bar h2{font-size:15px;margin-bottom:3px}
 body #content[data-screen=build]>.simple-bar small{font-size:12px;color:var(--muted)}
 html body .layout #content[data-screen=build] .actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 html body .layout #content[data-screen=build] .inline-input{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:6px;height:36px;padding:0 9px;font-size:12px;color:var(--muted);background:var(--surface)}
-html body .layout #content[data-screen=build] .inline-input input{width:90px;min-width:0;min-height:26px;height:28px;padding:0 2px;border:0;background:transparent;font:500 13px var(--sans);color:var(--text)}
-html body .layout #content[data-screen=build] .inline-input input[type=date]{width:124px}
-html body .layout #content[data-screen=build] .inline-input:focus-within{outline:2px solid var(--ink)}
 html body .layout #content[data-screen=build] .actions .btn{min-width:unset;min-height:32px;font-size:13px;padding:6px 11px}
 html body .layout #content .btn:is([data-action=export-build],[data-action=export-report],.primary[data-action=view]){background:#18181b!important;color:white!important;border-color:#18181b!important}
 html[data-theme=dark] body .layout #content .btn:is([data-action=export-build],[data-action=export-report],.primary[data-action=view]){background:#eeeff9!important;color:#151626!important}
@@ -512,12 +470,6 @@ html body .layout #content>.tabs.config-tabs{max-height:none!important;overflow:
 @media(max-height:760px){html body .layout #content>.tabs.config-tabs{position:static!important}}
 
 
-html body #content .build-output:not(.build-output-mess) table tr>:nth-child(7),
-html body #content .build-output-mess .creative-col{display:none!important}
-html body #content .build-output:not(.build-output-mess) table tr>:nth-child(6){width:clamp(330px,26vw,430px)!important;min-width:330px!important;max-width:none!important}
-html body #content .build-output-mess .mess-body-col{width:clamp(410px,30vw,500px)!important;min-width:410px!important;max-width:none!important}
-html body #content .build-output:not(.build-output-mess) table td:nth-child(6) textarea,
-html body #content .build-output-mess .mess-body-col textarea{width:100%!important;max-width:none!important;box-sizing:border-box}
 
 html:root{--ink:#554ca3}
 body .workspace-head .ux-top{gap:0}
@@ -525,12 +477,6 @@ html body .workspace-head .ux-top{min-height:42px}
 html body .workspace-head .middle-context-row .scope{min-height:40px;padding-block:3px}
 body .workspace-head [data-action=open-sheet-sync],body .workspace-head .ux-sandbox span{color:var(--muted)!important}
 body #content .daily-output input[type=checkbox],body #content .daily-summary input[type=checkbox]{accent-color:#555779}
-html body .layout #content .daily-inputs{align-items:start}
-html body .layout #content .daily-inputs .daily-paste-box{height:48px!important;min-height:48px;margin:0!important;overflow:hidden;box-shadow:none}
-html body .layout #content .daily-inputs .daily-paste-box textarea{height:48px!important;overflow-y:hidden!important;line-height:19px!important;resize:none}
-html body .layout #content .daily-inputs .daily-paste-box.open83{height:auto!important}
-html body .layout #content .daily-inputs .daily-paste-box.open83 textarea{height:var(--edit-height,48px)!important}
-html body .layout #content .daily-inputs .daily-paste-box textarea:focus{box-shadow:inset 0 0 0 1px var(--ink)}
 body #content .daily-output td.code-cell b{font-weight:600}
 html body .layout #content .daily-output input[data-short-paste]{border:1px solid var(--border)!important;border-radius:5px}
 html body .layout #content>.simple-bar{padding:9px 13px;min-height:50px;border:1px solid var(--border);background:var(--surface);margin:0 0 10px;gap:8px;flex-wrap:wrap}
@@ -569,32 +515,11 @@ html body .layout #content :is(.report-inputs button[data-action=file],button[da
 html body .layout #content :is(.export-dropdown>summary,.export-menu-panel.arranged83 button.best83,.ux-scalers button[data-action=recompute],.simple-bar button[data-action=export-build]){background:var(--text)!important;color:var(--surface)!important;border:1px solid var(--text)!important;font-weight:600}
 html body .layout #content .export-menu-panel.arranged83>*{order:0!important}
 body #content .quiet83{background:var(--surface-subtle)!important;color:var(--muted)!important}
-html body .layout #content #build-validation-mount:has(.success){margin:0;height:0;position:relative;z-index:1}
-html body .layout #content #build-validation-mount .success{position:absolute;top:12px;left:115px;display:inline-flex;width:max-content;min-height:0;font-size:12px;color:var(--ok);padding:0;margin:0;border:none;background:none}
-html body .layout #content .build-output textarea{overflow-y:hidden;height:50px!important;min-height:50px!important;line-height:18px;resize:none}
-html body .layout #content .build-output textarea:focus{height:var(--edit-height,auto)!important}
-html body .layout #content .build-output button[data-action=body]{float:right;font-size:0;min-width:28px;min-height:28px;padding:4px;background:none;border:none;color:var(--muted)}
-body #content .build-output button[data-action=body]:before{content:'';display:block;width:16px;height:16px;mask:var(--i-edit) center/contain no-repeat;background:currentColor}
-body #content .build-output button[data-action=body]:hover{color:var(--ink)}
 body #content .build-output input.extra83:placeholder-shown:not(:focus){background:var(--surface-subtle);border-color:var(--border-subtle)}
 body #content .money83{display:inline-grid;position:relative;min-width:0;max-width:100%;align-items:center}
 body #content .money83:not(:focus-within):not([data-fmt=""]) input{color:transparent!important}
 body #content .money83:not(:focus-within):after{content:attr(data-fmt);pointer-events:none;position:absolute;left:8px;font:500 13px var(--sans);color:var(--text)}
-@media(min-width:1100px){
-html body .layout #content .build-output:not(.build-output-mess) table{table-layout:fixed;width:100%;min-width:1220px!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:not([colspan]){min-width:0!important;max-width:none!important;padding-inline:7px}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(1){width:3%!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(2){width:19%!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(3){width:10.5%!important;font-size:12px}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(4){width:8%!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(5){width:15%!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(6){width:21%!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(8){width:13%!important}
-html body .layout #content .build-output:not(.build-output-mess) table tr>:nth-child(9){width:10.5%!important}
-html body .layout #content .build-output:not(.build-output-mess) table td :is(input,textarea){min-width:0!important;max-width:100%!important;width:100%!important}
-}
 @media(max-width:980px){html body .layout #content .ux-scalers{grid-template-columns:1fr}}
-@media(max-width:650px){html body .layout #content #build-validation-mount:has(.success){height:26px}html body .layout #content #build-validation-mount .success{left:5px;top:4px}}
 body #content .daily-output thead{position:relative;z-index:7;background:var(--surface-subtle)}
 html body .layout #content .daily-output thead th{position:relative;top:auto}
 html body .layout #content .daily-summary.simple-bar{margin-bottom:0}
@@ -602,8 +527,6 @@ html body .layout #content .build-output .money83{width:100%}
 html body .layout #content .build-output .money83:after{font-variant-numeric:tabular-nums;white-space:nowrap}
 html body .layout #content .build-output .money83 input:not(:focus)::-webkit-inner-spin-button{display:none}
 html body .layout #content .ux-scalers .request-list{min-height:0!important}
-html body .layout #content .build-output .body-snippet{font-size:12px;line-height:1.45;color:var(--muted)}
-html body .layout #content .build-output button[data-action=body]:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M4 16L16 4l4 4L8 20H4zM13 7l4 4'/%3E%3C/svg%3E")}
 
 html:root{--accent84:#6558d3;--accent-over:#5547bc;--wash84:#f0eeff;--violet84:#5143af;--paper84:#f5f7fc;--line84:#d8dfee}
 html:root:not([data-theme=dark]){--bg:#f7f8fc;--surface:#fff;--surface-subtle:#f7f8fc;--border:#e6e9f0;--border-subtle:#edf0f6;--text:#252936;--text-secondary:#454f66;--muted:#606c83;--ink:#5e51c6;--lilac:#f0eeff;--ok:#19866a}
@@ -721,21 +644,6 @@ html body #content .daily-output .pilot-page-control :is(.pilot-page-trigger-tex
   background:color-mix(in srgb,var(--text) 10%,var(--surface));color:var(--text)
 }
 
-/* The existing Tất cả cột disclosure also reveals the editable media fields. */
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess .media-col,
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output:not(.build-output-mess) tr>:is(:nth-child(8),:nth-child(9)){
-  display:none!important
-}
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output table{
-  width:100%;table-layout:fixed;min-width:960px!important
-}
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess tr>:not([colspan]){
-  min-width:0!important;max-width:none!important;width:auto!important
-}
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.start-time-col{width:150px!important}
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.budget-col{width:145px!important}
-html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.mess-body-col{width:29%!important}
-
 /* Only the CRM source preview and review list have a vertical scroll area. */
 #content #crm-api-panel .crm-api-preview-scroll{max-height:220px!important;min-height:0;overflow:auto!important}
 #content #crm-api-panel .crm-api-preview-scroll :is(th,td){box-sizing:border-box;height:37px;padding-block:5px;line-height:16px}
@@ -805,3 +713,208 @@ html body .layout #content #crm-api-panel{gap:7px!important}
 #content .pilot-review .review-list .notice.success b:before{content:"✓ ";color:var(--ok)}
 #content .pilot-review .review-list .notice.warn b:before{content:"• ";color:var(--warn)}
 #content .pilot-review .review-list .btn{font-size:12px;min-height:26px;padding:3px 7px}
+
+/* A shared line box keeps the two Daily editors aligned, including after blur. */
+#content .daily-inputs {
+  --plan-height:calc(var(--plan-lines,3) * 22px);
+  --plan-field:calc(var(--plan-height) + var(--plan-scrollbar,0px));
+  --entry-border:#b8c2d3;
+  align-items:stretch;
+}
+html[data-theme=dark] #content .daily-inputs { --entry-border:#59647d }
+#content .daily-inputs .card { min-height:0!important;gap:0;justify-content:flex-start }
+#content .daily-inputs .section-head { min-height:24px;margin:0 0 7px;flex-wrap:wrap;gap:4px 10px }
+#content .daily-inputs .section-head .actions { gap:12px;flex-wrap:wrap }
+#content .daily-inputs .section-head .count-pill { white-space:nowrap }
+html body .layout #content .daily-inputs .section-head .btn { min-height:24px;padding:0;font:500 12px var(--sans) }
+html body .layout #content .daily-inputs .section-head .btn:is([data-fold-plan],.choose-links) {
+  color:var(--ink);font-weight:600;gap:5px
+}
+#content .daily-inputs [data-fold-plan]::before {
+  content:"";display:block;width:12px;height:12px;background:currentColor;mask:var(--i-down) center/contain no-repeat
+}
+#content .daily-inputs [data-fold-plan][aria-expanded=true]::before { transform:rotate(180deg) }
+#content .daily-inputs .card:has(textarea:placeholder-shown) .btn.subtle-danger,
+#content .daily-inputs [data-fold-plan][hidden] { display:none!important }
+#content .daily-inputs .daily-paste-box,
+#content .daily-inputs .daily-permalink-clean textarea {
+  box-sizing:border-box;background:var(--surface);border:1px solid var(--entry-border);border-radius:8px;
+  height:calc(var(--plan-field) + 18px);min-height:0;min-width:0;width:100%;margin:0;
+  transition:border-color .12s,box-shadow .12s
+}
+#content .daily-inputs .daily-paste-box {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;
+  padding:8px 10px;gap:10px;overflow:hidden;flex:none;cursor:text
+}
+#content .daily-inputs .ux-lines {
+  font:400 13px/22px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);
+  width:calc(var(--plan-digits,2ch) + 12px);height:var(--plan-height);box-sizing:border-box;
+  border-right:1px solid var(--border);padding-right:10px;overflow:hidden;white-space:pre;
+  text-align:right;user-select:none;pointer-events:none
+}
+html body .layout #content .daily-inputs .daily-paste-box textarea {
+  display:block;box-sizing:border-box;width:100%;height:var(--plan-field);min-height:0;min-width:0;
+  padding:0;border-radius:0;resize:none;margin:0;font:500 14px/22px var(--mono);color:var(--text);
+  white-space:pre;tab-size:9;overflow-wrap:normal;word-break:normal;overflow-x:auto;overflow-y:hidden
+}
+html body .layout #content .daily-inputs.plan-folded .daily-paste-box textarea { overflow-y:auto }
+#content .daily-inputs .daily-permalink-clean { display:block;min-width:0;flex:none }
+html body .layout #content .daily-inputs .daily-permalink-clean .drop-zone {
+  display:block;min-width:0;min-height:0;border:none!important;background:transparent!important;
+  margin:0;padding:0;box-shadow:none;text-align:left
+}
+#content .daily-inputs .daily-permalink-clean .pilot-ui-file-icon { display:none }
+#content .daily-inputs .daily-permalink-clean .pilot-ui-file-status { text-align:left;padding:5px 0 0 }
+#content .daily-inputs .daily-permalink-clean textarea {
+  display:block;resize:none;overflow:auto;padding:8px 11px;font:400 14px/22px var(--sans);color:var(--text)
+}
+#content .daily-inputs textarea::placeholder { color:var(--muted);opacity:1;font-weight:400 }
+#content .daily-inputs .daily-paste-box:hover,
+#content .daily-inputs .daily-permalink-clean textarea:hover { border-color:var(--border-strong) }
+#content .daily-inputs .daily-permalink-clean .file-drag-active textarea {
+  border-color:var(--ink);background:var(--lilac)
+}
+@media(max-width:900px) {
+  #content .daily-inputs.daily-links-split { grid-template-columns:minmax(0,1fr) }
+}
+
+/* Compact two-row navigation. Keep warehouse controls next to the selected warehouse. */
+html body .layout .workspace-head .ux-top { min-height:40px }
+html body .layout .workspace-head .middle-context-row .scope { min-height:40px;padding-block:2px;gap:6px 12px }
+html body .layout .workspace-head .kho-sync-bar { margin-left:0;gap:8px;padding-left:12px }
+html body .layout .workspace-head #header-kho-count { padding-right:12px!important;white-space:nowrap }
+html body .layout .workspace-head .kho-sync-bar [data-action=quick-sheet-sync] { min-width:0 }
+@media(min-width:1101px){
+  .workspace-head .ux-top .primary-nav button { height:40px }
+  .workspace-head .scope .context-pill select { width:clamp(125px,10vw,155px) }
+  .workspace-head .scope .kho-pill select { width:clamp(181px,15vw,255px);max-width:255px }
+  @supports(field-sizing:content){
+    .workspace-head .scope .context-pill select { field-sizing:content;width:auto;min-width:90px;max-width:170px }
+    .workspace-head .scope .kho-pill select { min-width:100px;max-width:255px }
+  }
+}
+@media(max-width:1100px){
+  html body .layout .workspace-head .middle-context-row .scope { gap:6px }
+  html body .layout .workspace-head .kho-sync-bar { padding-left:0;border-left:0;gap:5px }
+}
+@media(max-width:840px){
+  html body .layout .workspace-head .kho-sync-bar { justify-content:flex-start;flex-wrap:wrap }
+}
+
+/* Build controls use the same spacing and alignment in both channels. */
+html body .layout #content[data-screen=build]>.simple-bar {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px 20px;flex-wrap:wrap;
+  padding:9px 14px;margin-bottom:10px
+}
+html body .layout #content[data-screen=build]>.simple-bar>.actions { flex:1 1 auto;gap:8px }
+html body .layout #content[data-screen=build]>.simple-bar [data-action=save-build] { margin-left:auto }
+html body .layout #content[data-screen=build]>.simple-bar .inline-input {
+  min-height:34px!important;height:34px;padding:0 8px!important;font-size:12px!important;border-radius:8px!important
+}
+html body .layout #content[data-screen=build]>.simple-bar button.btn { min-height:34px }
+html body .layout #content[data-screen=build] .inline-input input { min-width:0!important;width:94px!important;padding:0 2px!important;font-size:13px!important }
+html body .layout #content[data-screen=build] .inline-input input[type=date] { width:127px!important }
+html body .layout #content[data-screen=build] .inline-input input[type=time] { width:102px!important }
+html body .layout #content .build-heading {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 12px;
+  margin:0;padding:7px 14px
+}
+#content .build-heading #build-validation-mount { display:contents }
+#content .build-heading .actions { order:2;gap:8px;margin:0 }
+#content .build-heading .build-tools { margin-left:auto }
+#content .build-heading .build-ready { font-size:13px;color:var(--ok);font-weight:500 }
+#content .build-heading [data-build-review] {
+  display:inline-flex;align-items:center;gap:5px;font:500 13px/20px var(--sans);color:var(--err);
+  border:0;background:color-mix(in srgb,var(--err) 7%,var(--surface));padding:3px 8px;border-radius:6px;cursor:pointer
+}
+#content .build-heading [data-build-review]::after {
+  content:"";height:14px;width:14px;mask:var(--i-down) center/contain no-repeat;background:currentColor
+}
+#content .build-heading [data-build-review][aria-expanded=true]::after { transform:rotate(180deg) }
+#content #build-errors { order:3;flex:1 1 100%;min-width:0;max-height:min(240px,38vh);overflow:auto }
+#content #build-errors .notice {
+  padding:6px 0;border:0;border-top:1px solid var(--border-subtle);border-radius:0;
+  font:400 13px/20px var(--sans);background:none;color:var(--err);margin:0;overflow-wrap:anywhere
+}
+@media(max-width:850px){
+  html body .layout #content[data-screen=build]>.simple-bar [data-action=save-build] { margin-left:0 }
+  html body .layout #content .build-heading .actions { margin-left:0 }
+}
+#content .build-output .creative-col,
+#content .compact-output:has(+ details:not([open])) .build-output .media-col { display:none!important }
+#content .build-output table { table-layout:fixed;width:100%;min-width:1060px!important }
+#content .build-output table tr>:not([colspan]) {
+  box-sizing:border-box;max-width:none!important;min-width:0!important;
+  padding:8px 6px;white-space:normal;text-align:left;line-height:22px;font-size:13px
+}
+#content .build-output table th.index-col { width:max(40px,3%) }
+#content .build-output table th.campaign-name-col { width:25% }
+#content .build-output table th.start-time-col { width:max(128px,9%) }
+#content .build-output table th.budget-col { width:max(106px,8%) }
+#content .build-output table th.title-col { width:24% }
+#content .build-output table th.body-col { width:auto }
+#content .build-output table tr>.index-col { text-align:center }
+#content .build-output table tr>td:not([colspan]) { vertical-align:top;height:auto }
+#content .build-output table tr>td:is(.index-col,.start-time-col) {
+  padding-top:15px;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#content .build-output table tr>td.index-col { color:var(--muted) }
+#content .build-output table tr>:is(.body-col,.media-col:last-child) { padding-right:12px }
+#content .compact-output:has(+ details[open]) .build-output table { min-width:1450px!important }
+#content .compact-output:has(+ details[open]) .build-output th.campaign-name-col { width:20% }
+#content .compact-output:has(+ details[open]) .build-output th.title-col { width:18% }
+#content .build-output table th.media-col { width:11% }
+html body .layout #content .build-output td input:not([type=checkbox]) {
+  width:100%!important;min-width:0!important;height:36px;min-height:36px;max-width:100%;
+  margin:0;padding:6px 8px!important;border:1px solid var(--border)!important;background:var(--surface)!important;
+  font:500 13px/22px var(--sans);border-radius:8px
+}
+#content .build-output .preview-editor {
+  display:flex;gap:4px;align-items:flex-start;padding:6px 8px;min-width:0;cursor:text;
+  border:1px solid var(--border);border-radius:8px;background:var(--surface)
+}
+#content .build-output .body-copy { position:relative;min-width:0;flex:1 }
+html body .layout #content .build-output .preview-editor textarea,
+html body .layout #content .build-output .preview-editor .body-result {
+  display:block;box-sizing:border-box;min-width:0;max-width:100%;width:100%;height:var(--copy-height,66px);
+  min-height:66px;resize:none;overflow:hidden;padding:0;margin:0;font:400 14px/22px var(--sans);
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:var(--text);text-align:left
+}
+html body .layout #content .build-output .campaign-name-col textarea.campaign-name-input {
+  font-family:var(--mono);font-size:13px;height:66px
+}
+#content .build-output .preview-editor .body-result { position:absolute;inset:0;pointer-events:none;background:var(--surface) }
+#content .build-output .preview-editor textarea:focus + .body-result { visibility:hidden }
+#content .build-output .preview-editor:has(button) { padding-right:5px }
+html body .layout #content .preview-editor :is(button.title-source,button.btn[data-action=body]) {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:20px;width:20px;height:22px;
+  min-height:22px;padding:0;border:0;color:var(--muted);background:none;cursor:pointer;font-size:0
+}
+#content .preview-editor .title-source::before {
+  content:"i";font:600 11px/13px var(--sans);width:15px;height:15px;border:1.3px solid;
+  border-radius:50%;text-align:center;box-sizing:border-box
+}
+#content .preview-editor [data-action=body]::before {
+  content:"";display:block;width:16px;height:16px;mask:var(--i-edit) center/contain no-repeat;background:currentColor
+}
+html body .layout #content .preview-editor button:is(.title-source,.btn[data-action=body]):hover { color:var(--ink) }
+
+/* Compound controls own focus on the outer edge so the inner field never draws a second ring. */
+html body .layout #content :is(.inline-input,.preview-editor,.daily-paste-box) {
+  transition:border-color .12s,box-shadow .12s
+}
+html body .layout #content :is(.inline-input,.preview-editor,.daily-paste-box):hover { border-color:var(--border-strong)!important }
+html body .layout #content :is(.inline-input,.preview-editor,.daily-paste-box) :is(input:not([type=checkbox]),textarea) {
+  border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;border-radius:0
+}
+html body .layout #content :is(.inline-input,.preview-editor,.daily-paste-box):focus-within,
+html body .layout #content .daily-inputs .daily-permalink-clean textarea:focus,
+html body .layout #content .build-output td input:not([type=checkbox]):focus {
+  border-color:var(--ink)!important;outline:none!important;box-shadow:0 0 0 1px var(--ink)!important
+}
+html body .layout #content .inline-input:has(input:invalid,input[aria-invalid=true]) { border-color:var(--err)!important }
+@media(forced-colors:active){
+  html body .layout #content :is(.inline-input,.preview-editor,.daily-paste-box):focus-within {
+    outline:2px solid Highlight!important
+  }
+}

@@ -171,6 +171,20 @@ for (const [index, [anchor, replacement]] of uxEdits.entries()) {
   if (start < 0 || html.indexOf(anchor, start + 1) !== -1) throw new Error('Review pilot UI anchor ' + index);
   html = html.slice(0,start) + replacement + html.slice(start+anchor.length);
 }
+// Replace the old MESS-only sizing with the shared Daily and preview controls.
+const workspaceFields=await readFile(resolve(here,'pilot-workspace-fields.js'),'utf8');
+crmReplace(`function fitMessCampaignName(el){
+  if(!el?.matches('.build-output-mess .campaign-name-input'))return;
+  el.style.height='auto';
+  el.style.height=Math.max(88,el.scrollHeight+2)+'px';
+}
+function fitMessCampaignNames(){document.querySelectorAll('.build-output-mess .campaign-name-input').forEach(fitMessCampaignName);}
+window.addEventListener('resize',fitMessCampaignNames);`, () => workspaceFields);
+crmReplace("restoreFolds();fitMessCampaignNames();queueMicrotask(uxRefresh7);uxLines(document.querySelector('.daily-paste-box textarea'));",
+           "restoreFolds();pilotFitVisibleFields();queueMicrotask(uxRefresh7);");
+crmReplace('  fitMessCampaignName(el);', '');
+crmReplace("valMount.innerHTML=b.errors.length?folded('⚠ Cần kiểm tra '+b.errors.length+' lỗi',b.errors.map(x=>msg(x,'error')).join(''),true):msg('✓ Sẵn sàng xuất. Media cài sẵn theo loại; có thể sửa riêng từng dòng.','success');",
+           "pilotRefreshBuildFields(valMount,b,el,path);");
 // Retain the existing notices, traces and confirmation actions; move only their container.
 function pilotReviewPanel(d, actions, notices) {
   const errors = d.pre.errors.length, pending = d.gating.length;
