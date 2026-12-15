@@ -754,3 +754,54 @@ html body .layout #content .compact-output:has(+ details:not([open])) .build-out
 #content .pilot-review .warning-actions{position:static;display:flex;flex-wrap:wrap;gap:8px}
 #content .pilot-review .review-list{max-height:min(300px,42vh);overflow:auto;padding:0 4px 8px}
 #content .pilot-review .review-list .notice{overflow-wrap:anywhere}
+
+/* Let the CRM source set the row height. Extra files stay reachable on the left. */
+@media(min-width:1100px){
+  html body .layout #content #crm-api-report-inputs{grid-template-rows:minmax(258px,auto)!important}
+  html body .layout #content #crm-api-report-inputs>.card{align-self:stretch!important;min-width:0}
+  html body .layout #content #crm-api-report-inputs>.card:not(#crm-api-source-card){
+    contain:size;overflow:auto
+  }
+  html body .layout #content #crm-api-report-inputs>.card:not(#crm-api-source-card)>textarea{
+    flex:1 0 80px!important;height:auto!important;resize:none;min-width:0
+  }
+  html body .layout #content #crm-api-report-inputs>.card>#crm-api-panel:not(:has(.crm-api-range-trigger)){flex:1 0 auto!important}
+  html body .layout #content #crm-api-report-inputs #crm-api-panel>textarea{flex:1 0 86px!important;resize:none}
+}
+html body .layout #content #crm-api-report-inputs .source-line{
+  flex-flow:row nowrap!important;align-items:center;margin:0;gap:6px;min-width:0
+}
+#content #crm-api-report-inputs .source-line>span{min-width:0;overflow-wrap:anywhere;color:var(--text)}
+#content #crm-api-report-inputs .source-line>.btn{flex:none;width:26px;min-width:26px}
+#content #crm-api-source-card{container-type:inline-size}
+html body .layout #content #crm-api-panel{gap:7px!important}
+#content #crm-api-panel :is(.crm-api-source-switch,.crm-api-actions){gap:6px}
+#content #crm-api-panel :is(.crm-api-source-switch,.crm-api-actions) .btn{
+  min-height:30px;padding:5px 9px;font-size:12px;white-space:nowrap
+}
+#content #crm-api-panel .crm-api-source-switch .pilot-source-tabs{
+  background:var(--surface-subtle);gap:2px;padding:2px;border:1px solid var(--border);border-radius:7px
+}
+#content #crm-api-panel .pilot-source-tabs .pilot-segment-thumb{display:none}
+#content #crm-api-panel .pilot-source-tabs>.btn{border:none!important;box-shadow:none;min-height:27px}
+#content #crm-api-panel .crm-api-range-trigger{min-height:32px;padding:5px 9px;gap:6px;font-size:12px}
+#content #crm-api-panel .crm-mess-selection{margin:0;line-height:1.4;font-size:12px}
+#content #crm-api-panel .crm-api-status{font-size:12px;min-height:0;line-height:1.45}
+#content #crm-api-panel .crm-api-status:not(.crm-api-error){color:var(--muted)}
+@container (min-width:490px){
+  html body .layout #content #crm-api-panel:has(.crm-api-range-trigger){
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center
+  }
+  #content #crm-api-panel>*{grid-column:1/-1;min-width:0}
+  #content #crm-api-panel .crm-api-range-trigger{grid-column:1;grid-row:2}
+  #content #crm-api-panel .crm-api-actions{grid-column:2;grid-row:2;flex-wrap:nowrap}
+}
+#content .pilot-review small{font-size:12px;color:var(--muted);font-weight:400}
+#content .pilot-review .review-list .notice:is(.success,.warn){
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;
+  margin:0;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;color:var(--text)
+}
+#content .pilot-review .review-list .notice .actions{margin:0 0 0 auto;gap:6px}
+#content .pilot-review .review-list .notice.success b:before{content:"✓ ";color:var(--ok)}
+#content .pilot-review .review-list .notice.warn b:before{content:"• ";color:var(--warn)}
+#content .pilot-review .review-list .btn{font-size:12px;min-height:26px;padding:3px 7px}

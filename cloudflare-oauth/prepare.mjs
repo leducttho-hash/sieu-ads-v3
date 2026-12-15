@@ -184,7 +184,8 @@ function pilotReviewPanel(d, actions, notices) {
     crmOnly && crmOnly + ' ghi chú CRM-only',
     other && other + ' ghi chú khác'
   ].filter(Boolean);
-  const title = '<strong>Kiểm tra & đối soát</strong> · <span>' + labels.join(' · ') + '</span>';
+  const title = '<strong>Kiểm tra & đối soát</strong> · <span>' + labels.shift() + '</span>' +
+    (labels.length ? ' <small>· ' + labels.join(' · ') + '</small>' : '');
   if (!errors && !d.warnings.length) return '<div class="pilot-review" data-state="ready">' + title + '</div>';
   return '<details class="fold pilot-review" data-fold-key="review-' + d.mode + '" data-state="' + state +
     '"><summary>' + title + '</summary>' + actions +
@@ -203,6 +204,25 @@ html = html.slice(0,reportAt) + pilotReviewPanel.toString() + '\n' + html.slice(
   '${pilotReviewPanel(d,' + html.slice(actionsAt,noticesAt) + ',' + html.slice(noticesAt+1,endCheck) + ')}' +
   html.slice(outputAt,checkAt) + html.slice(settingsAt);
 crmReplace("d.pre.errors.length?'bad':'good'}\">${d.pre.errors.length?d.pre.errors.length+' LỖI':'SẴN SÀNG XUẤT'", "d.pre.errors.length?'bad':d.gating.length?'warn':'good'}\">${d.pre.errors.length?d.pre.errors.length+' LỖI':d.gating.length?'CHỜ XÁC NHẬN':'SẴN SÀNG XUẤT'");
+// Keep the review in sync when manual paste updates only the report output.
+crmReplace('  tmp.innerHTML=reportView();', `  tmp.innerHTML=reportView();
+  const previousReview=document.querySelector('#content > .pilot-review');
+  const updatedReview=tmp.content.querySelector('.pilot-review');
+  if(previousReview && updatedReview){
+    if(previousReview.open && updatedReview.matches('details'))updatedReview.open=true;
+    previousReview.replaceWith(updatedReview);
+  }`);
+// Close only after the existing action has rendered the confirmed report.
+crmReplace('}save();render();}\nfunction reportValues(', `}save();render();
+if(action==='ack'||action==='ack-all'){
+  const review=document.querySelector('#content details.pilot-review[open][data-state="ready"]');
+  if(review){
+    review.open=false;
+    review.querySelector('summary').focus({preventScroll:true});
+  }
+}
+}
+function reportValues(`);
 const workspaceScript = await readFile(resolve(here,'pilot-workspace.js'),'utf8');
 html = html.replace('</body>', () => '<script>' + workspaceScript + '</script></body>');
 for (const asset of ['pilot-typography.css','pilot-workspace.css']) {
