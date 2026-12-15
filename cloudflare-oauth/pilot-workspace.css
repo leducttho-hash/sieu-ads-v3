@@ -131,22 +131,9 @@ html body .workspace-head .kho-sync-bar .btn:hover{background:var(--lilac);color
 #content .daily-output tbody tr:is(:hover,:focus-within){background:var(--surface-subtle)}
 #content .daily-output tr:last-child td{border-bottom:none}
 #content .daily-output :is(th,td):first-child:not([colspan]){width:3.75%;padding-left:18px;padding-right:0}
-#content .daily-output :is(td,th).ux-health{display:none}
 #content .daily-output .code-cell,#content[data-mode=CD] .daily-output td:nth-child(4){font:400 var(--sm)/1.3 var(--mono);overflow-wrap:anywhere}
 #content .daily-output b{font-weight:400!important}
 #content .daily-output :is(td,th)[colspan]{padding:15px}
-#content[data-mode=CD] .daily-output th:nth-child(2){width:6.55%}
-#content[data-mode=CD] .daily-output th:nth-child(3){width:9.5%}
-#content[data-mode=CD] .daily-output th:nth-child(4){width:14%}
-#content[data-mode=CD] .daily-output th:nth-child(5){width:15.2%}
-#content[data-mode=CD] .daily-output th:nth-child(6){width:24.4%}
-#content[data-mode=CD] .daily-output th:nth-child(7){width:8%}
-#content[data-mode=CD] .daily-output th:nth-child(8){width:11.7%}
-#content[data-mode=MESS] .daily-output th:nth-child(2){width:16.3%}
-#content[data-mode=MESS] .daily-output th:nth-child(3){width:26.5%}
-#content[data-mode=MESS] .daily-output th:nth-child(4){width:20.2%}
-#content[data-mode=MESS] .daily-output th:nth-child(5){width:21.3%}
-#content[data-mode=MESS] .daily-output th:nth-child(6){width:12%}
 #content .daily-output :is(input[type=text],input[type=url],select){min-width:0;width:100%;padding:4px 0;background-color:transparent;border-color:transparent;box-shadow:none;min-height:30px;font-weight:400}
 #content .daily-output td:nth-child(2) input{font:400 var(--fs) var(--mono);text-align:left}
 #content .daily-output td:nth-child(3)>select{max-width:100%}
@@ -168,7 +155,6 @@ html body .workspace-head .kho-sync-bar .btn:hover{background:var(--lilac);color
 #content .daily-output .inline-link:is(:hover,:focus-within) input{opacity:1;pointer-events:auto}
 #content .daily-output .mess-title-cell div,#content .daily-output .mess-title-cell small,#content .daily-output .body-snippet{display:block;max-width:100%;font:700 var(--fs)/1.38 var(--sans);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--text)}
 #content .daily-output .mess-title-cell small,#content .daily-output .body-snippet{font:400 var(--xsm)/1.4 var(--sans);color:var(--muted)}
-#content .daily-output .body-snippet{display:inline-block;vertical-align:middle;max-width:calc(100% - 32px);margin:0 0 0 7px;font-size:var(--sm)}
 #content .daily-output .row-message:empty{display:none}
 #content .daily-output .row-message:not(:empty){display:block;font-size:12px;line-height:1.3;color:var(--warn);white-space:normal;overflow-wrap:anywhere}
 #content .daily-output tr:has(.badge.bad) .pilot-page-control:has(.pilot-page-native option[value=""]:checked){border-color:var(--warn)}
@@ -177,7 +163,7 @@ html body .workspace-head .kho-sync-bar .btn:hover{background:var(--lilac);color
 /* Khung nhập Daily */
 #content .daily-inputs .daily-paste-box,#content .daily-inputs .daily-permalink-clean,#content .daily-inputs.daily-links-split textarea{flex:none}
 #content .daily-inputs .daily-permalink-clean [data-action=file].btn.primary:not([data-pilot-feedback-state=busy],[data-pilot-feedback-state=ok]){color:var(--ink);background:transparent;border:none}
-#content .daily-output td .pilot-page-status,#content .daily-output .row-message[data-ux-page=true],#content[data-mode=MESS] .daily-output td.code-cell small{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#content .daily-output td .pilot-page-status{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 #content .daily-output .row-message:not(:empty):focus{position:static;clip-path:none;width:auto;height:auto}
 #content .daily-output td.code-cell:is(:hover,:focus-within) small{position:static;clip-path:none;width:auto;height:auto;white-space:normal}
 #content .daily-output .pilot-page-type-static{color:var(--muted);background:var(--bg)}
@@ -445,14 +431,10 @@ body #content .daily-output.table-wrap{max-height:max(345px,calc(100dvh - 269px)
 body #content .daily-output th{height:31px;font-size:12px;padding-block:4px;background:var(--surface-subtle);top:0}
 body #content .daily-output tr{transition:background-color 80ms}
 body #content .daily-output td{height:var(--row);padding-block:var(--pad)}
-body #content .daily-output :is(.code-cell b,td[title],td:nth-child(2) input){font:400 max(12.5px,var(--sm))/18px var(--mono);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 body #content .daily-output .code-cell b{display:block}
 body #content .daily-output :is(input[type=checkbox]),body #content .daily-summary input[type=checkbox]{width:14px!important;height:14px!important;accent-color:var(--ink)}
 body #content .daily-output :is(input:not([type=checkbox]),td>select,.pilot-page-control,.pilot-page-trigger,.body-trigger){min-height:28px;height:28px;padding-block:2px}
 body #content .daily-output input[data-short-paste]{border-color:transparent!important;background:none!important;padding-inline:5px}
-body #content .daily-output .pilot-page-control{background:none;border:0;box-shadow:none;gap:12px;padding:0}
-body #content .daily-output :is(.pilot-page-type,.pilot-page-type-static){font:400 max(12px,var(--sm))/16px var(--sans);color:var(--text);background:none;border-radius:5px;min-height:26px;padding-block:2px;justify-content:flex-start;width:26%;margin-left:auto}
-body #content[data-mode=MESS] .daily-output :is(.pilot-page-type,.pilot-page-type-static){width:48%}
 body #content .daily-output .pilot-page-trigger{padding-inline:4px}
 body #content .daily-output .pilot-page-type:after{color:var(--muted)}
 body #content .daily-output .ux-page-header span{width:26%;padding-left:9px}
@@ -464,8 +446,6 @@ html body .layout #content .daily-output :is(.inline-link button,.body-trigger):
 body #content .daily-output td :is(select:not([hidden]),input:not([type=checkbox],[readonly]),.pilot-page-trigger,.pilot-page-type):hover{background:var(--surface)!important;outline:1px dashed var(--border-strong);outline-offset:-1px;border-radius:5px}
 body #content .daily-output td :is(select,input,.pilot-page-trigger,.pilot-page-type):focus-visible,body #content .daily-output .pilot-page-type:focus-within{outline:2px solid var(--ink)!important;outline-offset:-1px}
 body #content .daily-output .mess-title-cell div{font-weight:400}
-body #content .daily-output small.title7{position:absolute;clip-path:inset(50%);width:1px;height:1px}
-body #content .daily-output small.title7:focus{position:static;clip-path:none;width:auto;height:auto}
 body #content .daily-output tbody tr:has(.badge.bad){background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
 body #content .daily-output tr:has(.badge.bad) .pilot-page-control:has(option[value=""]:checked) .pilot-page-trigger{outline:1px solid var(--warn);color:var(--warn)}
 body #content .daily-output tbody tr:focus-within td:first-child{box-shadow:inset 3px 0 var(--ink)}
@@ -494,7 +474,6 @@ body.reduced-motion *{animation:none!important;transition:none!important}
 #content .daily-inputs .daily-paste-box:focus-within{height:148px;margin-bottom:-100px;box-shadow:0 4px 16px #151b3619;border-radius:7px}
 #content .daily-inputs .daily-permalink-clean textarea:focus{margin-bottom:-100px;box-shadow:0 4px 16px #151b3619}
 #content .daily-inputs textarea:focus{background:var(--surface)}
-html body #content .daily-output td .body-snippet{max-width:calc(100% - 43px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 html body .layout #content .daily-output input[data-short-paste]{height:28px!important;min-height:28px!important}
 html body .layout #content .daily-summary .ux-scope7 details.more7[open]>.ux-list7{display:flex!important;flex-direction:column!important;gap:0!important;align-items:stretch!important;width:230px!important;min-width:0!important;box-sizing:border-box;right:0;left:auto}
 html body .layout #content .daily-summary .ux-scope7 details.more7:not([open])>.ux-list7{display:none!important}
@@ -510,14 +489,6 @@ html body .layout #content .inline-link button.btn:not(.done7):before{display:no
 html body .layout #content .inline-link button.btn.done7{font-size:0!important;color:var(--ok)}
 html body .layout #content .daily-output .inline-link button.btn:hover{background:var(--lilac);color:var(--ink);text-decoration:none}
 @media(min-width:768px){
-body #content[data-mode=CD] .daily-output table{min-width:1190px}
-body #content[data-mode=CD] .daily-output th:nth-child(2){width:5.5%}
-body #content[data-mode=CD] .daily-output th:nth-child(3){width:8.8%}
-body #content[data-mode=CD] .daily-output th:nth-child(4){width:10%}
-body #content[data-mode=CD] .daily-output th:nth-child(5){width:13.7%}
-body #content[data-mode=CD] .daily-output th:nth-child(6){width:19%}
-body #content[data-mode=CD] .daily-output th:nth-child(7){width:24%}
-body #content[data-mode=CD] .daily-output th:nth-child(8){width:10%}
 }
 html body .layout #content[data-screen=build]>.simple-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px;margin-bottom:10px;background:var(--surface);border:1px solid var(--border)}
 html body .layout #content[data-screen=build]>.simple-bar h2{font-size:15px;margin-bottom:3px}
@@ -693,3 +664,37 @@ html body .workspace-head .scope .channel-seg .seg-btn.active[data-channel-seg=M
 html body .workspace-head .scope .channel-seg .seg-btn:focus-visible{
   outline:2px solid var(--text); outline-offset:2px;
 }
+
+/* Daily: keep the original row detail, with one select-all in the toolbar. */
+@media(min-width:768px){
+  body #content .daily-output table{min-width:1180px}
+  body #content .daily-output table tr>:is(th,td):first-child:not([colspan]){width:3.5%;padding-inline:4px;text-align:center}
+  body #content .daily-output table :is(th,td){padding:8px 7px;white-space:normal}
+  body #content[data-mode=CD] .daily-output th:nth-child(2){width:6%}
+  body #content[data-mode=CD] .daily-output th:nth-child(3){width:9%}
+  body #content[data-mode=CD] .daily-output th:nth-child(4){width:10%}
+  body #content[data-mode=CD] .daily-output th:nth-child(5){width:10%}
+  body #content[data-mode=CD] .daily-output th:nth-child(6){width:18%}
+  body #content[data-mode=CD] .daily-output th:nth-child(7){width:14%}
+  body #content[data-mode=CD] .daily-output th:nth-child(8){width:12%}
+  body #content[data-mode=CD] .daily-output th:nth-child(9){width:10%}
+  body #content[data-mode=MESS] .daily-output th:nth-child(2){width:13%}
+  body #content[data-mode=MESS] .daily-output th:nth-child(3){width:26%}
+  body #content[data-mode=MESS] .daily-output th:nth-child(4){width:18%}
+  body #content[data-mode=MESS] .daily-output th:nth-child(5){width:19%}
+  body #content[data-mode=MESS] .daily-output th:nth-child(6){width:12%}
+}
+body #content .daily-output tbody tr:has(input[type=checkbox]:checked){background:color-mix(in srgb,var(--ink) 5%,var(--surface))}
+body #content .daily-output tbody tr:has(input[type=checkbox]:checked):hover{background:var(--lilac)}
+html body #content .daily-output :is(td[title],.code-cell,.code-cell b,.code-cell small,.mess-title-cell div,.mess-title-cell small,.pilot-page-trigger-text,.pilot-page-type>span,.pilot-page-type-static,.wh-pill,.row-message,.pilot-ui-caption-links){
+  white-space:normal!important;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;max-height:none;line-height:1.45
+}
+body #content .daily-output td.code-cell b{color:var(--ink);font-weight:700!important}
+body #content[data-mode=CD] .daily-output td:nth-child(4){font-family:var(--sans);font-size:var(--fs)}
+body #content .daily-output .pilot-page-control,body #content .daily-output .pilot-page-trigger{height:auto;min-height:32px}
+body #content .daily-output .pilot-page-control{gap:4px}
+body #content .daily-output .pilot-page-trigger{font-weight:500}
+html body .layout #content .daily-output button.body-trigger{font:600 13px var(--sans);color:var(--ink);gap:4px;width:auto;white-space:nowrap}
+html body #content .daily-output td .body-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;overflow-wrap:anywhere;max-width:100%;margin:2px 0}
+body #content .daily-output .pilot-ui-caption-links{display:block}
+body #content .daily-output .mess-title-cell div{font-weight:500}
