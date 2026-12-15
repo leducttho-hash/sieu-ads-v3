@@ -53,3 +53,52 @@ test('Pilot search broad fallback handles person absent during selected dates',a
 test('Pilot personnel signature uses selected IDs; rename cannot silently change identity',()=>{const {ctx}=ui(),c=ctx.crmApiConfig();c.people=[{id:1,crmName:'Old',selected:true},{id:2,crmName:'Other',selected:false}];const old=ctx.crmApiSignature();c.people[0].crmName='New';assert.equal(ctx.crmApiSignature(),old);c.people[1].selected=true;assert.notEqual(ctx.crmApiSignature(),old);});
 
 test('Pilot can fetch a newly verified person absent from legacy Sheet mappings',async()=>{const f=mock(j=>{for(const row of j.data.data)row.marketer_id=2;}),before=JSON.stringify(f.store.mappings);const r=await f.api.handle({...f.message,personIds:[2]},f.sender);assert.equal(r.totalRows,135);assert.equal(r.users[0].id,2);assert(r.rows.every(x=>x.personId===2));assert.equal(JSON.stringify(f.store.mappings),before);});
+
+test('Pilot waits for a different tab holding the actual CD bridge lock, then loads both levels exactly once',async ()=>{
+  const {fixture}=await import('./pilot-mess-pages-ui-helper.mjs');
+  const bridge=mock();
+  const {ctx,api,sender}=bridge;
+  ctx.getVnYmdOffset=()=> '2026-12-16';
+  const session=ctx.contentScaleReadSession, started=Promise.withResolvers(), resume=Promise.withResolvers();
+  ctx.contentScaleReadSession=async()=>{
+    started.resolve();
+    await resume.promise;
+    return session();
+  };
+  const fetch=ctx.fetch,levels=[];
+  ctx.fetch=async(url,opts)=>{
+    const u=new URL(url);
+    if(u.pathname!=='/content')return fetch(url,opts);
+    const level=u.searchParams.get('schoolLevelId');
+    levels.push(level);
+    const total={numberOfContacts:4,numberOfProcessContacts:2,numberOfOrders:1,initTurnOver:99,successTurnOver:0};
+    return Response.json({code:200,data:{total,contentData:[{id:1,codeSources:[{codeSource:'TUV'+level,...total}]}]}});
+  };
+  const other=api.handle({...bridge.message,op:'SEARCH_PERSONNEL',query:'Tester',channel:'CD'},sender);
+  await started.promise;
+  const rejected=Promise.withResolvers();
+  const page=fixture({channel:'CD',reply:(message,callback)=>{
+    api.handle(message,sender).then(callback,e=>{
+      callback({ok:false,error:e.message});
+      rejected.resolve(e.message);
+    });
+  }});
+  page.c.people[0].id=1;
+  page.s.startDate='2026-12-06';
+  page.s.endDate='2026-12-12';
+  const loading=page.api.load();
+  assert.match(await rejected.promise,/Một lần lấy CRM đang chạy/);
+  assert.match(page.api.source({crm:[]}),/sẽ tự lấy tiếp/);
+  assert.equal(page.s.error,'');
+  assert.deepEqual(levels,[]);
+  await page.api.load();
+  assert.equal(page.calls.length,1);
+  resume.resolve();
+  await other;
+  await loading;
+  assert(page.api.ready(),page.s.error);
+  assert.deepEqual(levels,['5','1']);
+  assert.equal(page.s.cache.totalRows,2);
+  assert.equal(page.calls.length,2);
+  assert.deepEqual(page.calls[0],page.calls[1]);
+});

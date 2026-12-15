@@ -52,3 +52,61 @@ for (const channel of ['CD','MESS']) {
     assert.equal(f.s.cache.startDate,f.s.startDate);
   });
 }
+
+for(const channel of ['CD','MESS']){
+  const refusal=channel==='CD'?'Một lần lấy CRM đang chạy. Đợi hoàn tất rồi thử lại.':'Đang lấy CRM. Đợi hoàn tất.';
+  test(channel+' queues only a refused fetch, retains the previous report and never retries an unrelated error',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const f=fixture({channel});
+    await f.api.load();
+    const cache=f.s.cache;
+    f.s.error=refusal;
+    assert(!f.api.source({crm:[]}).includes(refusal));
+    let count=0;
+    f.options.reply=(message,reply)=>reply({ok:false,error:++count<=2?refusal:'Đăng nhập lại CRM.'});
+    const loading=f.api.load();
+    assert(!f.api.ready());
+    t.mock.timers.tick(1000);
+    assert.equal(count,2);
+    assert.match(f.api.source({crm:[]}),/sẽ tự lấy tiếp/);
+    assert.equal(f.s.cache,cache);
+    t.mock.timers.tick(2000);
+    await loading;
+    t.mock.timers.tick(30000);
+    assert.equal(count,3);
+    assert.equal(f.s.error,'Đăng nhập lại CRM.');
+    assert.equal(f.s.cache,cache);
+    assert(!f.api.ready());
+  });
+  test(channel+' stops queued retries when the user stops waiting or switches dates',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const f=fixture({channel,reply:(m,cb)=>cb({ok:false,error:refusal})});
+    const first=f.api.load();
+    await f.api.perform('crm-api-stop');
+    await first;
+    t.mock.timers.tick(15000);
+    assert.equal(f.calls.length,1);
+    const next=f.api.load();
+    f.api.period('monday');
+    await next;
+    t.mock.timers.tick(15000);
+    assert.equal(f.calls.length,2);
+    assert.equal(f.s.cache,null);
+    assert.equal(f.s.error,'');
+  });
+  test(channel+' retries have one deadline, even when the extension remains busy',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const f=fixture({channel,reply:(m,cb)=>cb({ok:false,error:refusal})});
+    const load=f.api.load();
+    t.mock.timers.tick(210000);
+    await load;
+    assert.match(f.s.error,/chưa phản hồi/);
+    const count=f.calls.length;
+    assert(count>1&&count<50);
+    t.mock.timers.tick(90000);
+    assert.equal(f.calls.length,count);
+    f.options.reply=null;
+    await f.api.load();
+    assert(f.api.ready(),f.s.error);
+  });
+}

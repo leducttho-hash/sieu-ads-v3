@@ -24,7 +24,7 @@ function crmApiInvalidate(){
   crmApiRangeClose();
 }
 function crmApiStart(scope,ticket,state){
-  const job={ticket,started:Date.now()};
+  const job={ticket,started:Date.now(),signature:crmApiSignature(),state};
   crmApiPending.set(scope,job);
   state.error='';reportCache=null;
   function tick(){
@@ -47,11 +47,14 @@ function crmApiFinish(scope,ticket){
   reportCache=null;
   if(scope===crmApiScope()&&ui.view==='report')render();
 }
-function crmApiWatch(op,finish){
-  const job=op==='FETCH'&&crmApiPending.get(crmApiScope());
-  if(job)job.stop=()=>finish(Error('Đã dừng chờ CRM.'));
-  // Allow large multi-Page reports to complete within the bridge's 180s budget.
-  return setTimeout(()=>finish(Error('CRM chưa phản hồi. Kiểm tra tiện ích và phiên CRM rồi lấy lại. Dữ liệu cũ được giữ.')),op==='FETCH'?210000:45000);
+function crmApiProgress(job){
+  return job.waiting?'Đợi lượt CRM trước xong, sẽ tự lấy tiếp':'Đang lấy CRM';
+}
+function crmApiWaiting(job,waiting){
+  if(!job || !!job.waiting===waiting)return;
+  job.waiting=waiting;
+  const label=document.querySelector('[data-crm-progress]');
+  if(label)label.textContent=crmApiProgress(job);
 }
 function crmApiStop(){
   if(!crmApiPending.has(crmApiScope()))return;
@@ -60,17 +63,88 @@ function crmApiStop(){
   s.error='Đã dừng chờ CRM.'+(s.cache?' Vẫn giữ dữ liệu lần trước.':'');
   save();render();
 }
-function crmApiSend(op,body={}){
+// Extension 3.2.22 has independent locks for CD and MESS. Stopping a UI
+// request cannot cancel sendMessage. Retain only a wake-up hook, never its data.
+const crmBridgeFlights=new Map();
+const CRM_FETCH_LIMIT=210000;
+const crmBridgeBusy=new Set([
+  'Một lần lấy CRM đang chạy. Đợi hoàn tất rồi thử lại.',
+  'Đang lấy CRM. Đợi hoàn tất.'
+]);
+function crmBridgeSend(type,op,body){
+  const mess=type!==CRM_BRIDGE_TYPE;
+  const scope=crmApiScope(),job=op==='FETCH'&&crmApiPending.get(scope);
+  const unavailable=mess?'Cập nhật Extension CRM 3.2.20 rồi tải lại Pilot.':'Chưa kết nối được Extension CRM. Cập nhật tiện ích rồi tải lại Pilot.';
+  const timeout=()=>Error('CRM chưa phản hồi. Kiểm tra tiện ích và phiên CRM rồi lấy lại. Dữ liệu cũ được giữ.');
   return new Promise((resolve,reject)=>{
-    if(!window.chrome?.runtime?.sendMessage){reject(Error('Cập nhật Extension CRM, Tải lại tiện ích rồi tải lại Pilot.'));return;}
-    let done=false;const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);err?reject(err):resolve(value);};
-    const timer=crmApiWatch(op,finish);
-    try{chrome.runtime.sendMessage(CRM_BRIDGE_ID,{type:CRM_BRIDGE_TYPE,op,...body},res=>{
-      if(chrome.runtime.lastError){finish(Error('Chưa kết nối được Extension CRM. Cập nhật tiện ích rồi tải lại Pilot.'));return;}
-      if(!res?.ok){finish(Error(res?.error||'Chưa đọc được CRM.'));return;}finish(null,res);
-    });}catch(_){finish(Error('Chưa kết nối được Extension CRM.'));}
+    let done=false,timer,retry,previous,progress,delay=1000;
+    function clearWait(){
+      clearTimeout(retry);
+      clearTimeout(progress);
+      if(previous?.wake===send)delete previous.wake;
+      previous=null;
+    }
+    function finish(error,result){
+      if(done)return;
+      done=true;
+      clearWait();
+      clearTimeout(timer);
+      if(job)delete job.stop;
+      if(error)reject(error);else resolve(result);
+    }
+    function wait(){
+      clearTimeout(progress);
+      crmApiWaiting(job,true);
+      // A callback may be lost on extension reload. Probe again with backoff
+      // even if this tab never receives the previous response.
+      retry=setTimeout(send,delay);
+      delay=Math.min(delay*2,5000);
+    }
+    function send(){
+      if(done)return;
+      clearWait();
+      const flight={};
+      function release(){
+        if(crmBridgeFlights.get(type)===flight)crmBridgeFlights.delete(type);
+        flight.wake?.();
+      }
+      try{
+        if(job){
+          if(job.ticket!==crmApiEpoch||crmApiPending.get(scope)!==job||scope!==crmApiScope()||
+             job.state!==crmApiState()||job.signature!==crmApiSignature()||job.state.source!=='api'){
+            finish(Error('Bộ lọc đã đổi. Lấy lại CRM.'));return;
+          }
+          if(Date.now()-job.started>=CRM_FETCH_LIMIT){finish(timeout());return;}
+          crmBridgeFlights.set(type,flight);
+          // Avoid flickering between busy refusals. A real fetch only replies
+          // when the complete report is available.
+          if(job.waiting)progress=setTimeout(()=>crmApiWaiting(job,false),400);
+        }
+        chrome.runtime.sendMessage(CRM_BRIDGE_ID,{type,op,...body},res=>{
+          const disconnected=chrome.runtime.lastError;
+          release();
+          if(done)return;
+          if(disconnected){finish(Error(unavailable));return;}
+          // Only these explicit refusals happen before a report starts.
+          // Never repeat an accepted fetch or an ambiguous network failure.
+          if(job&&res?.ok===false&&crmBridgeBusy.has(res.error)){wait();return;}
+          if(!res?.ok){finish(Error(res?.error||'Chưa đọc được CRM.'));return;}
+          if(mess&&res.pageFilterVersion!==1){finish(Error(unavailable));return;}
+          finish(null,res);
+        });
+      }catch{release();finish(Error(unavailable));}
+    }
+    if(!window.chrome?.runtime?.sendMessage){finish(Error(unavailable));return;}
+    timer=setTimeout(()=>finish(timeout()),job?CRM_FETCH_LIMIT:45000);
+    if(job){
+      job.stop=()=>finish(Error('Đã dừng chờ CRM.'));
+      previous=crmBridgeFlights.get(type);
+      if(previous){previous.wake=send;wait();return;}
+    }
+    send();
   });
 }
+function crmApiSend(op,body={}){return crmBridgeSend(CRM_BRIDGE_TYPE,op,body);}
 function crmApiDateLabel(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'—';}
 function crmApiToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function crmApiShiftDay(day,offset){const d=new Date(day+'T00:00:00Z');if(!Number.isFinite(d.getTime()))throw Error('Ngày CRM không hợp lệ.');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);}
@@ -118,10 +192,12 @@ function crmApiPreviewResults(d){
 }
 function crmApiPreview(d){const s=crmApiState();return `<div class="crm-api-preview"><div class="crm-api-preview-head"><b>${s.cache&&!crmApiReady()?'Mã lần lấy trước':'Mã đã lấy'}</b><input type="search" data-crm-api-search value="${esc(s.previewQuery||'')}" placeholder="Tìm mã…" aria-label="Tìm mã CRM đã lấy">${crmApiDownloadControl()}</div><div class="crm-api-preview-results">${crmApiPreviewResults(d)}</div></div>`;}
 function crmApiSourceCard(d){
-  const s=crmApiState(),c=crmApiConfig(),busy=crmApiPending.has(crmApiScope()),manual=s.source!=='api';
+  const s=crmApiState(),c=crmApiConfig(),job=crmApiPending.get(crmApiScope()),busy=!!job,manual=s.source!=='api';
+  // A rejection saved by an older Pilot build is not a live extension status.
+  const error=crmBridgeBusy.has(s.error)?'Lượt trước chưa lấy được dữ liệu. Bấm Lấy lại CRM để tiếp tục.':s.error;
   const controls=`<div class="crm-api-source-switch">${btn('crm-api-source','API CRM',{source:'api'},!manual?'primary':'')}${btn('crm-api-source','Dán/File',{source:'manual'},manual?'primary':'')}${btn('crm-api-config','⚙ Nhân sự')}</div>`;
   const body=manual?`<div class="drop-zone" data-drop-kind="crm"><span>Kéo thả <b>file CRM</b> (<code>.xlsx, .csv, .tsv</code>)</span>${btn('file','+ Chọn file',{kind:'crm'},'primary')}</div>${field('report',['crmPaste'],report().crmPaste,'textarea','rows="4" placeholder="Paste trực tiếp bảng CRM…"')}`:
-  `<button type="button" class="crm-api-range-trigger" data-action="crm-api-open-range" aria-haspopup="dialog" aria-label="Chọn khoảng ngày CRM"><span>▦</span><span>${s.startDate&&s.endDate?crmApiDateLabel(s.startDate)+' – '+crmApiDateLabel(s.endDate):'Chọn khoảng ngày'}</span><span>▾</span></button><div class="crm-api-actions">${btn('crm-api-period','BC Thứ 2',{period:'monday'})}${btn('crm-api-period','BC Thứ 5',{period:'thursday'})}${busy?btn('crm-api-stop','Dừng chờ'):btn('crm-api-load',s.error?'Lấy lại CRM':'Lấy CRM',{},'primary')}</div><div class="crm-api-status ${s.error?'crm-api-error':''}" role="status" aria-live="polite">${busy?`Đang lấy CRM · <span data-crm-clock>${crmApiElapsed(crmApiPending.get(crmApiScope()))}</span>`:esc(s.error||(!c.names.length?'Chọn nhân sự tại ⚙.':s.cache?((crmApiReady()?'Đã lấy ':'Cần lấy lại · ')+s.cache.totalRows+'/'+s.cache.totalRows+' dòng · '+crmApiDateLabel(s.cache.startDate)+'–'+crmApiDateLabel(s.cache.endDate)):'Chọn khoảng ngày rồi bấm Lấy CRM.'))}</div>${crmApiPreview(d)}${s.cache?`<details class="crm-api-details"><summary>${esc(c.names.join(' · '))} · ${esc(new Date(s.cache.loadedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))}</summary><small>${s.cache.pages} lượt dữ liệu · ${s.cache.totalRows} dòng đã đối chiếu tổng</small></details>`:''}`;
+  `<button type="button" class="crm-api-range-trigger" data-action="crm-api-open-range" aria-haspopup="dialog" aria-label="Chọn khoảng ngày CRM"><span>▦</span><span>${s.startDate&&s.endDate?crmApiDateLabel(s.startDate)+' – '+crmApiDateLabel(s.endDate):'Chọn khoảng ngày'}</span><span>▾</span></button><div class="crm-api-actions">${btn('crm-api-period','BC Thứ 2',{period:'monday'})}${btn('crm-api-period','BC Thứ 5',{period:'thursday'})}${busy?btn('crm-api-stop','Dừng chờ'):btn('crm-api-load',s.error?'Lấy lại CRM':'Lấy CRM',{},'primary')}</div><div class="crm-api-status ${s.error?'crm-api-error':''}" role="status" aria-live="polite">${busy?`<span data-crm-progress>${crmApiProgress(job)}</span> · <span data-crm-clock aria-live="off">${crmApiElapsed(job)}</span>`:esc(error||(!c.names.length?'Chọn nhân sự tại ⚙.':s.cache?((crmApiReady()?'Đã lấy ':'Cần lấy lại · ')+s.cache.totalRows+'/'+s.cache.totalRows+' dòng · '+crmApiDateLabel(s.cache.startDate)+'–'+crmApiDateLabel(s.cache.endDate)):'Chọn khoảng ngày rồi bấm Lấy CRM.'))}</div>${crmApiPreview(d)}${s.cache?`<details class="crm-api-details"><summary>${esc(c.names.join(' · '))} · ${esc(new Date(s.cache.loadedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))}</summary><small>${s.cache.pages} lượt dữ liệu · ${s.cache.totalRows} dòng đã đối chiếu tổng</small></details>`:''}`;
   return card('2. Nguồn CRM',`<section id="crm-api-panel" data-crm-ui="range-v3">${controls}${body}</section>`,`<span class="count-pill">${d.crm.length} mã</span>`).replace('<section class="card">','<section id="crm-api-source-card" class="card crm-api-card">');
 }
 function crmApiPeopleContext(){const s=crmApiState();return {profile:user().id,channel:db.session.channel,startDate:s.startDate||crmApiShiftDay(crmApiToday(),-30),endDate:s.endDate||crmApiShiftDay(crmApiToday(),-1)};}

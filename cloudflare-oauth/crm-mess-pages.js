@@ -25,17 +25,7 @@ function crmMessFilters(c=crmApiConfig(),strict=true){
 }
 const crmMessOriginalSignature=crmApiSignature;
 crmApiSignature=function(s=crmApiState(),c=crmApiConfig()){const old=crmMessOriginalSignature(s,c);if(db.session.channel!=='MESS')return old;return JSON.stringify([...JSON.parse(old),crmMessFilters(c,false)]);};
-function crmMessSend(op,body={}){
-  return new Promise((resolve,reject)=>{
-    let done=false;const finish=(e,r)=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve(r);};
-    const timer=crmApiWatch(op,finish);
-    try{if(!window.chrome?.runtime?.sendMessage)throw Error();chrome.runtime.sendMessage(CRM_BRIDGE_ID,{type:CRM_MESS_PAGES_TYPE,op,...body},res=>{
-      if(chrome.runtime.lastError){finish(Error('Cập nhật Extension CRM 3.2.20 rồi tải lại Pilot.'));return;}
-      if(!res?.ok){finish(Error(res?.error||'Cập nhật Extension CRM 3.2.20.'));return;}
-      if(res.pageFilterVersion!==1){finish(Error('Cập nhật Extension CRM 3.2.20.'));return;}finish(null,res);
-    });}catch{finish(Error('Cập nhật Extension CRM 3.2.20 rồi tải lại Pilot.'));}
-  });
-}
+function crmMessSend(op,body={}){return crmBridgeSend(CRM_MESS_PAGES_TYPE,op,body);}
 const crmMessOriginalPeopleRow=crmApiPeopleRow;
 crmApiPeopleRow=function(p){const row=crmMessOriginalPeopleRow(p);return db.session.channel==='MESS'?{...row,...crmMessPageState(p)}:row;};
 function crmMessContext(){return {...crmApiPeopleContext(),warehouseId:wh().id};}
