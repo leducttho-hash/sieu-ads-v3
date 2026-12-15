@@ -51,11 +51,11 @@ function paint(){
  set(labels[1],'Sao chép nhanh');menu.append(labels[1],first,...copy.filter(x=>x!==first),divider,labels[0],...excel);
  }}
  if($('.report-inputs',c)){
- const badge=$('.metric-strip .badge.bad',c),detail=$(':scope>details.fold',c);
+ const badge=$('.metric-strip .badge.bad',c),detail=$(':scope>details.pilot-review',c);
  if(detail&&badge){
  const errs=all('.notice',detail);
  const empty=(errs.length===2||errs.length===3)&&errs.every(e=>/^(Chưa có dữ liệu Meta|Báo cáo không có dòng dữ liệu|CRM chưa sẵn sàng: Bấm Lấy CRM)/.test(e.textContent.trim()))&&!all('.report-inputs textarea',c).some(t=>t.value.trim())&&!$('.report-inputs .source-line,.crm-api-preview tbody tr,#crm-api-panel .error,#crm-api-panel [role=alert]',c)&&all('.report-inputs .count-pill',c).every(t=>/^0\b/.test(t.textContent.trim()));
- if(empty){badge.classList.add('quiet83');set(badge,'Chờ dữ liệu');if(!detail.open)set($('summary',detail),'Chi tiết kiểm tra và đối soát')}
+ if(empty){badge.classList.add('quiet83');set(badge,'Chờ dữ liệu');detail.dataset.state='empty';set($('summary',detail),'Kiểm tra & đối soát · Chờ dữ liệu')}
  }}
  if($('.build-output',c)){
  const msg=$('#build-validation-mount .success',c);

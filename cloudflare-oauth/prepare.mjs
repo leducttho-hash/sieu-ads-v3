@@ -171,6 +171,38 @@ for (const [index, [anchor, replacement]] of uxEdits.entries()) {
   if (start < 0 || html.indexOf(anchor, start + 1) !== -1) throw new Error('Review pilot UI anchor ' + index);
   html = html.slice(0,start) + replacement + html.slice(start+anchor.length);
 }
+// Retain the existing notices, traces and confirmation actions; move only their container.
+function pilotReviewPanel(d, actions, notices) {
+  const errors = d.pre.errors.length, pending = d.gating.length;
+  const crmOnly = d.warnings.filter(w => w.code === 'CRM_ONLY').length;
+  const other = d.warnings.length - crmOnly;
+  const state = errors ? 'error' : pending ? 'pending' : 'ready';
+  const labels = [
+    errors && errors + ' lỗi cần xử lý',
+    pending && pending + ' mục cần xác nhận',
+    !errors && !pending && 'Hợp lệ',
+    crmOnly && crmOnly + ' ghi chú CRM-only',
+    other && other + ' ghi chú khác'
+  ].filter(Boolean);
+  const title = '<strong>Kiểm tra & đối soát</strong> · <span>' + labels.join(' · ') + '</span>';
+  if (!errors && !d.warnings.length) return '<div class="pilot-review" data-state="ready">' + title + '</div>';
+  return '<details class="fold pilot-review" data-fold-key="review-' + d.mode + '" data-state="' + state +
+    '"><summary>' + title + '</summary>' + actions +
+    '<div class="review-list" tabindex="0" role="region" aria-label="Chi tiết đối soát">' + notices + '</div></details>';
+}
+const reportAt = html.indexOf('function reportView(){');
+const outputAt = html.indexOf('<div class="compact-output"><div class="table-tools">',reportAt);
+const checkAt = html.indexOf("${d.pre.errors.length||d.warnings.length?folded(",outputAt);
+const actionsAt = html.indexOf('`<div class="actions warning-actions">',checkAt);
+const noticesAt = html.indexOf('+d.pre.errors.map(',actionsAt);
+const endCheck = html.indexOf(",!!d.pre.errors.length):''}",noticesAt);
+const settingsAt = html.indexOf("${folded('⚙️ Mẫu công thức",endCheck);
+if (!(reportAt>=0 && reportAt<outputAt && outputAt<checkAt && checkAt<actionsAt && actionsAt<noticesAt &&
+      noticesAt<endCheck && endCheck<settingsAt && settingsAt<html.indexOf('\n',reportAt))) throw Error('Review Pilot report anchors');
+html = html.slice(0,reportAt) + pilotReviewPanel.toString() + '\n' + html.slice(reportAt,outputAt) +
+  '${pilotReviewPanel(d,' + html.slice(actionsAt,noticesAt) + ',' + html.slice(noticesAt+1,endCheck) + ')}' +
+  html.slice(outputAt,checkAt) + html.slice(settingsAt);
+crmReplace("d.pre.errors.length?'bad':'good'}\">${d.pre.errors.length?d.pre.errors.length+' LỖI':'SẴN SÀNG XUẤT'", "d.pre.errors.length?'bad':d.gating.length?'warn':'good'}\">${d.pre.errors.length?d.pre.errors.length+' LỖI':d.gating.length?'CHỜ XÁC NHẬN':'SẴN SÀNG XUẤT'");
 const workspaceScript = await readFile(resolve(here,'pilot-workspace.js'),'utf8');
 html = html.replace('</body>', () => '<script>' + workspaceScript + '</script></body>');
 for (const asset of ['pilot-typography.css','pilot-workspace.css']) {

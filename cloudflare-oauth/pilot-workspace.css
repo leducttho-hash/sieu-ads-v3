@@ -505,7 +505,7 @@ body #content .daily-summary{flex-wrap:wrap}
 body #content .ux-scope7:not([hidden]){white-space:normal;max-width:300px}
 
 
-html body .layout #content :is(.table-wrap,.report-table-wrap,.request-list,.source-preview,.template-table,.five-wrap,.conveyor-chips,.crm-api-preview-scroll):not(dialog *,[role=dialog] *){
+html body .layout #content :is(.table-wrap,.report-table-wrap,.request-list,.source-preview,.template-table,.five-wrap,.conveyor-chips):not(dialog *,[role=dialog] *){
  max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:visible!important;overscroll-behavior-y:auto!important
 }
 html body .layout #content>.tabs.config-tabs{max-height:none!important;overflow:visible!important;align-self:start}
@@ -639,7 +639,7 @@ html body .layout #content #crm-api-report-inputs .card textarea{flex:0 0 auto!i
 #crm-api-report-inputs #import-progress:empty{display:none!important}
 html body .layout #content #crm-api-panel{display:flex;flex-direction:column;gap:8px!important;margin:0!important}
 html body .layout #content #crm-api-panel .crm-api-source-switch{margin:0!important}
-html body .layout #content #crm-api-panel .crm-api-preview:has(.crm-api-empty):not(:has(tbody tr)) :is(.crm-api-preview-head,.crm-api-preview-pager,table){display:none!important}
+html body .layout #content #crm-api-panel .crm-api-preview:has(.crm-api-empty):not(:has(tbody tr)) :is(.crm-api-preview-pager,table){display:none!important}
 html body .layout #content #crm-api-panel .crm-api-preview:has(.crm-api-empty):not(:has(tbody tr)):has(input[type=search]:not(:placeholder-shown)) .crm-api-preview-head{display:flex!important}
 html body .layout #content #crm-api-panel .crm-api-preview-scroll:has(.crm-api-empty){min-height:0!important}
 html body .layout #content #crm-api-panel .crm-api-empty{padding:7px 10px!important;margin:0!important;min-height:0;color:var(--muted);font-size:12px;text-align:left}
@@ -735,3 +735,22 @@ html body .layout #content .compact-output:has(+ details:not([open])) .build-out
 html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.start-time-col{width:150px!important}
 html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.budget-col{width:145px!important}
 html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.mess-body-col{width:29%!important}
+
+/* Only the CRM source preview and review list have a vertical scroll area. */
+#content #crm-api-panel .crm-api-preview-scroll{max-height:220px!important;min-height:0;overflow:auto!important}
+#content #crm-api-panel .crm-api-preview-scroll :is(th,td){box-sizing:border-box;height:37px;padding-block:5px;line-height:16px}
+#content #crm-api-panel .crm-api-preview-scroll th{height:35px;position:sticky;top:0;z-index:2;background:var(--surface-subtle)}
+#content #crm-api-panel .crm-api-preview-head{flex-wrap:wrap;gap:6px;padding:5px 8px}
+#content #crm-api-panel .crm-api-preview-head b{margin-right:auto}
+#content #crm-api-panel .crm-api-preview-head input{width:clamp(85px,10vw,142px)}
+#content #crm-api-panel .crm-api-download{padding:0}
+#content .pilot-review{margin:0 0 10px;padding:0 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text)}
+#content .pilot-review>summary{margin:0}
+#content div.pilot-review,#content .pilot-review>summary{min-height:34px;padding-block:7px;line-height:20px;font-size:13px;color:var(--text);font-weight:500;box-sizing:border-box}
+#content .pilot-review[data-state=ready] span{color:var(--ok)}
+#content .pilot-review[data-state=pending] span{color:var(--warn)}
+#content .pilot-review[data-state=error] span{color:var(--bad,#be123c)}
+#content .pilot-review[data-state=empty] summary{color:var(--muted)}
+#content .pilot-review .warning-actions{position:static;display:flex;flex-wrap:wrap;gap:8px}
+#content .pilot-review .review-list{max-height:min(300px,42vh);overflow:auto;padding:0 4px 8px}
+#content .pilot-review .review-list .notice{overflow-wrap:anywhere}
