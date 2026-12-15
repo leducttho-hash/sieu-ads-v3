@@ -720,3 +720,18 @@ html body #content .daily-output .pilot-page-control :is(.pilot-page-trigger-tex
 #content .daily-output .pilot-page-control :is(.pilot-page-trigger,.pilot-page-type):hover{
   background:color-mix(in srgb,var(--text) 10%,var(--surface));color:var(--text)
 }
+
+/* The existing Tất cả cột disclosure also reveals the editable media fields. */
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess .media-col,
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output:not(.build-output-mess) tr>:is(:nth-child(8),:nth-child(9)){
+  display:none!important
+}
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output table{
+  width:100%;table-layout:fixed;min-width:960px!important
+}
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess tr>:not([colspan]){
+  min-width:0!important;max-width:none!important;width:auto!important
+}
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.start-time-col{width:150px!important}
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.budget-col{width:145px!important}
+html body .layout #content .compact-output:has(+ details:not([open])) .build-output-mess th.mess-body-col{width:29%!important}
