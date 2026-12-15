@@ -161,6 +161,21 @@ crmReplace("daily-inputs daily-catalog-only ${isMess?'':'daily-links-split'}", '
 crmReplace("${isMess?'':card('2. Link bài viết · Ad Name | Permalink',", "${card('2. Link bài viết · Ad Name | Permalink',");
 crmReplace("${isMess?'':btn('copy-posts',`Copy Link (${rows.filter(x=>x.selected&&x.postPermalink).length}/${selected})`,{},'outline-strong')}", "${btn('copy-posts',`Copy Link (${rows.filter(x=>x.selected&&x.postPermalink).length}/${selected})`,{},'outline-strong')}");
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
+// Pilot-only presentation changes, applied after the existing business transformations.
+// Fail the build on missing or ambiguous anchors instead of silently dropping a control.
+const logo = html.match(/<div class="brand-mark"><img src="data:image\/png;base64,([A-Za-z0-9+/=]+)/)?.[1];
+if (!logo) throw new Error('Pilot brand image missing');
+const uxEdits = JSON.parse((await readFile(resolve(here,'pilot-workspace-edits.json'),'utf8')).replaceAll('__PILOT_LOGO_DATA__', logo));
+for (const [index, [anchor, replacement]] of uxEdits.entries()) {
+  const start = html.indexOf(anchor);
+  if (start < 0 || html.indexOf(anchor, start + 1) !== -1) throw new Error('Review pilot UI anchor ' + index);
+  html = html.slice(0,start) + replacement + html.slice(start+anchor.length);
+}
+const workspaceScript = await readFile(resolve(here,'pilot-workspace.js'),'utf8');
+html = html.replace('</body>', () => '<script>' + workspaceScript + '</script></body>');
+for (const asset of ['pilot-typography.css','pilot-workspace.css']) {
+  await copyFile(resolve(here,asset),resolve(out,asset));
+}
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));
