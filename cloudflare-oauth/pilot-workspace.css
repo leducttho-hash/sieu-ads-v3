@@ -680,12 +680,16 @@ html body .layout #content[data-screen=report] .metric-strip .quiet83{background
 @media(min-width:1100px){html body .layout #content #crm-api-report-inputs{grid-template-columns:minmax(290px,1fr) minmax(370px,1.4fr) minmax(290px,1fr)!important}html body .layout #content #crm-api-report-inputs>.card{grid-row:auto!important;grid-column:auto!important}}
 @media(max-width:1099px){html body .layout #content #crm-api-report-inputs{grid-template-columns:minmax(0,1fr)!important}html body .layout #content #crm-api-report-inputs>.card{grid-row:auto!important;grid-column:auto!important}}
 
-html body .workspace-head .scope .kho-pill{border:1px solid var(--line84);padding:2px 4px 2px 6px;border-radius:8px;background:var(--surface);max-width:100%}
-html body .workspace-head .kho-pill label{display:flex;align-items:center;gap:6px;min-width:0}
-html body .workspace-head .kho-pill .warehouse-channel{display:inline-flex!important;align-items:center;white-space:nowrap;flex:none;font:700 12px/1.25 var(--sans);letter-spacing:.025em;border-radius:5px;padding:6px 9px;color:#155582;background:#e5f2ff}
-html body .workspace-head .kho-pill .warehouse-channel[data-mode=MESS]{background:#eeeaff;color:#5232ad}
-html[data-theme=dark] body .workspace-head .kho-pill .warehouse-channel{background:#193c57;color:#bce2ff}
-html[data-theme=dark] body .workspace-head .kho-pill .warehouse-channel[data-mode=MESS]{background:#39305a;color:#e1d8ff}
-html body .workspace-head .scope .kho-pill #warehouse-select{width:clamp(198px,18vw,295px);max-width:100%;font-weight:700;min-width:0;text-overflow:ellipsis}
-html body .workspace-head .scope .kho-pill:focus-within{outline:2px solid var(--ink);outline-offset:1px}
-@media(max-width:1200px){html body .workspace-head .middle-context-row .scope{flex-wrap:wrap}html body .workspace-head .scope .kho-pill #warehouse-select{width:min(195px,53vw)}}
+/* Keep channel emphasis on the switch, independent of warehouse selection. */
+html body .workspace-head .scope .channel-seg .seg-btn{
+  min-height:30px; font-size:13px; font-weight:500; color:var(--muted);
+}
+html body .workspace-head .scope .channel-seg .seg-btn.active[data-channel-seg]{
+  background:#126aa3!important; color:white!important; font-weight:700!important;
+}
+html body .workspace-head .scope .channel-seg .seg-btn.active[data-channel-seg=MESS]{
+  background:#6950c8!important;
+}
+html body .workspace-head .scope .channel-seg .seg-btn:focus-visible{
+  outline:2px solid var(--text); outline-offset:2px;
+}
