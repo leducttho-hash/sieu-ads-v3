@@ -14,3 +14,41 @@ test('late response after scope or period change is discarded',async()=>{let rel
 test('date/Page change during Excel serialization cancels download',async()=>{let release;const f=fixture({pause:(w,resolve)=>release=()=>resolve(new Uint8Array([1]))});await f.api.load();const p=f.api.download();f.s.endDate='2026-12-09';f.api.invalidate();release();await assert.rejects(()=>p,/Bộ lọc/);assert.equal(f.downloads.length,0);});
 test('same snapshot allows only one concurrent download and can retry serialization failures',async()=>{let release;const f=fixture({pause:(w,resolve)=>release=()=>resolve(new Uint8Array([1]))});await f.api.load();const p=f.api.download();await f.api.download();release();await p;assert.equal(f.downloads.length,1);});
 test('MESS download lock releases after serialization failure without refetch',async()=>{const f=fixture({pause:()=>{throw Error('ZIP failed');}});await f.api.load();await assert.rejects(()=>f.api.download(),/ZIP failed/);const count=f.calls.length;f.options.pause=null;await f.api.download();assert.equal(f.downloads.length,1);assert.equal(f.calls.length,count);});
+
+for (const channel of ['CD','MESS']) {
+  test(channel+' can stop an unresponsive bridge and retry without a late result replacing the new request', async () => {
+    const f=fixture({channel});
+    await f.api.load();
+    assert(f.api.ready(),f.s.error);
+    const snapshot=f.s.cache;
+    const releases=[];
+    f.options.reply=(m,cb,make)=>releases.push(()=>cb(make(m)));
+    const first=f.api.load();
+    assert.match(f.api.source({crm:[]}),/data-action="crm-api-stop"/);
+    await f.api.perform('crm-api-stop');
+    await first;
+    assert.equal(f.s.cache,snapshot);
+    assert(!f.api.ready());
+    assert.match(f.api.source({crm:[]}),/Lấy lại CRM/);
+    const second=f.api.load();
+    releases[0]();
+    await Promise.resolve();
+    assert.equal(f.s.cache,snapshot);
+    assert.match(f.api.source({crm:[]}),/data-crm-clock/);
+    releases[1]();
+    await second;
+    assert(f.api.ready(),f.s.error);
+    assert.notEqual(f.s.cache,snapshot);
+  });
+  test(channel+' period change releases the fetch immediately, even if the extension never calls back',async()=>{
+    const f=fixture({channel,reply:()=>{}});
+    const previous=f.api.load();
+    f.api.period('monday');
+    f.options.reply=null;
+    await f.api.load();
+    assert.equal(f.calls.length,2);
+    await previous;
+    assert(f.api.ready(),f.s.error);
+    assert.equal(f.s.cache.startDate,f.s.startDate);
+  });
+}

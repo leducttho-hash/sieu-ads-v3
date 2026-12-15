@@ -11,7 +11,7 @@ function fixture() {
   const context = vm.createContext({
     document:{addEventListener(key, listener){ (listeners[key] ??= []).push(listener); }},
     window:{addEventListener(){}}, scopeKey:() => 'CD',
-    esc:s => String(s ?? '').replaceAll('<', '&lt;').replaceAll('"', '&quot;'),
+    esc:s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;'),
     args:v => encodeURIComponent(JSON.stringify(v))
   });
   vm.runInContext(controls + '\n' + fields, context);
@@ -80,4 +80,30 @@ test('Build review preserves a manual expansion while editing and clears stale e
   context.pilotRefreshBuildFields(mount, {errors:[]}, input, ['overrides']);
   assert.match(mount.innerHTML, /Sẵn sàng xuất/);
   assert(!mount.innerHTML.includes('build-errors'));
+});
+
+test('Daily landing overrides are per row, keep the short URL separate and respect seasonal validation',()=>{
+  const {context}=fixture();
+  context.URL=URL;
+  const base='https://example.org/kho',custom='https://example.org/special?a=1&b=2';
+  const item=()=>({id:'x',selected:true,landingUrl:base,shortUrl:'short',errors:[]});
+  const a=item(),b=item();
+  context.pilotApplyLanding(a,{landingOverride:custom});
+  context.pilotApplyLanding(b,{});
+  assert.equal(a.landingUrl,custom);
+  assert.equal(a.shortUrl,'short');
+  assert.equal(b.landingUrl,base);
+  assert.match(context.pilotLandingField(a),/special\?a=1&amp;b=2/);
+  assert.doesNotMatch(context.pilotLandingField(a),/readonly/);
+  const seasonal={...item(),seasonal:{url:'https://example.org/tet'},errors:['Rule TET']};
+  context.pilotApplyLanding(seasonal,{landingOverride:' '});
+  assert.equal(seasonal.landingUrl,seasonal.seasonal.url);
+  assert.deepEqual(seasonal.errors,['Rule TET']);
+  for (const landingOverride of ['javascript:alert(1)','https://name:pass@example.org','invalid']) {
+    const row=item();
+    context.pilotApplyLanding(row,{landingOverride});
+    assert.equal(row.landingUrl,'');
+    assert(row.landingInvalid);
+    assert(row.errors.length);
+  }
 });

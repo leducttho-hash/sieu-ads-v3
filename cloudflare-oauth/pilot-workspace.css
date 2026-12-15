@@ -160,8 +160,8 @@ body .pilot-page-popup{background:var(--surface);border:1px solid var(--border-s
 .ux-option-title{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px;font-size:15px}
 .ux-option-title button{font-size:17px;color:var(--muted);background:none;min-width:28px;cursor:pointer;border:0}
 body .pilot-page-search{background:var(--surface);padding:0 10px;border:1px solid var(--border-strong);margin-bottom:7px}
-body .pilot-page-search input{font:400 14px var(--sans);min-height:36px;padding-left:7px;outline:0!important;box-shadow:none!important}
-body .pilot-page-search:focus-within{outline:2px solid var(--ink);outline-offset:1px}
+html body .pilot-page-search input[type=search],html body .pilot-page-search input[type=search]:focus{border:0!important;background:transparent!important;font:400 12px var(--sans);min-height:36px;padding-left:7px;outline:0!important;box-shadow:none!important}
+body .pilot-page-search:focus-within{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:0}
 body .pilot-page-list .pilot-page-option{padding:10px;min-height:35px}
 body .pilot-page-option.is-active{background:var(--lilac)}
 body .pilot-page-option-text{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}
@@ -445,7 +445,7 @@ html body .layout #content .daily-summary .ux-scope7 .ux-list7 button.btn{max-wi
 @media(max-width:650px){html body .layout #content .daily-summary .ux-scope7{min-width:230px;justify-content:space-between}}
 html:root{--bg:#f7f8fa;--border:#e1e5ec;--ink:#5145cd}
 html body .layout #content .daily-output .inline-link{gap:5px;width:100%}
-html body .layout #content .daily-output .inline-link input[readonly]{position:static;opacity:1;pointer-events:auto;width:0!important;min-width:0!important;flex:1 1 0;height:28px!important;min-height:28px!important;border:1px solid var(--border)!important;border-radius:5px;padding:3px 7px;font:400 12px var(--mono);color:var(--text);background:var(--surface)!important}
+html body .layout #content .daily-output .inline-link input[data-landing]{position:static;opacity:1;pointer-events:auto;width:0!important;min-width:0!important;flex:1 1 0;height:28px!important;min-height:28px!important;border:1px solid var(--border)!important;border-radius:5px;padding:3px 7px;font:400 12px var(--mono);color:var(--text);background:var(--surface)!important}
 html body .layout #content .daily-output .inline-link button.btn{font:600 12px var(--sans)!important;min-width:48px;padding:3px 6px;border:1px solid var(--border);background:var(--surface-subtle);color:var(--text);border-radius:5px}
 html body .layout #content .inline-link button.btn:not(.done7):before{display:none}
 html body .layout #content .inline-link button.btn.done7{font-size:0!important;color:var(--ok)}
@@ -615,7 +615,7 @@ html body #content .daily-output :is(td[title],.code-cell,.code-cell b,.code-cel
 body #content .daily-output td.code-cell b{color:var(--ink);font-weight:700!important}
 body #content[data-mode=CD] .daily-output td:nth-child(4){font-family:var(--sans);font-size:var(--fs)}
 html body .layout #content .daily-output button.body-trigger{font:600 13px var(--sans);color:var(--ink);gap:4px;width:auto;white-space:nowrap}
-html body #content .daily-output td .body-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;overflow-wrap:anywhere;max-width:100%;margin:2px 0}
+html body #content .daily-output td .body-snippet{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;overflow-wrap:anywhere;max-width:100%;margin:2px 0}
 body #content .daily-output .pilot-ui-caption-links{display:block}
 body #content .daily-output .mess-title-cell div{font-weight:500}
 
@@ -716,7 +716,8 @@ html body .layout #content #crm-api-panel{gap:7px!important}
 
 /* A shared line box keeps the two Daily editors aligned, including after blur. */
 #content .daily-inputs {
-  --plan-height:calc(var(--plan-lines,3) * 22px);
+  --plan-line:19px;
+  --plan-height:calc(var(--plan-lines,3) * var(--plan-line));
   --plan-field:calc(var(--plan-height) + var(--plan-scrollbar,0px));
   --entry-border:#b8c2d3;
   align-items:stretch;
@@ -747,14 +748,14 @@ html body .layout #content .daily-inputs .section-head .btn:is([data-fold-plan],
   padding:8px 10px;gap:10px;overflow:hidden;flex:none;cursor:text
 }
 #content .daily-inputs .ux-lines {
-  font:400 13px/22px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);
+  font:400 12px/var(--plan-line) var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);
   width:calc(var(--plan-digits,2ch) + 12px);height:var(--plan-height);box-sizing:border-box;
   border-right:1px solid var(--border);padding-right:10px;overflow:hidden;white-space:pre;
   text-align:right;user-select:none;pointer-events:none
 }
 html body .layout #content .daily-inputs .daily-paste-box textarea {
   display:block;box-sizing:border-box;width:100%;height:var(--plan-field);min-height:0;min-width:0;
-  padding:0;border-radius:0;resize:none;margin:0;font:500 14px/22px var(--mono);color:var(--text);
+  padding:0;border-radius:0;resize:none;margin:0;font:400 12px/var(--plan-line) var(--mono);color:var(--text);
   white-space:pre;tab-size:9;overflow-wrap:normal;word-break:normal;overflow-x:auto;overflow-y:hidden
 }
 html body .layout #content .daily-inputs.plan-folded .daily-paste-box textarea { overflow-y:auto }
@@ -766,7 +767,7 @@ html body .layout #content .daily-inputs .daily-permalink-clean .drop-zone {
 #content .daily-inputs .daily-permalink-clean .pilot-ui-file-icon { display:none }
 #content .daily-inputs .daily-permalink-clean .pilot-ui-file-status { text-align:left;padding:5px 0 0 }
 #content .daily-inputs .daily-permalink-clean textarea {
-  display:block;resize:none;overflow:auto;padding:8px 11px;font:400 14px/22px var(--sans);color:var(--text)
+  display:block;resize:none;overflow:auto;padding:8px 11px;font:400 12px/var(--plan-line) var(--sans);color:var(--text)
 }
 #content .daily-inputs textarea::placeholder { color:var(--muted);opacity:1;font-weight:400 }
 #content .daily-inputs .daily-paste-box:hover,
@@ -918,3 +919,11 @@ html body .layout #content .inline-input:has(input:invalid,input[aria-invalid=tr
     outline:2px solid Highlight!important
   }
 }
+
+html body .layout #content .daily-output .inline-link [data-reset-landing] {
+  display:inline-flex;font:600 17px var(--sans);color:var(--ink);width:24px;min-width:24px;
+  padding:0;cursor:pointer;border-radius:5px
+}
+html body .layout #content .daily-output .inline-link [data-reset-landing][hidden] {display:none}
+html body .layout #content .daily-output .inline-link input[aria-invalid=true] {border-color:var(--bad,#bc3346)!important}
+#content #crm-api-panel [data-crm-clock] {font-variant-numeric:tabular-nums}

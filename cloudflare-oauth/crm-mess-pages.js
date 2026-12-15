@@ -28,7 +28,7 @@ crmApiSignature=function(s=crmApiState(),c=crmApiConfig()){const old=crmMessOrig
 function crmMessSend(op,body={}){
   return new Promise((resolve,reject)=>{
     let done=false;const finish=(e,r)=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve(r);};
-    const timer=setTimeout(()=>finish(Error('Lấy CRM quá lâu. Thử lại.')),210000);
+    const timer=crmApiWatch(op,finish);
     try{if(!window.chrome?.runtime?.sendMessage)throw Error();chrome.runtime.sendMessage(CRM_BRIDGE_ID,{type:CRM_MESS_PAGES_TYPE,op,...body},res=>{
       if(chrome.runtime.lastError){finish(Error('Cập nhật Extension CRM 3.2.20 rồi tải lại Pilot.'));return;}
       if(!res?.ok){finish(Error(res?.error||'Cập nhật Extension CRM 3.2.20.'));return;}
@@ -122,8 +122,9 @@ crmApiLoad=async function(){
   if(state.source!=='api')throw Error('Chọn API CRM trước.');
   if(!crmMessChosen(cfg).length||crmMessChosen(cfg).some(p=>!p.id)){await crmApiOpenConfig();return;}
   const filters=crmMessFilters(cfg);for(const v of [state.startDate,state.endDate]){const n=new Date(v+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(+n)||n.toISOString().slice(0,10)!==v)throw Error('Chọn đủ khoảng ngày hợp lệ.');}if(state.startDate>state.endDate||state.endDate>crmApiToday())throw Error('Khoảng ngày không hợp lệ.');
-  const ticket=++crmApiEpoch,signature=crmApiSignature(),profile=user().id,warehouseId=wh().id;crmApiPending.set(scope,ticket);state.error='';reportCache=null;render();
+  const ticket=++crmApiEpoch,signature=crmApiSignature(),profile=user().id,warehouseId=wh().id;
   try{
+    crmApiStart(scope,ticket,state);
     const res=await crmMessSend('FETCH',{profile,warehouseId,channel:'MESS',startDate:state.startDate,endDate:state.endDate,people:filters});
     if(ticket!==crmApiEpoch||scope!==crmApiScope()||signature!==crmApiSignature()||state!==crmApiState())return;
     if(res.profile!==profile||res.warehouseId!==warehouseId||res.channel!=='MESS'||res.startDate!==state.startDate||res.endDate!==state.endDate||JSON.stringify(res.pageFilters)!==JSON.stringify(filters))throw Error('CRM trả sai bộ lọc.');
@@ -136,7 +137,7 @@ crmApiLoad=async function(){
     state.cache={signature,tsv,startDate:res.startDate,endDate:res.endDate,totalRows:res.totalRows,pages:res.pages,loadedAt:res.loadedAt,profile,warehouseId,channel:'MESS',users,rows,pageFilters:filters};state.previewPage=0;
     cfg.resolved=users;for(const p of cfg.people||[]){const fresh=users.find(x=>x.id===p.id);if(fresh)Object.assign(p,fresh);}cfg.names=crmMessChosen(cfg).map(p=>p.crmName);state.error='';save();
   }catch(e){if(ticket===crmApiEpoch&&scope===crmApiScope()){state.error=e.message||'Chưa đọc được CRM.';save();}}
-  finally{if(crmApiPending.get(scope)===ticket)crmApiPending.delete(scope);reportCache=null;if(scope===crmApiScope()&&ui.view==='report')render();}
+  finally{crmApiFinish(scope,ticket);}
 };
 const crmMessOriginalDownloadRow=crmApiDownloadRow;
 crmApiDownloadRow=function(row){const r=crmMessOriginalDownloadRow(row);if(db.session.channel==='MESS'&&row.fanpageId!==undefined)r.fanpageId=crmMessIds([row.fanpageId])[0];return r;};

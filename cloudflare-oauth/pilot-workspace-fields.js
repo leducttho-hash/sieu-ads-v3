@@ -190,3 +190,53 @@ document.addEventListener('toggle', event => {
 }, true);
 window.addEventListener('resize', pilotFitVisibleFields);
 document.fonts?.ready.then(pilotFitVisibleFields);
+
+// Only the Daily CĐ landing destination is editable. Keep the shortened URL
+// separate, including its existing confirmation check for seasonal rules.
+function pilotApplyLanding(row, override) {
+  row.landingUrl = row.seasonal?.url ?? row.landingUrl;
+  const custom = String(override.landingOverride ?? '').trim();
+  if (!row.selected || !custom) return;
+  row.landingDraft = custom;
+  try {
+    const url = new URL(custom);
+    if (!/^https?:\/\//i.test(custom) || /\s/.test(custom) || url.username || url.password) throw Error();
+    row.landingUrl = custom;
+    row.errors = row.errors.filter(e => e !== 'Môn đã chọn chưa có link trong cấu hình Kho.');
+  } catch {
+    row.landingUrl = '';
+    row.landingInvalid = true;
+    row.errors.push('Link gốc cần là URL http hoặc https hợp lệ.');
+  }
+}
+function pilotLandingField(row) {
+  const value = esc(row.landingDraft || row.landingUrl);
+  const reset = 'Khôi phục link tự động từ Kho';
+  return `<input type="url" data-landing data-root="work" data-path="${args(['overrides',row.id,'landingOverride'])}"
+    aria-label="Link gốc" autocomplete="off" spellcheck="false" value="${value}" title="${value}"
+    aria-invalid="${!!row.landingInvalid}" ${row.selected?'':'disabled'}>
+    <button type="button" data-reset-landing aria-label="${reset}" title="${reset}" ${row.landingDraft?'':'hidden'}>↶</button>`;
+}
+function pilotSyncLanding(input,row) {
+  const value = row.landingDraft || row.landingUrl || '';
+  if (document.activeElement !== input || !row.selected) input.value = value;
+  input.title = value;
+  input.disabled = !row.selected;
+  input.setAttribute('aria-invalid', String(!!row.landingInvalid));
+  input.parentElement.querySelector('[data-reset-landing]').hidden = !row.landingDraft;
+}
+document.addEventListener('focusout', event => {
+  const input = event.target;
+  if (input.matches?.('[data-landing]')) input.value = input.title;
+});
+document.addEventListener('click', event => {
+  const reset = event.target.closest('[data-reset-landing]');
+  if (!reset) return;
+  const input = reset.parentElement.querySelector('[data-landing]');
+  const id = decode(input.dataset.path)[1];
+  const override = workspace().overrides[id];
+  if (override) delete override.landingOverride;
+  save();
+  updateDailyRowInPlace(id);
+  input.focus({preventScroll:true});
+});
