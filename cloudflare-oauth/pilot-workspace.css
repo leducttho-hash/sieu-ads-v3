@@ -58,9 +58,25 @@ html body .layout .workspace-head{background:var(--surface)!important;box-shadow
 .workspace-head .ux-top .primary-nav button.active{font-weight:700!important;background:var(--lilac);color:var(--ink)}
 .workspace-head .ux-top .primary-nav button:hover:not(.active){background:var(--surface-subtle);color:var(--text)}
 .workspace-head .header-save{display:flex;align-items:center;flex-wrap:nowrap;margin-left:auto;gap:14px}
-.workspace-head .header-save #save-state{font:400 13px var(--sans);color:var(--muted);border-radius:0;border:0;border-right:1px solid var(--border);padding:5px 17px 5px 0;background:transparent;white-space:nowrap}
 .workspace-head #pilot-logout-status:empty{display:none}
-.workspace-head #pilot-logout-status:not(:empty){position:absolute;right:14px;top:60px;background:var(--surface);padding:10px;z-index:1}
+.workspace-head .ux-menu .ux-pop { max-height:calc(100dvh - 60px);overflow-y:auto }
+.workspace-head .ux-session-footer {
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;
+  margin-top:6px;padding:8px 0 0 10px;border-top:1px solid var(--border)
+}
+.workspace-head .ux-session-footer #save-state {
+  font:400 12px/1.5 var(--sans);background:none;border:0;padding:0;color:var(--muted);white-space:normal
+}
+html body .layout .workspace-head .ux-session-footer [data-pilot-logout] {
+  display:inline-flex;gap:7px;align-items:center;font:500 13px var(--sans);padding:7px 10px;
+  min-height:32px;background:none;border:0;color:var(--text);border-radius:5px;cursor:pointer
+}
+html body .layout .workspace-head .ux-session-footer [data-pilot-logout]:is(:hover,:focus-visible) {
+  background:var(--lilac);color:var(--ink)
+}
+.workspace-head #pilot-logout-status:not(:empty) {
+  flex-basis:100%;font:400 12px/1.5 var(--sans);color:var(--text);overflow-wrap:anywhere;padding:0 10px 4px 0
+}
 html body .workspace-head .header-save .btn{background:transparent;font-size:13px;border:none;padding:5px;color:var(--muted)}
 html body .workspace-head .header-save #theme-quick-btn{font-size:0;gap:0;width:36px;--icon:var(--i-moon)}
 html[data-theme=dark] body .workspace-head .header-save #theme-quick-btn{--icon:var(--i-sun)}
@@ -270,7 +286,6 @@ body .layout .workspace-head .seg-btn:focus-visible{outline:2px solid var(--ink)
 }
 @media(max-width:840px){
  .workspace-head .ux-top .primary-nav button{flex:1 1 auto;font-size:var(--sm);gap:5px}
- .workspace-head .ux-top .header-save #save-state{white-space:normal}
  .workspace-head .scope .context-pill{flex:1}
  .workspace-head .scope .kho-pill{border:0;padding:0}
  .workspace-head .scope .context-pill label{flex:1}
@@ -292,8 +307,6 @@ body .layout .workspace-head .seg-btn:focus-visible{outline:2px solid var(--ink)
 }
 @media(max-width:650px){
  .workspace-head .ux-top .ux-menu summary{border:0;padding:0}
- .workspace-head .ux-top .header-save #save-state{font-size:11px;padding:0 5px 0 0}
- .workspace-head .ux-top .header-save [data-pilot-logout]{font-size:0!important;gap:0!important}
  .workspace-head .ux-top .primary-nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;gap:0}
  .workspace-head .ux-top .primary-nav button{flex-direction:column;padding:6px 1px;font-size:12px;gap:4px}
  html body .workspace-head .scope .channel-seg{width:100%}
@@ -353,7 +366,6 @@ html body .workspace-head .ux-top{min-height:46px;gap:0}
 .workspace-head .ux-top .primary-nav button.active{background:transparent;box-shadow:inset 0 -2px var(--ink);color:var(--ink)}
 .ux-i{width:16px;height:16px}
 .workspace-head .header-save{gap:10px}
-.workspace-head .header-save #save-state{font-size:12px;padding:2px 12px 2px 0}
 .ux-sandbox{display:flex;align-items:center;gap:12px}
 html body .workspace-head .middle-context-row .scope{min-height:44px;padding-block:4px;gap:6px 16px}
 html body .workspace-head .middle-context-row{border-bottom:1px solid var(--border)!important}
@@ -844,16 +856,19 @@ html body .layout #content .build-heading {
 #content .build-output .creative-col,
 #content .compact-output:has(+ details:not([open])) .build-output .media-col { display:none!important }
 #content .build-output table { table-layout:fixed;width:100%;min-width:1060px!important }
+#content .build-output table col { min-width:0;max-width:none }
 #content .build-output table tr>:not([colspan]) {
-  box-sizing:border-box;max-width:none!important;min-width:0!important;
+  width:auto;box-sizing:border-box;max-width:none!important;min-width:0!important;
   padding:8px 6px;white-space:normal;text-align:left;line-height:22px;font-size:13px
 }
-#content .build-output table th.index-col { width:max(40px,3%) }
-#content .build-output table th.campaign-name-col { width:25% }
-#content .build-output table th.start-time-col { width:max(128px,9%) }
-#content .build-output table th.budget-col { width:max(106px,8%) }
-#content .build-output table th.title-col { width:24% }
-#content .build-output table th.body-col { width:auto }
+/* Fixed table layout can treat mixed px/% max() widths as auto, splitting
+   the remaining width equally between the utility columns and Body. */
+#content .build-output table col.index-col { width:44px }
+#content .build-output table col.campaign-name-col { width:25% }
+#content .build-output table col.start-time-col { width:128px }
+#content .build-output table col.budget-col { width:116px }
+#content .build-output table col.title-col { width:24% }
+#content .build-output table col.body-col { width:auto }
 #content .build-output table tr>.index-col { text-align:center }
 #content .build-output table tr>td:not([colspan]) { vertical-align:top;height:auto }
 #content .build-output table tr>td:is(.index-col,.start-time-col) {
@@ -862,8 +877,8 @@ html body .layout #content .build-heading {
 #content .build-output table tr>td.index-col { color:var(--muted) }
 #content .build-output table tr>:is(.body-col,.media-col:last-child) { padding-right:12px }
 #content .compact-output:has(+ details[open]) .build-output table { min-width:1450px!important }
-#content .compact-output:has(+ details[open]) .build-output th.campaign-name-col { width:20% }
-#content .compact-output:has(+ details[open]) .build-output th.title-col { width:18% }
+#content .compact-output:has(+ details[open]) .build-output col.campaign-name-col { width:20% }
+#content .compact-output:has(+ details[open]) .build-output col.title-col { width:18% }
 #content .build-output table th.media-col { width:11% }
 html body .layout #content .build-output td input:not([type=checkbox]) {
   width:100%!important;min-width:0!important;height:36px;min-height:36px;max-width:100%;

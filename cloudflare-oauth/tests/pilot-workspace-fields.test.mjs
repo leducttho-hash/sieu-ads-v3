@@ -56,6 +56,8 @@ for (const mess of [false, true]) test((mess ? 'MESS' : 'CĐ') + ' preview keeps
   }],titleDiagnostics:[{entryIndex:1,source:'Mẫu "A" <test>'}]};
   const before = JSON.stringify(build);
   const html = context.pilotBuildTable(build, {rows:[row]}, {}, mess, budget);
+  const columns = [...html.matchAll(/<col class="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(columns,['index-col','campaign-name-col','start-time-col','budget-col','title-col','body-col']);
   const headings = [...html.matchAll(/<th [^>]*>([^<]+)<\/th>/g)].map(m=>m[1]);
   assert.deepEqual(headings.slice(0,6), ['#','Campaign Name','Start Time','Ngân sách','Title','Body']);
   assert.match(html, /class="index-col">2<\/td>/);
@@ -106,4 +108,31 @@ test('Daily landing overrides are per row, keep the short URL separate and respe
     assert(row.landingInvalid);
     assert(row.errors.length);
   }
+});
+
+test('Preview reserves fixed space for row number, time and budget and leaves the balance to Body',()=>{
+  const css=readFileSync(new URL('../pilot-workspace.css',import.meta.url),'utf8');
+  const widths=Object.fromEntries([...css.matchAll(/^#content \.build-output table col\.([\w-]+)-col \{ width:([^ }]+)/gm)].map(m=>[m[1],m[2]]));
+  assert.equal(widths.body,'auto');
+  assert.equal(widths.index,'44px');
+  assert.equal(widths['start-time'],'128px');
+  assert.equal(widths.budget,'116px');
+  for (const table of [1060,1280,1440,1600,1920]){
+    const reserved=Object.values(widths).filter(v=>v!=='auto').reduce((sum,v)=>sum+parseFloat(v)*(v.endsWith('%')?table/100:1),0);
+    assert(table-reserved>=250);
+    if(table>=1440)assert(table-reserved>table*0.30);
+  }
+});
+
+test('Pilot keeps the original save indicator and logout hooks only in the Siêu Ads menu',()=>{
+  const edits=JSON.parse(readFileSync(new URL('../pilot-workspace-edits.json',import.meta.url),'utf8'));
+  const header=edits.find(([,s])=>s.includes('<details class="ux-menu inline-menu">'))[1];
+  const menu=header.match(/<details class="ux-menu inline-menu">([\s\S]*?)<\/details>/)[1];
+  for(const hook of ['id="save-state"','data-pilot-logout','id="pilot-logout-status"']){
+    assert(menu.includes(hook));
+    assert.equal(header.split(hook).length,2);
+  }
+  assert(!menu.includes('class="runtime-badge"'));
+  assert(!menu.includes('id="theme-quick-btn"'));
+  assert(header.includes('id="theme-quick-btn"'));
 });

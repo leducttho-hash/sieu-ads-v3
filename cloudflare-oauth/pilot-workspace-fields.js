@@ -100,7 +100,11 @@ function pilotBuildTable(b, pg, ws, isMess, col) {
       <td class="media-col">${media('videoId', 'Video ID')}</td>
     </tr>`;
   }).join('');
-  return `<table><thead><tr>
+  // Size the six shared preview columns directly. Only Body takes the remainder.
+  return `<table><colgroup>
+    <col class="index-col"><col class="campaign-name-col"><col class="start-time-col">
+    <col class="budget-col"><col class="title-col"><col class="body-col">
+  </colgroup><thead><tr>
     <th class="index-col" aria-label="Số thứ tự">#</th>
     <th class="campaign-name-col">Campaign Name</th>
     <th class="start-time-col">Start Time</th>
