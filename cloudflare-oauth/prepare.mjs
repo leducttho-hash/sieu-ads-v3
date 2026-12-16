@@ -1,3 +1,4 @@
+import {install95} from './pilot95-hooks.mjs';
 import {readFile,writeFile,copyFile,mkdir,rm,cp} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -242,6 +243,8 @@ html = html.replace('</body>', () => '<script>' + workspaceScript + '</script></
 for (const asset of ['pilot-typography.css','pilot-workspace.css']) {
   await copyFile(resolve(here,asset),resolve(out,asset));
 }
+html=install95(html,await readFile(resolve(here,'pilot95.js'),'utf8'));
+await copyFile(resolve(here,'pilot95.css'),resolve(out,'pilot95.css'));
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));

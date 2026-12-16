@@ -1,0 +1,12 @@
+#content .p95-config{display:flex;justify-content:flex-end;grid-column:1/-1!important}
+.p95-help,.p95-history,.p95-choice,.p95-issue{overflow-wrap:anywhere}
+.p95-help,.p95-history{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:8px 0}
+.p95-help span{flex:1 1 155px;min-width:0}
+.p95-choice,.p95-history{padding:10px 2px;border-bottom:1px solid var(--border)}
+.p95-choice{display:flex;align-items:flex-start;gap:10px}
+#modal .p95-choice input[type=checkbox],#modal .p95-history input[type=checkbox]{width:17px;height:17px;flex:none}
+.p95-history input[type=file]{max-width:100%}
+.p95-running{position:fixed;z-index:11000;bottom:18px;left:50%;transform:translateX(-50%);max-width:94vw;border-radius:10px;box-shadow:0 4px 20px #1c245423;background:var(--surface);color:var(--text);padding:10px 16px;border:1px solid var(--border);font-size:13px;pointer-events:none}
+.p95-running:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--ink);margin-right:9px;vertical-align:middle}
+@media(prefers-reduced-motion:no-preference){body:not(.reduced-motion) .p95-running:before{animation:p95spin .9s linear infinite}}
+@keyframes p95spin{to{transform:rotate(1turn)}}
