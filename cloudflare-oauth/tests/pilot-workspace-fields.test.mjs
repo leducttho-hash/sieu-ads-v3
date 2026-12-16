@@ -136,3 +136,29 @@ test('Pilot keeps the original save indicator and logout hooks only in the Siêu
   assert(!menu.includes('id="theme-quick-btn"'));
   assert(header.includes('id="theme-quick-btn"'));
 });
+
+test('Daily MESS edits only the chosen row Title in the same build edits as preview',()=>{
+  const {context}=fixture();
+  const data={buildEdits:{a:{Title:'Old',Body:'Original',budget:250},b:{Title:'Other'}}};
+  const input=context.pilotDailyMessTitle({mixCode:'ABC',messTitle:'Lớp 6 & 7 </textarea><button>'});
+  assert.match(input,/^<textarea data-daily-mess-title/);
+  assert.match(input,/aria-label="Title · ABC"/);
+  assert(!input.includes('<button'));
+  context.pilotWriteDailyTitle(data,'a','Học thử Tiếng Anh ✨');
+  assert.deepEqual(data.buildEdits,{a:{Title:'Học thử Tiếng Anh ✨',Body:'Original',budget:250},b:{Title:'Other'}});
+  context.pilotWriteDailyTitle(data,'a','   ');
+  assert.deepEqual(data.buildEdits.a,{Body:'Original',budget:250});
+  const next={};
+  context.pilotWriteDailyTitle(next,'a','Mới');
+  assert.equal(next.buildEdits.a.Title,'Mới');
+  assert.equal(data.buildEdits.b.Title,'Other');
+});
+
+test('Daily MESS gives the media column space to Body, including on empty tables',()=>{
+  const edits=JSON.parse(readFileSync(new URL('../pilot-workspace-edits.json',import.meta.url),'utf8'));
+  const render=edits.find(([,value])=>value.includes('pilotDailyMessTitle(x)'))[1].split('</table>')[0];
+  assert.equal((render.match(/<th>/g)||[]).length,6);
+  assert.match(render,/<th>TITLE<\/th><th>MÔ TẢ QC \(BODY\)<\/th><th>TRẠNG THÁI<\/th>/);
+  assert(!render.includes('LOẠI MEDIA')&&!render.includes('Page Post Ad'));
+  assert(render.includes('colspan="6"')&&render.includes('Sửa Body'));
+});

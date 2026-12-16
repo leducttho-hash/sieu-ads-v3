@@ -156,6 +156,7 @@ function pilotFitEditor(input) {
   if (input.scrollHeight) row.style.setProperty('--copy-height', input.scrollHeight + 'px');
 }
 function pilotFitVisibleFields() {
+  pilotFitDailyTitles(document);
   uxLines(document.querySelector('.daily-paste-box textarea'));
   pilotFitCampaigns([...document.querySelectorAll('.build-output .campaign-name-input')]);
   const active = document.activeElement;
@@ -243,4 +244,45 @@ document.addEventListener('click', event => {
   save();
   updateDailyRowInPlace(id);
   input.focus({preventScroll:true});
+});
+
+// Daily MESS and the export preview share one Title override per workspace row.
+// A dedicated input handler keeps the focused editor mounted during typing and IME.
+function pilotDailyMessTitle(row) {
+  const label = 'Title · ' + (row.mixCode || row.rawContent);
+  return `<textarea data-daily-mess-title rows="3" aria-label="${esc(label)}" placeholder="Nhập tiêu đề…">${esc(row.messTitle ?? '')}</textarea>`;
+}
+function pilotFitDailyTitles(root) {
+  if (window.CSS?.supports?.('field-sizing', 'content')) return;
+  const inputs = root.matches?.('[data-daily-mess-title]') ? [root] :
+    [...root.querySelectorAll('[data-daily-mess-title]')];
+  for (const input of inputs) input.style.removeProperty('height');
+  const heights = inputs.map(input => input.scrollHeight + 2);
+  inputs.forEach((input, i) => { if (heights[i] > 2) input.style.height = heights[i] + 'px'; });
+}
+function pilotWriteDailyTitle(ws, id, value) {
+  if (value.trim()) {
+    ws.buildEdits ??= {};
+    ws.buildEdits[id] ??= {};
+    ws.buildEdits[id].Title = value;
+  } else if (ws.buildEdits?.[id]) {
+    delete ws.buildEdits[id].Title;
+  }
+}
+document.addEventListener('input', event => {
+  const input = event.target;
+  if (!input.matches?.('[data-daily-mess-title]') || db.session.channel !== 'MESS') return;
+  const tr = input.closest('tr[data-row-id]');
+  if (!tr || !input.isConnected) return;
+  pilotWriteDailyTitle(workspace(), tr.dataset.rowId, input.value);
+  pilotFitDailyTitles(input);
+  save();
+});
+document.addEventListener('focusout', event => {
+  const input = event.target;
+  if (!input.matches?.('[data-daily-mess-title]') || input.value.trim() || db.session.channel !== 'MESS') return;
+  const id = input.closest('tr[data-row-id]')?.dataset.rowId;
+  if (!id || !input.isConnected) return;
+  input.value = compute().find(row => row.id === id)?.messTitle ?? '';
+  pilotFitDailyTitles(input);
 });
