@@ -84,7 +84,7 @@ function p95Preview(c){
   openModal('Khôi phục từng phần · '+wh().name+' · '+db.session.channel,
     '<p>Chỉ thay các phần được chọn. Trước khi thay, ứng dụng sẽ tạo một điểm phục hồi.</p>'+
     Object.keys(p95Groups).map((k,i)=>(k==='report'?c.report:data)?'<label class="p95-history"><span><input type="checkbox" data-p95-group="'+k+'"> '+p95Labels[k]+'</span><small>'+before[i]+' → '+after[i]+'</small></label>':'').join('')+
-    '<p class="muted">Daily gồm cả chỉnh sửa bản xuất. Báo cáo được dùng chung giữa các Kho trong cùng kênh và hồ sơ. Sau khi khôi phục, kiểm tra lại kỳ và nhân sự CRM.</p>',
+    '<p class="muted">Daily gồm cả chỉnh sửa bản xuất. Báo cáo dùng chung giữa các Kho trong cùng kênh và hồ sơ. Link bài viết MESS chỉ khôi phục cho Kho đang chọn. Sau khi khôi phục, kiểm tra lại kỳ và nhân sự CRM.</p>',
     btn('p95-restore','Khôi phục phần đã chọn',{},'primary'));
 }
 function p95ApplyRestore(){
@@ -123,7 +123,7 @@ function p95File(){
     const data=backup.data;validateBackup(data);
     const warehouse=data.warehouses.find(w=>w.id===wh().id);
     if(!warehouse||!data.users.some(u=>u.id===user().id)||!data.scopes[scope])throw Error('Bản sao không có phiên cùng nhân sự, Kho và kênh.');
-    p95Preview({user:user().id,warehouse:wh().id,channel:db.session.channel,layout:warehouse.layout,scope:data.scopes[scope],report:data.reports[key(user().id,db.session.channel)]});
+    p95Preview({user:user().id,warehouse:wh().id,channel:db.session.channel,layout:warehouse.layout,scope:data.scopes[scope],report:pilotReportSnapshot(data)});
   });input.click();
 }
 function p95DailySelection(){

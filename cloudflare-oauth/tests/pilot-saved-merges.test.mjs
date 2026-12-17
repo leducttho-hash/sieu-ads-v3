@@ -41,7 +41,7 @@ function fixture(initial){
     function save(){dirtyTick++;reportCache=null;}function render(){}function closeModal(){modalState=null;}function batchMergeModal(){}
     function restoreScopedRows(p){return clone(p.scope||{});}async function importPassedReview(){}
     `+addon+'\n'+['blankDB','workspace','report','initDisk','persistNow','checkpoint','capture','guard','rk','displayCode','crmData','reportData','cdLinkCode','dailyPermalinkCodes','resolveDailyCdPermalink','cdMediaMatchesMix','resolveCdReportLinkRows','filterSelectedDailyGeneratedLinks','validateMergeBatch','importJSON'].map(source).join('\n'),ctx);
-  const actions=['clear-report','confirm-merge','unmerge','apply-merge-batch','remove-batch-mapping','restore-checkpoint','compact-undo'];
+  const actions=['clear-report','clear-report-links','map-link','reject-link','confirm-merge','unmerge','apply-merge-batch','remove-batch-mapping','restore-checkpoint','compact-undo'];
   vm.runInContext('async function run(action,a={}){const u=user(),r=report(),ws=workspace();switch(action){'+actions.map(action).join('\n')+'}save();render();}',ctx);
   f.ctx=ctx;f.load=()=>ctx.initDisk();f.data=()=>{ctx.reportCache=null;return ctx.reportData();};
   f.seed=()=>{
@@ -134,4 +134,65 @@ test('patch changes no matching, metrics, normalization, permalink or export log
     const patchedFunction=source(name);assert(originalApp.includes(patchedFunction),name+' must remain byte-identical');
   }
   assert(!addon.includes('fetch('));assert(!addon.includes('localStorage'));assert(!addon.includes('setInterval'));
+});
+
+test('MESS report uses the active warehouse for permalinks and manual decisions even when the code matches',async()=>{
+  const f=fixture();await f.load();const c=f.ctx;
+  Object.assign(c.db.session,{channel:'MESS',warehouse:'moet'});
+  const report=f.seed();
+  const moet=META+'\thttps://example.test/moet',gs=META+'\thttps://example.test/gs';
+  report.links=moet;
+  await c.run('map-link',{source:'first',target:'MOET'});
+  await c.run('reject-link',{id:'ignored'});
+  assert.equal(f.data().rows.find(row=>row.code===META).links,'https://example.test/moet');
+  c.db.session.warehouse='gia-su-toan-khtn';
+  assert.equal(c.report().links,'');assert.deepEqual(plain(c.report().linkMappings),{});
+  assert.deepEqual(plain(c.report().rejectedLinks),[]);
+  assert.equal(f.data().rows.find(row=>row.code===META).links,'');
+  c.report().links=gs;
+  assert.equal(f.data().rows.find(row=>row.code===META).links,'https://example.test/gs');
+  const saved=structuredClone(c.db);
+  assert(!Object.hasOwn(saved.reports['ThoLD|MESS'],'links'));
+  assert.equal(saved.messPostLinks['ThoLD|moet|MESS'].links,moet);
+  await c.run('clear-report-links');assert.equal(c.report().links,'');
+  c.db.session.warehouse='moet';assert.equal(c.report().links,moet);
+  assert.deepEqual(plain(c.report().linkMappings),{first:'MOET'});
+  assert.deepEqual(plain(c.report().rejectedLinks),['ignored']);
+  c.db.session.user='Mynnh';assert.equal(c.report().links,'');
+  c.db.session.user='ThoLD';c.db.session.channel='CD';assert.equal(c.report().links,'');
+});
+
+test('MESS clear/undo, session restore and portable backup affect only the selected warehouse links',async()=>{
+  const f=fixture();await f.load();const c=f.ctx;
+  Object.assign(c.db.session,{channel:'MESS',warehouse:'moet'});
+  c.report().links='MOET';const snapshot=plain(c.pilotReportSnapshot());
+  c.db.session.warehouse='gia-su-toan-khtn';c.report().links='GS';
+  const saved=plain(c.db);
+  assert.throws(()=>c.pilotRestoreReportWithMerges(snapshot),/Kho khác/);
+  await c.run('clear-report');assert.equal(c.report().links,'');
+  c.ui.undoId=c.db.checkpoints[0].id;c.ui.undoScope=c.scopeKey();await c.run('compact-undo');
+  assert.equal(c.report().links,'GS');
+  c.db.session.warehouse='moet';assert.equal(c.report().links,'MOET');
+  c.report().links='edited';
+  assert.equal(c.pilotReportSnapshot(saved).links,'MOET');
+  await c.importJSON('report-session',{type:'SIEUADS_REPORT_SESSION',channel:'MESS',data:snapshot});
+  assert.equal(c.report().links,'MOET');
+  c.db.session.warehouse='gia-su-toan-khtn';assert.equal(c.report().links,'GS');
+  const g=fixture(plain(c.db));await g.load();
+  assert.equal(g.ctx.report().links,'GS');
+  g.ctx.db.session.warehouse='moet';assert.equal(g.ctx.report().links,'MOET');
+});
+
+test('legacy mixed MESS links are preserved once for review, without picking an arbitrary warehouse',async()=>{
+  const f=fixture();await f.load();const c=f.ctx;
+  Object.assign(c.db.session,{channel:'MESS',warehouse:'moet'});
+  const shared={links:'moet\thttps://example.test/a\ngs\thttps://example.test/b',linkMappings:{x:'a'},rejectedLinks:['b']};
+  c.db.reports['ThoLD|MESS']={...shared,mappings:{old:'pair'}};
+  assert.equal(c.report().links,'');assert.equal(c.report().mappings.old,'pair');
+  c.report().links='new';
+  c.pilotRestoreReportWithMerges({...shared,mappings:{}});
+  assert.equal(c.report().links,'new');
+  c.db.session.warehouse='gia-su-toan-khtn';assert.equal(c.report().links,'');
+  await c.run('clear-report');
+  assert.deepEqual(plain(c.db.messSharedLinkArchive['ThoLD|MESS']),[shared]);
 });

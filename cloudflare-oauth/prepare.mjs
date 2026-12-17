@@ -156,6 +156,14 @@ crmReplace('r.mappings=before;reportCache=null;', 'pilotSetSavedMerges(r,before)
 crmReplace('db.reports[key(u.id,p.channel)]=clone(p.report);', 'pilotRestoreReportWithMerges(p.report);');
 crmReplace('db.reports[key(u.id,db.session.channel)]=clone(c.report);', 'pilotRestoreReportWithMerges(c.report);');
 crmReplace('db.reports[key(user().id,db.session.channel)]=clone(data.data);', 'pilotRestoreReportWithMerges(data.data);');
+// Preserve links of other MESS warehouses across clear, undo and backup.
+crmReplace("report:clone(report())","report:clone(pilotReportSnapshot())");
+crmReplace("case 'clear-report':checkpoint('Trước xóa phiên báo cáo');",
+  "case 'clear-report':checkpoint('Trước xóa phiên báo cáo');if(db.session.channel==='MESS'&&db.messPostLinks)delete db.messPostLinks[scopeKey()];");
+crmReplace("namedBackup('SIEUADS_REPORT_SESSION',{channel:db.session.channel,data:r})",
+  "namedBackup('SIEUADS_REPORT_SESSION',{channel:db.session.channel,data:pilotReportSnapshot()})");
+crmReplace("case 'clear-report-links':r.links='';","case 'mess-link-archive':return pilotShowMessLinkArchive();\ncase 'clear-report-links':r.links='';");
+crmReplace("${btn('pull-daily-links','Lấy từ Daily',{},'soft-indigo')}","${pilotMessArchiveButton()}${btn('pull-daily-links','Lấy từ Daily',{},'soft-indigo')}");
 // Daily MESS reuses the existing Daily permalink input and bulk-copy action.
 // No new mapping, storage, report or export behavior is introduced.
 crmReplace("daily-inputs daily-catalog-only ${isMess?'':'daily-links-split'}", 'daily-inputs daily-catalog-only daily-links-split');
