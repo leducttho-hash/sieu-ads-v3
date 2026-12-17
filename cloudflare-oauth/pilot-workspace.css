@@ -715,6 +715,9 @@ html body .layout #content #crm-api-panel{gap:7px!important}
 }
 #content #crm-api-panel .pilot-source-tabs .pilot-segment-thumb{display:none}
 #content #crm-api-panel .pilot-source-tabs>.btn{border:none!important;box-shadow:none;min-height:27px}
+html body .layout #content #crm-api-panel button.btn[data-crm-period][aria-pressed="true"]{
+  background:var(--wash84)!important;color:var(--violet84)!important;border-color:var(--accent84)!important
+}
 #content #crm-api-panel .crm-api-range-trigger{min-height:32px;padding:5px 9px;gap:6px;font-size:12px}
 #content #crm-api-panel .crm-mess-selection{margin:0;line-height:1.4;font-size:12px}
 #content #crm-api-panel .crm-api-status{font-size:12px;min-height:0;line-height:1.45}

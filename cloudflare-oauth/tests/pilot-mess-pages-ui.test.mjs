@@ -110,3 +110,42 @@ for(const channel of ['CD','MESS']){
     assert(f.api.ready(),f.s.error);
   });
 }
+
+for(const channel of ['CD','MESS']){
+  test(channel+' shows the selected CRM period before rebuilding the report, without fetching',async()=>{
+    const label={},status={classList:{remove(){}}},preview={},frames=[];
+    const buttons=['monday','thursday'].map(crmPeriod=>({
+      dataset:{crmPeriod},setAttribute(name,value){this[name]=value;}
+    }));
+    const panel={
+      querySelector:selector=>({'[data-crm-range-label]':label,'.crm-api-status':status,'.crm-api-preview-head b':preview})[selector],
+      querySelectorAll:selector=>selector==='[data-crm-period]'?buttons:[]
+    };
+    const f=fixture({channel,window:{SieuOffline:{},requestAnimationFrame:fn=>frames.push(fn)},
+      document:{addEventListener(){},querySelector:selector=>selector==='#crm-api-panel'?panel:null}});
+    f.api.period('thursday');
+    await f.api.load();
+    assert(f.api.ready(),f.s.error);
+    const previous=f.s.cache;
+    f.api.period('monday');
+    assert.equal(label.textContent,'20/12/2026 – 26/12/2026');
+    assert.deepEqual(buttons.map(b=>b['aria-pressed']),['true','false']);
+    assert(status.textContent.includes(label.textContent));
+    assert(!status.textContent.includes('30/12/2026'));
+    assert.equal(preview.textContent,'Mã lần lấy trước');
+    assert.equal(f.s.cache,previous);
+    assert(!f.api.ready());
+    const card=f.api.source({crm:[]});
+    assert(card.includes('data-crm-period="monday" aria-pressed="true"'));
+    assert(card.includes(status.textContent));
+    f.api.period('thursday');
+    assert.equal(label.textContent,'27/12/2026 – 30/12/2026');
+    assert.deepEqual(buttons.map(b=>b['aria-pressed']),['false','true']);
+    assert.equal(preview.textContent,'Mã đã lấy');
+    assert(f.api.ready());
+    assert.equal(f.calls.length,1);
+    assert.equal(frames.length,3);
+    f.s.startDate='2026-12-28';
+    assert(!f.api.source({crm:[]}).includes('aria-pressed="true"'));
+  });
+}
