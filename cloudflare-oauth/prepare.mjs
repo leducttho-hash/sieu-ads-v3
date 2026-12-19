@@ -256,6 +256,47 @@ for (const asset of ['pilot-typography.css','pilot-workspace.css']) {
 }
 html=install95(html,await readFile(resolve(here,'pilot95.js'),'utf8'));
 await copyFile(resolve(here,'pilot95.css'),resolve(out,'pilot95.css'));
+crmReplace("function parsePosts(text){return C.parseSuperReportLinkPaste(text,'Link Daily').rows.map", "function parsePosts(text){return C.parseSuperReportLinkPaste(text,'Link Daily').rows.filter(x=>intakePost(x.permalink)).map");
+for(const channel of ['MESS','CĐ']){
+  const read="C.parseSuperReportLinkPaste(r.links,'Link "+(channel==='MESS'?'MESS':'bài CĐ')+"').rows";
+  crmReplace(read,read+'.filter(x=>intakePost(x.permalink))');
+}
+const intakeFiles=['pilot-intake.js','pilot-link-review.js'];
+const intakeCode=(await Promise.all(intakeFiles.map(file=>readFile(resolve(here,file),'utf8')))).join('\n');
+crmReplace('const sheets=await readMatrices(file);',"const sheets=await readMatrices(file,kind==='links'||kind==='report-links');");
+crmReplace('async function readMatrices(file){','async function readMatrices(file,readPosts=false){');
+crmReplace("workerCall('parse',{name:file.name,buffer}", "workerCall('parse',{name:file.name,buffer,readPosts}");
+crmReplace('const {name,buffer}=e.data;', 'const {name,buffer,readPosts}=e.data;');
+crmReplace('ws=>matrixFromSheet(ws)','ws=>matrixFromSheet(ws,readPosts)');
+crmReplace('function matrixFromSheet(ws){','function matrixFromSheet(ws,readPosts=false){');
+for(const [anchor,change] of [
+  ['const matrix=[],formulaCells=[];', 'const matrix=[],formulaCells=[],postTargets={};'],
+  ['const c=ws.getRow(i).getCell(j),v=c.value;',String.raw`const c=ws.getRow(i).getCell(j),v=c.value;
+    if(readPosts&&v&&typeof v==='object'){
+      const literal=/^\s*=?\s*HYPERLINK\s*\(\s*"([^"]+)"\s*(?:[,;]\s*"((?:""|[^"])*)"\s*)?\)\s*$/i.exec(v.formula||'');
+      const target=v.hyperlink||literal?.[1];
+      if(literal?.[2]&&v.result==null)v.text=literal[2].replace(/""/g,'"');
+      if(target)postTargets[(i-1)+':'+(j-1)]=target;
+    }`],
+  ['return{name:ws.name,matrix,formulaCells};','return{name:ws.name,matrix,formulaCells,...(readPosts?{postTargets}:{})};']
+]){
+  if(html.split(anchor).length!==3)throw Error('Pilot Excel readers changed: '+anchor);
+  html=html.replaceAll(anchor,()=>change);
+}
+crmReplace("case 'discard-import':{const i=pendingImports.findIndex(p=>p.id===a.id);if(i>=0)pendingImports.splice(i,1);closeModal();break;}", "case 'discard-import':{const i=pendingImports.findIndex(p=>p.id===a.id);if(i>=0)pendingImports.splice(i,1);closeModal();const next=pendingImports.find(x=>x.token===capture());if(next)openImport(next);break;}");
+crmReplace('function openImport(p){',()=>intakeCode+'\nfunction openImport(p){');
+crmReplace('const sheet=p.sheets[p.sheet],mat=sheet.matrix;', 'if(intakeKind(p))return intakePreview(p);const sheet=p.sheets[p.sheet],mat=sheet.matrix;');
+const linkImport=html.match(/}else if\(p.kind==='links'\|\|p.kind==='report-links'\)\{.*?(?=}else if\(p.kind==='schema')/)?.[0];
+if(!linkImport)throw Error('Link confirmation hook changed');
+crmReplace(linkImport,"}else if(intakeKind(p)){intakeCommit(p);");
+crmReplace("notice('Đã nhập '+p.name,'success');const next=", "intakeDone(p);const next=");
+crmReplace("if(el.id==='import-sheet'||el.id==='import-header'){", "if((el.dataset.intakeCol||el.dataset.intakeChoice||el.id==='import-sheet'||el.id==='import-header')&&intakeChange(el))return;if(el.id==='import-sheet'||el.id==='import-header'){");
+const pull=html.match(/^case 'pull-daily-links':.*$/m)?.[0];
+if(!pull)throw Error('Daily action hook changed');
+crmReplace(pull,"case 'pull-daily-links':return intakeDaily();\ncase 'intake-undo':return intakeRevert(a);");
+crmReplace("${pilotMessArchiveButton()}","${pilotMessArchiveButton()}<select id=\"intake-daily\" aria-label=\"Nguồn Daily\"><option value=\"selected\">Đã tích</option><option value=\"all\">Tất cả</option></select>");
+crmReplace('...dailyWithPermalinks.filter(x=>x.postPermalink).map', '...dailyWithPermalinks.filter(x=>x.postPermalink&&!pastedTargets.has(resolveDailyLinkTarget(x))).map');
+crmReplace("const linkRows=mode==='cd'?", "const pastedTargets=new Set(resolveCdReportLinkRows(pastedCdRows,metaCdTargets,daily.map(dailyTargetCode).filter(Boolean)).map(x=>cdLinkCode(x.rawName)));const linkRows=mode==='cd'?");
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));
