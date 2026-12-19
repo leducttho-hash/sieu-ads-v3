@@ -41,5 +41,9 @@ export function installSafety(html){
   patch(matcher,"...messPostMatch(messLinks,raw,p.rawContent,matched?.mixCode),rawContent:p.rawContent");
   patch("r.dailyGeneratedLinks=[];r.links='';","r.dailyGeneratedLinks=[];delete r.linkReviewNote;r.links='';");
   patch("set(resolveRoot(el.dataset.root),path,value);","if(el.dataset.root==='report'&&path[0]==='links'&&report().links!==value)delete report().linkReviewNote;set(resolveRoot(el.dataset.root),path,value);");
+  patch('crmManualCheck(r,pre);const warnings=', 'crmManualCheck(r,pre);pilotReportSafety(r,pre);const warnings=');
+  patch('fp=fingerprint(warnings.map(x=>[x.id,x.detail]))','fp=fingerprint([warnings.map(x=>[x.id,x.detail]),pre.totals])');
+  patch("case 'copy-report':{let d=reportData();","case 'copy-report':{reportCache=null;let d=reportData();");
+  patch("case 'export-report-tsv':{let d=reportData();","case 'export-report-tsv':{reportCache=null;let d=reportData();");
   return html;
 }

@@ -10,7 +10,7 @@ function intakeDay(value){
 }
 function intakeRange(first,last){
   const s=String(first??'').trim(),day=intakeDay(s);
-  let parts=day?[day,day]:s.split(/\s*(?:[–—→~]|\bđến\b|\bto\b|\s+-\s+|(?<=\d{4})-(?=\d{1,2}\/))\s*/i).map(intakeDay);
+  let parts=day?[day,day]:s.split(/\s*(?:[–—→~]|đến|\bto\b|\s+-\s+|(?<=\d{4})-(?=\d{1,2}\/))\s*/i).map(intakeDay);
   if(last!==undefined)parts=[day,intakeDay(last)];
   return parts.length===2&&parts[0]&&parts[1]&&parts[0]<=parts[1]?parts:['',''];
 }
@@ -82,7 +82,7 @@ function crmTable(p){
   else if(new Set(used).size!==used.length)error='Không dùng một cột cho hai chỉ số.';
   const header=m[p.header-1]||[];
   if(idx.dtkt>=0&&col(header,'dttc').includes(idx.dtkt))error='DT thành công không thể dùng làm DT khởi tạo.';
-  const dims=[['nhansu','marketer','tenmarketer','nhanvien'],[],['pageid','fanpageid','page','tenpage','fanpage']];
+  const dims=[['nhansucrm','nhansu','marketer','tenmarketer','nhanvien','idnhansu','marketerid'],[],['pageid','fanpageid','page','tenpage','fanpage']];
   const dimCols=dims.map(group=>group.map(k=>header.findIndex(h=>intakeNorm(h)===k)).find(i=>i>=0)??-1);
   const period=intakePeriodReader(header),scopes=new Map(),scopeKeys=[],seen=new Map(),repeated=[];
   const identifiers=header.map((v,i)=>['adid','idquangcao','idqc','idgiaodich','recordid','conversationid','orderid'].includes(intakeNorm(v))?i:-1).filter(i=>i>=0);
@@ -180,12 +180,13 @@ function crmReview(p){
   if(risk)info+='<label><input type="checkbox" id="intake-risk"> Tôi đã kiểm tra nguồn và cách cập nhật số liệu</label>';
   C.assertImportedRowCount(next.length,p.name);
   const text=crmCanonical(next);
-  return {preview,fields,info,risk,label,text,batches:{stamp:fingerprint(text),list},done:'Đã cập nhật '+next.length+' dòng CRM'};
+  return {preview,fields,info,risk,label,text,batches:{version:2,stamp:fingerprint(text),list},done:'Đã cập nhật '+next.length+' dòng CRM'};
 }
 function crmManualCheck(r,pre){
   if(crmApiState().source==='api'||!r.crmPaste?.trim())return;
   const data=crmStored(r.crmPaste);
   if(data.error)pre.errors.push({code:'CRM_COLUMNS',title:'Kiểm tra cột CRM',detail:data.error,traces:[]});
-  else if(data.repeated.length&&r.crmBatches?.stamp!==fingerprint(r.crmPaste))pre.warnings.push({code:'CRM_REPEAT',id:'crm-repeat',title:'CRM có dòng giống nhau',detail:'Kiểm tra '+data.repeated.slice(0,8).join(', ')+' trước khi cộng.',traces:[]});
+  else if(['mess','contacts','orders','revenue'].some((field,i)=>data.totals[i+1]!==pre.totals[field+'Input']))pre.errors.push({code:'CRM_IMPORT_MISMATCH',title:'Sai tổng CRM',detail:'Kiểm tra mã và các cột nguồn trước khi xuất.',traces:[]});
+  else if(data.repeated.length&&(r.crmBatches?.version!==2||r.crmBatches?.stamp!==fingerprint(r.crmPaste)))pre.warnings.push({code:'CRM_REPEAT',id:'crm-repeat',title:'CRM có dòng giống nhau',detail:'Kiểm tra '+data.repeated.slice(0,8).join(', ')+' trước khi cộng.',traces:[]});
   else if(data.zero&&r.crmBatches?.stamp!==fingerprint(r.crmPaste))pre.warnings.push({code:'CRM_ZERO',id:'zero-'+fingerprint(r.crmPaste),title:'CRM toàn số 0',detail:'Kiểm tra lại các cột và khoảng ngày trước khi xuất.',traces:[]});
 }

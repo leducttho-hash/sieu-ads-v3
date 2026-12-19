@@ -266,7 +266,7 @@ for(const channel of ['MESS','CĐ']){
   const read="C.parseSuperReportLinkPaste(r.links,'Link "+(channel==='MESS'?'MESS':'bài CĐ')+"').rows";
   crmReplace(read,read+'.filter(x=>intakePost(x.permalink))');
 }
-const intakeFiles=['pilot-intake.js','pilot-link-review.js','pilot-crm-review.js','pilot-meta-review.js'];
+const intakeFiles=['pilot-intake.js','pilot-link-review.js','pilot-crm-review.js','pilot-meta-review.js','pilot-report-safety.js'];
 const intakeCode=(await Promise.all(intakeFiles.map(file=>readFile(resolve(here,file),'utf8')))).join('\n');
 crmReplace('const sheets=await readMatrices(file);',"const sheets=await readMatrices(file,kind==='crm'||kind==='report'?'dates':kind==='links'||kind==='report-links');");
 crmReplace('async function readMatrices(file){','async function readMatrices(file,readPosts=false){');

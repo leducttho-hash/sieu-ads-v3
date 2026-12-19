@@ -151,3 +151,35 @@ test('exact Daily MESS identity including technical and seasonal variants',()=>{
   assert.equal(resolve(k,[k,u],[raw,v]).postPermalink,'');
   for(const tag of ['8B','TET','NOEL','-L12','-TN'])assert.equal(resolve(k+tag,[k,u]).postPermalink,'');
 });
+test('legacy and pasted report links: block divergent URLs, review skipped rows',()=>{
+  const f=fixture();
+  vm.runInContext(read('../pilot-report-safety.js'),f);
+  function check(links){
+    const pre={errors:[],warnings:[]};
+    f.pilotReportSafety({sources:[],links},pre);
+    return pre;
+  }
+  assert.equal(check(k+'\t'+u+'\n'+raw+'\t'+v).errors[0].code,'LINK_AMBIGUOUS');
+  assert.equal(check(k+'\t'+u+'\n'+raw+'\t'+u).errors.length,0);
+  assert.equal(check(k+'\thttps://www.facebook.com/share/p/123').warnings[0].code,'LINK_SKIPPED');
+  assert.equal(f.intakeRange('06/12/2026 đến 12/12/2026').join(','),'2026-12-06,2026-12-12');
+});
+test('preflight: detect repeated Meta files, missing CRM amounts and stale API data',()=>{
+  const f=fixture();
+  vm.runInContext(read('../pilot-report-safety.js'),f);
+  const totals={messInput:11,contactsInput:5,ordersInput:2,revenueInput:4000000};
+  const source={rows:[{code:k,spend:170000,result:5}],metaRowsV2:['record']};
+  Object.assign(f,{crmApiState:()=>({source:'api'}),crmApiReady:()=>true,crmApiDownloadContext(){},crmApiDownloadSourceRows:()=>[{mess:11,contacts:5,orders:2,revenue:4000000}]});
+  function check(sources){
+    const pre={errors:[],warnings:[],totals};
+    f.pilotReportSafety({sources},pre);
+    return pre.errors.map(e=>e.code);
+  }
+  assert.deepEqual(check([source]),[]);
+  assert.deepEqual(check([source,source]),['META_REPEAT']);
+  totals.contactsInput=6;
+  assert.deepEqual(check([]),['CRM_CACHE_INVALID']);
+  totals.contactsInput=5;
+  f.crmApiDownloadContext=()=>{throw Error('stale');};
+  assert.deepEqual(check([]),['CRM_CACHE_INVALID']);
+});
