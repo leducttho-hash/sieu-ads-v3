@@ -261,7 +261,7 @@ for(const channel of ['MESS','CĐ']){
   const read="C.parseSuperReportLinkPaste(r.links,'Link "+(channel==='MESS'?'MESS':'bài CĐ')+"').rows";
   crmReplace(read,read+'.filter(x=>intakePost(x.permalink))');
 }
-const intakeFiles=['pilot-intake.js','pilot-link-review.js'];
+const intakeFiles=['pilot-intake.js','pilot-link-review.js','pilot-crm-review.js'];
 const intakeCode=(await Promise.all(intakeFiles.map(file=>readFile(resolve(here,file),'utf8')))).join('\n');
 crmReplace('const sheets=await readMatrices(file);',"const sheets=await readMatrices(file,kind==='links'||kind==='report-links');");
 crmReplace('async function readMatrices(file){','async function readMatrices(file,readPosts=false){');
@@ -286,7 +286,7 @@ for(const [anchor,change] of [
 crmReplace("case 'discard-import':{const i=pendingImports.findIndex(p=>p.id===a.id);if(i>=0)pendingImports.splice(i,1);closeModal();break;}", "case 'discard-import':{const i=pendingImports.findIndex(p=>p.id===a.id);if(i>=0)pendingImports.splice(i,1);closeModal();const next=pendingImports.find(x=>x.token===capture());if(next)openImport(next);break;}");
 crmReplace('function openImport(p){',()=>intakeCode+'\nfunction openImport(p){');
 crmReplace('const sheet=p.sheets[p.sheet],mat=sheet.matrix;', 'if(intakeKind(p))return intakePreview(p);const sheet=p.sheets[p.sheet],mat=sheet.matrix;');
-const linkImport=html.match(/}else if\(p.kind==='links'\|\|p.kind==='report-links'\)\{.*?(?=}else if\(p.kind==='schema')/)?.[0];
+const linkImport=html.match(/}else if\(p.kind==='crm'\)\{.*?(?=}else if\(p.kind==='schema')/)?.[0];
 if(!linkImport)throw Error('Link confirmation hook changed');
 crmReplace(linkImport,"}else if(intakeKind(p)){intakeCommit(p);");
 crmReplace("notice('Đã nhập '+p.name,'success');const next=", "intakeDone(p);const next=");
@@ -297,6 +297,10 @@ crmReplace(pull,"case 'pull-daily-links':return intakeDaily();\ncase 'intake-und
 crmReplace("${pilotMessArchiveButton()}","${pilotMessArchiveButton()}<select id=\"intake-daily\" aria-label=\"Nguồn Daily\"><option value=\"selected\">Đã tích</option><option value=\"all\">Tất cả</option></select>");
 crmReplace('...dailyWithPermalinks.filter(x=>x.postPermalink).map', '...dailyWithPermalinks.filter(x=>x.postPermalink&&!pastedTargets.has(resolveDailyLinkTarget(x))).map');
 crmReplace("const linkRows=mode==='cd'?", "const pastedTargets=new Set(resolveCdReportLinkRows(pastedCdRows,metaCdTargets,daily.map(dailyTargetCode).filter(Boolean)).map(x=>cdLinkCode(x.rawName)));const linkRows=mode==='cd'?");
+crmReplace("a=C.parseDelimitedMatrix(crmApiInputText(r),'\\t');if(!a.length)return[];", "input=crmApiInputText(r),manual=crmApiState().source!=='api'&&input.trim()?crmStored(input):null,a=C.parseDelimitedMatrix(manual?(manual.error?'':crmCanonical(manual.rows)):input,'\\t');if(!a.length||manual?.error)return[];");
+crmReplace("const warnings=[...pre.warnings,...extra", "crmManualCheck(r,pre);const warnings=[...pre.warnings,...extra");
+crmReplace("case 'intake-undo':", "case 'intake-review-crm':return intakeQueue('crm','CRM hiện tại',C.parseDelimitedMatrix(r.crmPaste,'\\t'));\ncase 'intake-undo':");
+crmReplace('placeholder="Paste trực tiếp bảng CRM…"\')}', 'placeholder="Paste trực tiếp bảng CRM…"\')}\x24{report().crmPaste?btn("intake-review-crm","Kiểm tra cột"):""}');
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));

@@ -5,8 +5,8 @@ import {readFileSync} from 'node:fs';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const core=read('../../index.html').match(/<script[^>]+id="core"[^>]*>([\s\S]*?)<\/script>/)[1];
 function fixture(channel='MESS'){
-  const r={},ws={},ctx=vm.createContext({URL,console,document:{addEventListener(){}},db:{session:{channel}},workspace:()=>ws,report:()=>r,esc:String,msg:String,tsvCell:String});
-  vm.runInContext(core+'\nvar C=SieuCore.default;function cdLinkCode(n){return C.extractMetaReportCodeRaw(n,"cd")||n;}\n'+read('../pilot-intake.js')+'\n'+read('../pilot-link-review.js'),ctx);
+  const r={},ws={},ctx=vm.createContext({URL,console,document:{addEventListener(){}},db:{session:{channel}},workspace:()=>ws,report:()=>r,esc:String,msg:String,tsvCell:String,fmt:String,fingerprint:JSON.stringify,rk:String,crmApiState:()=>({source:"manual"})});
+  vm.runInContext(core+'\nvar C=SieuCore.default;function cdLinkCode(n){return C.extractMetaReportCodeRaw(n,"cd")||n;}\n'+read('../pilot-intake.js')+'\n'+read('../pilot-link-review.js')+'\n'+read('../pilot-crm-review.js'),ctx);
   return ctx;
 }
 const u='https://www.facebook.com/reel/1234/',v='https://www.facebook.com/a/posts/pfbid9876';
@@ -41,4 +41,52 @@ test('sheet selection, offset, manual mapping and row numbers',()=>{
   assert.match(plan.info,/4/);
   const q=file([['one','two'],[v,k]]);
   assert(f.intakePlan(q).error);q.cols={name:1,url:0};assert.ifError(f.intakePlan(q).error);
+});
+const head=['Mã','Mess','Contact','Đơn','DTKT','DTTC'];
+const row=[k,11,7,2,'2.500.000','1.250.000'];
+const crm=matrix=>file(matrix,{},'crm');
+function write(f,plan){
+  assert.ifError(plan.error);
+  Object.assign(f.report(),{crmBatches:plan.batches,crmPaste:plan.text});
+}
+test('CRM short columns, long columns and DTTC remain separate through a round trip',()=>{
+  const f=fixture();
+  const a=f.intakePlan(crm([head,row]));
+  write(f,a);
+  assert.deepEqual([...f.crmStored(a.text).rows[0]],[k,11,7,2,2500000,1250000]);
+  const b=f.intakePlan(crm([['Master_id','Conversation Count','Số điện thoại','Đơn khởi tạo','Doanh thu khởi tạo','Doanh thu thành công'],row]));
+  assert.match(b.error,/trùng/);
+  const noMess=crm([['Mã QC','SĐT','Đơn hàng','Doanh thu'],[k,5,1,2000]]);
+  assert.match(f.intakePlan({...noMess}).error,/hội thoại/);
+  assert.ifError(fixture('CD').intakePlan(noMess).error);
+});
+test('CRM errors, headerless manual mapping, DTTC-only and zero warning',()=>{
+  const f=fixture();
+  for(const bad of [-1,'NaN','','abc','4%','12.34',null])assert(f.intakePlan(crm([head,[k,11,bad,2,2000,0]])).error);
+  assert(f.intakePlan(crm([head,row,head,row])).error);
+  assert.match(f.intakePlan(crm([head.filter(x=>x!=='DTKT'),row])).error,/khởi tạo/);
+  const manual=crm([row]);
+  assert(f.intakePlan(manual).error);manual.cols={code:0,mess:1,contact:2,orders:3,dtkt:4,dttc:5};
+  assert.ifError(f.intakePlan(manual).error);
+  assert(f.intakePlan(crm([head,[k,0,0,0,0,0]])).risk);
+  const pre={errors:[],warnings:[]};
+  f.crmManualCheck({crmPaste:'Mã\tMess\nABC\t1'},pre);assert.equal(pre.errors[0].code,'CRM_COLUMNS');
+});
+test('CRM only replaces matching staff/day/page, deduplicates a batch even after appending',()=>{
+  const f=fixture();
+  const make=(page,n)=>crm([[...head,'Nhân sự','Ngày','Page ID'],[k,n,...row.slice(2),'Thọ','2026-12-19',page]]);
+  write(f,f.intakePlan(make('100',11)));
+  write(f,f.intakePlan({...make('200',11),mode:'append'}));
+  assert.match(f.intakePlan(make('100',11)).error,/trùng/);
+  write(f,f.intakePlan(make('100',15)));
+  assert.deepEqual(Array.from(f.crmStored(f.report().crmPaste).rows,r=>r[1]),[15,11]);
+  assert(f.intakePlan({...crm([head,row]),mode:'append'}).error);
+});
+test('unknown scope requires review, does not write on preview or repeat',()=>{
+  const f=fixture();
+  write(f,f.intakePlan(crm([head,row])));
+  const old=f.report().crmPaste;
+  const add=f.intakePlan({...crm([head,['OTHER',...row.slice(1)]]),mode:'append'});
+  assert(add.risk);assert.equal(f.report().crmPaste,old);write(f,add);
+  assert.match(f.intakePlan(crm([head,row])).error,/trùng/);
 });

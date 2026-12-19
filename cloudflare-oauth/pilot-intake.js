@@ -1,5 +1,5 @@
 // Files and clipboard go through the same review. Nothing is persisted by preview.
-function intakeKind(p){return ['links','report-links'].includes(p.kind);}
+function intakeKind(p){return ['links','report-links','crm'].includes(p.kind);}
 function intakeField(p){return p.kind==='links'?'posts':p.kind==='crm'?'crmPaste':'links';}
 function intakeRoot(p){return p.kind==='links'?workspace():report();}
 function intakeNorm(v){
