@@ -1,3 +1,4 @@
+import {installSafety} from './pilot-safety.mjs';
 import {install95} from './pilot95-hooks.mjs';
 import {readFile,writeFile,copyFile,mkdir,rm,cp} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
@@ -317,6 +318,7 @@ crmReplace("case 'clear-daily-posts':ws.posts='';", "case 'clear-daily-posts':p9
 crmReplace("ui.query='';closeModal();save();render();if(old!==scopeKey())", "ui.query='';if(old!==scopeKey())ui.reportQuery='';closeModal();save();render();if(old!==scopeKey())");
 crmReplace("guard(p.token);if(p.replaceSourceName)", "guard(p.token);if(!pendingImports.includes(p))throw Error('Đã hủy nhập Meta.');if(p.replaceSourceName)");
 crmReplace("set(resolveRoot(el.dataset.root),path,value);","if(el.dataset.root==='report'&&path[0]==='crmPaste'&&report().crmPaste!==value)delete report().crmBatches;set(resolveRoot(el.dataset.root),path,value);");
+html=installSafety(html);
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));

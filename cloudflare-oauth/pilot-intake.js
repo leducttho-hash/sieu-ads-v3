@@ -86,7 +86,7 @@ function intakeRevert(a){
 function intakeQueue(kind,name,matrix,extra={}){
   C.assertImportedRowCount(matrix.length,name);
   const p={kind,name,id:id(),token:capture(),scope:scopeKey(),sheets:[{matrix,name}],sheet:0,header:1,...extra};
-  pendingImports.push(p);openImport(p);
+  intakeReset();pendingImports.push(p);openImport(p);
 }
 document.addEventListener('paste',e=>{
   const el=e.target;
@@ -109,5 +109,24 @@ function intakeClearPending(){
     const item=pendingImports[i];
     if(item.kind==='report'?item.scope===pilotSavedMergeKey():
       ['report-links','crm','report-profile'].includes(item.kind)&&item.scope===scopeKey())pendingImports.splice(i,1);
+  }
+}
+function intakeActive(){
+  return modalState?.type==='import'?pendingImports.find(p=>p.id===modalState.id):null;
+}
+function intakeReset(){
+  importCancel++;
+  pendingImports.length=0;
+  reportCache=null;
+  clearTimeout(compactRefresh);
+  for(const [k,record] of pilotUiUploads)if(record.state==='pending')pilotUiUploads.delete(k);
+}
+document.addEventListener('cancel',e=>{
+  if(e.target.id!=='modal'||!intakeActive())return;
+  e.preventDefault();closeModal();render();
+},true);
+function intakeDiscarded(id){
+  for(const [key,record] of pilotUiUploads){
+    if(record.pending.delete(id)&&!record.pending.size)pilotUiUploads.delete(key);
   }
 }

@@ -293,7 +293,7 @@ async function p95Busy(key,label,el,fn,done){
 }
 const p95OriginalFiles=selectFiles;
 selectFiles=async function(kind,files){
-  return p95Busy('read-'+kind,'Đang đọc '+files.length+' tệp',null,()=>p95OriginalFiles(kind,files));
+  return p95Busy('read-'+kind+'-'+importCancel,'Đang đọc '+files.length+' tệp',null,()=>p95OriginalFiles(kind,files));
 };
 const p95Before=perform;
 perform=async function(action,a={},el){

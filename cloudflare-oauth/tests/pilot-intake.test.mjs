@@ -122,3 +122,10 @@ test('identical rows require review without discarding legitimate conversions',(
   assert.equal(f.crmStored(repeat.text).rows.length,2);
   assert(!f.intakePlan(crm([[...head,'Ad ID'],[...row,'1'],[...row,'2']])).risk);
 });
+test('closing a batch invalidates pending mappings, guards and delayed file reads',()=>{
+  const f=fixture(),a={id:'A'},b={id:'B'};
+  Object.assign(f,{modalState:{type:'import',id:'A'},pendingImports:[a,b],pilotUiUploads:new Map(),importCancel:0,compactRefresh:0,clearTimeout});
+  assert.equal(f.intakeActive(),a);f.intakeReset();
+  assert.equal(f.importCancel,1);assert.equal(f.pendingImports.length,0);assert.equal(f.intakeActive(),undefined);
+  f.guard=()=>{};assert.throws(()=>f.intakeCommit(a),/Dữ liệu đã thay đổi/);
+});
