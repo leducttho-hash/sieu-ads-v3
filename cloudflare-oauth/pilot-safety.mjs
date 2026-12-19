@@ -28,5 +28,13 @@ export function installSafety(html){
   patch('if(p.token!==capture())throw Error(', 'p.auto=false;if(p.token!==capture())throw Error(');
   patch("case 'close-modal':closeModal();return;", "case 'close-modal':{const pending=intakeActive();closeModal();if(pending)render();return;}");
   patch('pendingImports.splice(i,1);closeModal();const next=', 'pendingImports.splice(i,1);intakeDiscarded(a.id);closeModal();const next=');
+  const named=html.match(/if\(kind==='report'&&\(report\(\).sources.some.*?continue;}/)?.[0];
+  patch(named,'');
+  patch("if(p.kind==='source'){const curHeader=","if(p.kind==='report')mapHTML+=metaPanel(p);if(p.kind==='source'){const curHeader=");
+  patch('if(el.dataset.importMap){const p=pendingImports.find(p=>p.id===modalState?.id);if(p)p.mapping[el.dataset.importMap]=Number(el.value);return;}',
+    "if(el.dataset.importMap||el.dataset.metaPick){const p=intakeActive();if(p){if(el.dataset.metaPick)p.metaPick=Number(el.value);else{delete p.metaPick;p.mapping[el.dataset.importMap]=Number(el.value);}openImport(p);}return;}");
+  patch('delete p.mapping;delete p.sourceMapping;', 'delete p.metaPick;delete p.mapping;delete p.sourceMapping;');
+  const write=html.match(/if\(p.kind==='report'\)\{const e=C.validateMetaMapping.*?report\(\).ack=\[\];}/)?.[0];
+  patch(write,"if(p.kind==='report'){if(!await metaCommit(p,h,data,mode))return;}");
   return html;
 }

@@ -6,7 +6,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const core=read('../../index.html').match(/<script[^>]+id="core"[^>]*>([\s\S]*?)<\/script>/)[1];
 function fixture(channel='MESS'){
   const r={},ws={},ctx=vm.createContext({URL,console,document:{addEventListener(){}},db:{session:{channel}},workspace:()=>ws,report:()=>r,esc:String,msg:String,tsvCell:String,fmt:String,fingerprint:JSON.stringify,rk:String,crmApiState:()=>({source:"manual"})});
-  vm.runInContext(core+'\nvar C=SieuCore.default;function cdLinkCode(n){return C.extractMetaReportCodeRaw(n,"cd")||n;}\n'+read('../pilot-intake.js')+'\n'+read('../pilot-link-review.js')+'\n'+read('../pilot-crm-review.js'),ctx);
+  vm.runInContext(core+'\nvar C=SieuCore.default;function cdLinkCode(n){return C.extractMetaReportCodeRaw(n,"cd")||n;}\n'+read('../pilot-intake.js')+'\n'+read('../pilot-link-review.js')+'\n'+read('../pilot-crm-review.js')+'\n'+read('../pilot-meta-review.js'),ctx);
   return ctx;
 }
 const u='https://www.facebook.com/reel/1234/',v='https://www.facebook.com/a/posts/pfbid9876';
@@ -128,4 +128,17 @@ test('closing a batch invalidates pending mappings, guards and delayed file read
   assert.equal(f.intakeActive(),a);f.intakeReset();
   assert.equal(f.importCancel,1);assert.equal(f.pendingImports.length,0);assert.equal(f.intakeActive(),undefined);
   f.guard=()=>{};assert.throws(()=>f.intakeCommit(a),/Dữ liệu đã thay đổi/);
+});
+test('Meta import compares contents independently of filename, ordering, account and date format',()=>{
+  const f=fixture(),r=f.report();r.sources=[];
+  const source=(name,rows)=>({...file([['Ad Name','Spend','Results','Account ID','Ad ID','Ngày'],...rows]),kind:'report',header:1,name,mapping:{code:0,spend:1,result:2}});
+  const a=[raw,'170.000','5','100','120200000000000001','19/12/2026'],b=['other',250000,11,'100','120200000000000002','19/12/2026'];
+  const plan=f.metaPlan(source('A',[a,b]));assert(!plan.error);
+  r.sources.push({name:'A',metaRowsV2:plan.records,rows:[]});
+  assert.match(f.metaPlan(source('B',[b,[raw,170000,5,'100',a[4],'2026-12-19']])).error,/Trùng/);
+  assert(f.metaPlan(source('overlap',[a])).risk);
+  const independent=f.metaPlan(source('A',[[raw,170000,5,'101',a[4],a[5]]]));
+  assert(!independent.risk);assert.equal(independent.index,-1);
+  assert(!f.metaPlan(source('later',[[...a.slice(0,-1),'20/12/2026']])).risk);
+  assert.equal(f.metaPlan(source('replace',[[raw,210000,...a.slice(2)]])).index,0);
 });

@@ -73,8 +73,8 @@ function intakeRevert(a){
   const u=intakeUndo,c=db.checkpoints.find(x=>x.id===a.id);
   if(!u||u.id!==a.id||!c||capture()!==u.token)throw Error('Chọn đúng phiên trong Khôi phục từng phần.');
   const daily=u.field==='posts',root=daily?workspace():report(),before=daily?c.scope:c.report;
-  if(root[u.field]!==u.after)throw Error('Dữ liệu đã đổi. Dùng Khôi phục từng phần để xem lại.');
-  root[u.field]=before[u.field];
+  if(u.field==='sources'?root.sources.length!==u.after.length||u.after.some((s,i)=>s!==root.sources[i]):root[u.field]!==u.after)throw Error('Dữ liệu đã đổi. Dùng Khôi phục từng phần để xem lại.');
+  root[u.field]=clone(before[u.field]);
   if(!daily)root.ack=[];
   if(u.field==='links')root.dailyGeneratedLinks=clone(before.dailyGeneratedLinks||[]);
   if(u.field==='crmPaste'){
