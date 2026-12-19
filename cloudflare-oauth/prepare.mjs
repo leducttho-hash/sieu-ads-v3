@@ -267,7 +267,7 @@ for(const channel of ['MESS','CĐ']){
 }
 const intakeFiles=['pilot-intake.js','pilot-link-review.js','pilot-crm-review.js'];
 const intakeCode=(await Promise.all(intakeFiles.map(file=>readFile(resolve(here,file),'utf8')))).join('\n');
-crmReplace('const sheets=await readMatrices(file);',"const sheets=await readMatrices(file,kind==='links'||kind==='report-links');");
+crmReplace('const sheets=await readMatrices(file);',"const sheets=await readMatrices(file,kind==='crm'||kind==='report'?'dates':kind==='links'||kind==='report-links');");
 crmReplace('async function readMatrices(file){','async function readMatrices(file,readPosts=false){');
 crmReplace("workerCall('parse',{name:file.name,buffer}", "workerCall('parse',{name:file.name,buffer,readPosts}");
 crmReplace('const {name,buffer}=e.data;', 'const {name,buffer,readPosts}=e.data;');
@@ -276,13 +276,17 @@ crmReplace('function matrixFromSheet(ws){','function matrixFromSheet(ws,readPost
 for(const [anchor,change] of [
   ['const matrix=[],formulaCells=[];', 'const matrix=[],formulaCells=[],postTargets={};'],
   ['const c=ws.getRow(i).getCell(j),v=c.value;',String.raw`const c=ws.getRow(i).getCell(j),v=c.value;
-    if(readPosts&&v&&typeof v==='object'){
+    if(readPosts==='dates'){
+      const date=v?.result??v;
+      if(date instanceof Date&&Number.isFinite(date.getTime())){row.push(date.toISOString().slice(0,10));continue;}
+    }
+    if(readPosts===true&&v&&typeof v==='object'){
       const literal=/^\s*=?\s*HYPERLINK\s*\(\s*"([^"]+)"\s*(?:[,;]\s*"((?:""|[^"])*)"\s*)?\)\s*$/i.exec(v.formula||'');
       const target=v.hyperlink||literal?.[1];
       if(literal?.[2]&&v.result==null)v.text=literal[2].replace(/""/g,'"');
       if(target)postTargets[(i-1)+':'+(j-1)]=target;
     }`],
-  ['return{name:ws.name,matrix,formulaCells};','return{name:ws.name,matrix,formulaCells,...(readPosts?{postTargets}:{})};']
+  ['return{name:ws.name,matrix,formulaCells};','return{name:ws.name,matrix,formulaCells,...(readPosts===true?{postTargets}:{})};']
 ]){
   if(html.split(anchor).length!==3)throw Error('Pilot Excel readers changed: '+anchor);
   html=html.replaceAll(anchor,()=>change);

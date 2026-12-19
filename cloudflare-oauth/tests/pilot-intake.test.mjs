@@ -90,3 +90,35 @@ test('unknown scope requires review, does not write on preview or repeat',()=>{
   assert(add.risk);assert.equal(f.report().crmPaste,old);write(f,add);
   assert.match(f.intakePlan(crm([head,row])).error,/trùng/);
 });
+test('CD without a conversation column survives canonical save, reload and replacement',()=>{
+  const f=fixture('CD'),m=crm([['Mã','Contact','Đơn','DTKT'],[k,5,2,4000000]]);
+  write(f,f.intakePlan(m));
+  const data=f.crmStored(f.report().crmPaste);
+  assert(!data.error);assert.deepEqual([...data.rows[0]],[k,'',5,2,4000000,'']);
+  assert.match(f.intakePlan(m).error,/trùng/);
+});
+const scoped=(...tuples)=>crm([[...head,'Nhân sự','Kỳ báo cáo','Page ID'],...tuples.map(t=>[...row,...t])]);
+test('real dates, serials, reordered data and intersecting reporting intervals',()=>{
+  const f=fixture(),day='2026-12-19',serial=Date.parse(day)/86400000+25569;
+  write(f,f.intakePlan(scoped(['Thọ',day,'1'])));
+  for(const date of [serial,'19/12/2026','19-12-2026','2026-12-19 00:00:00'])
+    assert.match(f.intakePlan(scoped(['THỌ',date,'1'])).error,/trùng/);
+  const intersect=f.intakePlan({...scoped(['Thọ','13/12/2026 – 19/12/2026','1']),mode:'append'});
+  assert(intersect.risk);assert(!intersect.fields.includes('Cộng thêm'));assert.match(intersect.info,/Trùng kỳ/);
+  assert(f.intakePlan(scoped(['Thọ','31/02/2026','1'])).error);
+  write(f,f.intakePlan(scoped(['Thọ','2026-12-20','1'])));
+  assert.equal(f.crmStored(f.report().crmPaste).rows.length,2);
+});
+test('do not collapse swapped owners and pages into an identical source',()=>{
+  const f=fixture(),day='2026-12-19';
+  write(f,f.intakePlan(scoped(['Thọ',day,'1'],['My',day,'2'])));
+  assert.match(f.intakePlan(scoped(['My',day,'2'],['Thọ',day,'1'])).error,/trùng/);
+  const other=f.intakePlan(scoped(['Thọ',day,'2'],['My',day,'1']));
+  assert.match(other.label,/cộng thêm/);assert(!other.risk);
+});
+test('identical rows require review without discarding legitimate conversions',()=>{
+  const f=fixture(),repeat=f.intakePlan(crm([head,row,row]));
+  assert(repeat.risk);assert.match(repeat.info,/2 và 3/);
+  assert.equal(f.crmStored(repeat.text).rows.length,2);
+  assert(!f.intakePlan(crm([[...head,'Ad ID'],[...row,'1'],[...row,'2']])).risk);
+});
