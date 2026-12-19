@@ -150,19 +150,22 @@ const savedMergesAddon=await readFile(resolve(here,'pilot-saved-merges.js'),'utf
 crmReplace("document.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))",savedMergesAddon+"\ndocument.addEventListener('click',e=>{if(!e.target.closest('details.inline-menu'))");
 const reportFactory=html.match(/^function report\(\)\{return (db\.reports\[key\(db\.session\.user,db\.session\.channel\)\]\?\?=.*);\}$/m)?.[0];
 if(!reportFactory)throw Error('Saved merge report factory changed');
-crmReplace(reportFactory,reportFactory.replace('return db.reports','const r=db.reports').replace(/;\}$/, ';return pilotBindSavedMerges(r);}'));
+crmReplace(reportFactory,reportFactory.replace('key(db.session.user,db.session.channel)','pilotSavedMergeKey()').replace('return db.reports','const r=db.reports').replace(/;\}$/, ';return pilotBindSavedMerges(r);}'));
 crmReplace('r.mappings={...r.mappings,...Object.fromEntries(m.pairs.map(p=>[p.crm,p.meta]))};','pilotSetSavedMerges(r,{...r.mappings,...Object.fromEntries(m.pairs.map(p=>[p.crm,p.meta]))});');
 crmReplace('r.mappings=before;reportCache=null;', 'pilotSetSavedMerges(r,before);reportCache=null;');
 crmReplace('db.reports[key(u.id,p.channel)]=clone(p.report);', 'pilotRestoreReportWithMerges(p.report);');
 crmReplace('db.reports[key(u.id,db.session.channel)]=clone(c.report);', 'pilotRestoreReportWithMerges(c.report);');
 crmReplace('db.reports[key(user().id,db.session.channel)]=clone(data.data);', 'pilotRestoreReportWithMerges(data.data);');
+crmReplace('db.reports[key(u.id,db.session.channel)]=undefined','delete db.reports[pilotSavedMergeKey()]');
+html=html.replaceAll('key(user().id,db.session.channel)','pilotSavedMergeKey()');
+
 // Preserve links of other MESS warehouses across clear, undo and backup.
 crmReplace("report:clone(report())","report:clone(pilotReportSnapshot())");
 crmReplace("case 'clear-report':checkpoint('Trước xóa phiên báo cáo');",
   "case 'clear-report':checkpoint('Trước xóa phiên báo cáo');if(db.session.channel==='MESS'&&db.messPostLinks)delete db.messPostLinks[scopeKey()];");
 crmReplace("namedBackup('SIEUADS_REPORT_SESSION',{channel:db.session.channel,data:r})",
   "namedBackup('SIEUADS_REPORT_SESSION',{channel:db.session.channel,data:pilotReportSnapshot()})");
-crmReplace("case 'clear-report-links':r.links='';","case 'mess-link-archive':return pilotShowMessLinkArchive();\ncase 'clear-report-links':r.links='';");
+crmReplace("case 'clear-report-links':r.links='';","case 'mess-old-review':return pilotReviewOld();\ncase 'mess-old-copy':return pilotCopyOld();\ncase 'mess-link-archive':return pilotShowMessLinkArchive();\ncase 'clear-report-links':r.links='';");
 crmReplace("${btn('pull-daily-links','Lấy từ Daily',{},'soft-indigo')}","${pilotMessArchiveButton()}${btn('pull-daily-links','Lấy từ Daily',{},'soft-indigo')}");
 // Daily MESS reuses the existing Daily permalink input and bulk-copy action.
 // No new mapping, storage, report or export behavior is introduced.

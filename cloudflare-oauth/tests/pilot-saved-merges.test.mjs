@@ -81,7 +81,7 @@ test('single confirmation and both explicit delete paths update durable pairs wi
   assert(f.stored.checkpoints.some(p=>p.report.mappings[CRM]===META),'old checkpoint must not resurrect the deleted pair');
 });
 
-test('saved pairs retain current user/channel isolation and warehouse sharing',async()=>{
+test('saved pairs retain current user/channel isolation and only share CD between warehouses',async()=>{
   const f=fixture();await f.load();const c=f.ctx;
   for(const uid of ['ThoLD','Mynnh','Huyenbtt'])for(const channel of ['CD','MESS']){
     c.db.session.user=uid;c.db.session.channel=channel;
@@ -89,7 +89,7 @@ test('saved pairs retain current user/channel isolation and warehouse sharing',a
   }
   for(const uid of ['ThoLD','Mynnh','Huyenbtt'])for(const channel of ['CD','MESS']){
     c.db.session.user=uid;c.db.session.channel=channel;c.db.session.warehouse='another';
-    await c.run('clear-report');assert.equal(c.report().mappings[CRM],uid+'-'+channel);
+    await c.run('clear-report');assert.equal(c.report().mappings[CRM],channel==='MESS'?undefined:uid+'-'+channel);
   }
 });
 
@@ -131,7 +131,7 @@ test('explicit report-session import replaces saved pairs; JSON full backups reb
 test('patch changes no matching, metrics, normalization, permalink or export logic',()=>{
   const originalApp=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)].find(s=>s[2].includes('function normalizedFive()'))[2];
   for(const name of ['reportData','crmData','rk','compute','buildData','scaleData','validateMergeBatch']){
-    const patchedFunction=source(name);assert(originalApp.includes(patchedFunction),name+' must remain byte-identical');
+    const patchedFunction=source(name).replace('x.scope===pilotSavedMergeKey()', 'x.scope===key(user().id,db.session.channel)');assert(originalApp.includes(patchedFunction),name+' must remain byte-identical');
   }
   assert(!addon.includes('fetch('));assert(!addon.includes('localStorage'));assert(!addon.includes('setInterval'));
 });
@@ -148,11 +148,12 @@ test('MESS report uses the active warehouse for permalinks and manual decisions 
   c.db.session.warehouse='gia-su-toan-khtn';
   assert.equal(c.report().links,'');assert.deepEqual(plain(c.report().linkMappings),{});
   assert.deepEqual(plain(c.report().rejectedLinks),[]);
-  assert.equal(f.data().rows.find(row=>row.code===META).links,'');
+  assert.equal(f.data().rows.length,0);assert.equal(c.report().crmPaste,'');f.seed();
+  assert.equal(report.links,moet);
   c.report().links=gs;
   assert.equal(f.data().rows.find(row=>row.code===META).links,'https://example.test/gs');
   const saved=structuredClone(c.db);
-  assert(!Object.hasOwn(saved.reports['ThoLD|MESS'],'links'));
+  assert(!Object.hasOwn(saved.reports['ThoLD|moet|MESS'],'links'));
   assert.equal(saved.messPostLinks['ThoLD|moet|MESS'].links,moet);
   await c.run('clear-report-links');assert.equal(c.report().links,'');
   c.db.session.warehouse='moet';assert.equal(c.report().links,moet);
@@ -188,7 +189,7 @@ test('legacy mixed MESS links are preserved once for review, without picking an 
   Object.assign(c.db.session,{channel:'MESS',warehouse:'moet'});
   const shared={links:'moet\thttps://example.test/a\ngs\thttps://example.test/b',linkMappings:{x:'a'},rejectedLinks:['b']};
   c.db.reports['ThoLD|MESS']={...shared,mappings:{old:'pair'}};
-  assert.equal(c.report().links,'');assert.equal(c.report().mappings.old,'pair');
+  assert.equal(c.report().links,'');assert.equal(c.report().mappings.old,undefined);
   c.report().links='new';
   c.pilotRestoreReportWithMerges({...shared,mappings:{}});
   assert.equal(c.report().links,'new');
