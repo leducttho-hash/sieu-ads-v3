@@ -36,5 +36,10 @@ export function installSafety(html){
   patch('delete p.mapping;delete p.sourceMapping;', 'delete p.metaPick;delete p.mapping;delete p.sourceMapping;');
   const write=html.match(/if\(p.kind==='report'\)\{const e=C.validateMetaMapping.*?report\(\).ack=\[\];}/)?.[0];
   patch(write,"if(p.kind==='report'){if(!await metaCommit(p,h,data,mode))return;}");
+  patch('posts=parsePosts(ws.posts),parsed=',"posts=parsePosts(ws.posts),messLinks=channel==='MESS'?messPostIndex(posts):null,parsed=");
+  const matcher=html.match(/postPermalink:\(C\.matchPostPermalink\(.*?\.permalink:''\),rawContent:p.rawContent/)?.[0];
+  patch(matcher,"...messPostMatch(messLinks,raw,p.rawContent,matched?.mixCode),rawContent:p.rawContent");
+  patch("r.dailyGeneratedLinks=[];r.links='';","r.dailyGeneratedLinks=[];delete r.linkReviewNote;r.links='';");
+  patch("set(resolveRoot(el.dataset.root),path,value);","if(el.dataset.root==='report'&&path[0]==='links'&&report().links!==value)delete report().linkReviewNote;set(resolveRoot(el.dataset.root),path,value);");
   return html;
 }

@@ -85,11 +85,44 @@ function linkReview(p){
   if(!error&&!rows.length)error='Chưa có link bài viết Facebook hợp lệ. Kiểm tra cột, link chia sẻ hoặc trang đích.';
   const merge=error?{}:intakeLinkMerge(p,rows);
   const info=msg(rows.length+'/'+(rows.length+bad.length)+' dòng có cặp mã và link hợp lệ')+(bad.length?msg(bad.length+' dòng thiếu tên hoặc link chưa xác định, sẽ bỏ qua · '+bad.slice(0,12).join(', '),'warn'):'')+(merge.info||'');
-  return {...merge,fields,error:error||merge.error,info,preview};
+  const skipped=bad.length?bad.length+' dòng bị bỏ qua · Dòng '+bad.slice(0,12).join(', '):'';
+  return {...merge,fields,error:error||merge.error,info,preview,skipped,
+    done:[merge.done,skipped].filter(Boolean).join(' · ')};
 }
 function intakeDaily(){
   const all=$('#intake-daily')?.value==='all',cd=db.session.channel==='CD';
   const rows=compute().filter(x=>(all||x.selected)&&x.postPermalink).map(x=>[cd?dailyPermalinkCodes(x)[0]:x.mixCode||C.canonicalizeAdsContentIdentity(x.contentCode,x.rawContent),x.postPermalink]);
   if(!rows.length)throw Error(all?'Kho này chưa có dòng Daily kèm link.':'Chưa có link trong các dòng Daily đã chọn.');
   intakeQueue('report-links','Daily · chỉ bổ sung link thiếu',[['Mã','Permalink'],...rows],{supplement:true});
+}
+
+// Preserve the entire MESS code. An arbitrary leading character is not a
+// content/media separator. Only documented technical suffixes may be stripped.
+function messPostIndex(posts){
+  const exact=new Map(),aliases=new Map();
+  function add(map,key,url){
+    if(!key)return;
+    if(!map.has(key))map.set(key,new Set());
+    map.get(key).add(url);
+  }
+  for(const {adName,permalink} of posts){
+    const code=intakeLinkKey(adName);
+    add(exact,code,permalink);
+    add(aliases,code.replace(/-(PXN|PNX)$/,''),permalink);
+  }
+  return {exact,aliases};
+}
+function messPostMatch(index,raw,marker,mix){
+  const code=C.canonicalizeAdsContentIdentity(C.extractDailyContentCode(raw),marker);
+  const keys=[...new Set([code,mix].filter(Boolean).map(v=>String(v).normalize('NFKC').trim().toUpperCase()))];
+  for(const map of [index.exact,index.aliases]){
+    for(const key of keys){
+      // A basic catalog match must never remove a user-supplied variant.
+      if(key!==keys[0]&&/(?:8B|TET|NOEL|TVKT|-L\d+|-TN)(?:-|$)/.test(keys[0]))continue;
+      const urls=map.get(map===index.exact?key:key.replace(/-(PXN|PNX)$/,''));
+      if(urls)return urls.size===1?{postPermalink:[...urls][0]}:
+        {postPermalink:'',warnings:['Có nhiều link cho '+key+'. Kiểm tra Link bài viết.']};
+    }
+  }
+  return {postPermalink:''};
 }

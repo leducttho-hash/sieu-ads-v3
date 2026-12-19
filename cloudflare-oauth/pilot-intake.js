@@ -52,21 +52,26 @@ function intakeCommit(p){
   const plan=intakePlan(p);
   if(plan.error)throw Error(plan.error);
   if(plan.risk&&!$('#intake-risk')?.checked)throw Error('Vui lòng xác nhận cảnh báo trước khi nhập.');
-  if(plan.text===p.prior){p.done='Trùng dữ liệu · giữ nguyên';return;}
+  if(plan.text===p.prior){p.done=plan.skipped||'Trùng dữ liệu · giữ nguyên';p.skipped=plan.skipped;return;}
   const point=p95Point('Trước nhập '+p.name);
   root[field]=plan.text;
   if(p.kind!=='links')root.ack=[];
   if(p.kind==='crm'){
     crmApiInvalidate();crmApiState().source='manual';root.crmBatches=plan.batches;
   }
-  if(p.kind==='report-links')root.dailyGeneratedLinks=[];
+  if(p.kind==='report-links'){
+    root.dailyGeneratedLinks=[];
+    if(plan.skipped)root.linkReviewNote=p.name+' · '+plan.skipped;
+    else delete root.linkReviewNote;
+  }
+  p.skipped=plan.skipped;
   p.done=plan.done;
   intakeUndo={id:point.id,field,token:p.token,after:plan.text};
   p.undoId=point.id;
 }
 let intakeUndo=null;
 function intakeDone(p){
-  notice(p.done||'Đã nhập '+p.name,'success');
+  notice(p.done||'Đã nhập '+p.name,p.skipped?'warn':'success');
   if(p.undoId)$('#toast .toast-main')?.insertAdjacentHTML('afterend',btn('intake-undo','Hoàn tác',{id:p.undoId}));
 }
 function intakeRevert(a){
@@ -76,7 +81,7 @@ function intakeRevert(a){
   if(u.field==='sources'?root.sources.length!==u.after.length||u.after.some((s,i)=>s!==root.sources[i]):root[u.field]!==u.after)throw Error('Dữ liệu đã đổi. Dùng Khôi phục từng phần để xem lại.');
   root[u.field]=clone(before[u.field]);
   if(!daily)root.ack=[];
-  if(u.field==='links')root.dailyGeneratedLinks=clone(before.dailyGeneratedLinks||[]);
+  if(u.field==='links'){root.dailyGeneratedLinks=clone(before.dailyGeneratedLinks||[]);root.linkReviewNote=before.linkReviewNote;}
   if(u.field==='crmPaste'){
     root.crmBatches=clone(before.crmBatches||[]);
     crmApiInvalidate();crmApiState().source=before.crmApiInputsV1?.[crmApiScope()]?.source||'manual';

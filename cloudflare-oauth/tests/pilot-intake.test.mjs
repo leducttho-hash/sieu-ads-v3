@@ -142,3 +142,12 @@ test('Meta import compares contents independently of filename, ordering, account
   assert(!f.metaPlan(source('later',[[...a.slice(0,-1),'20/12/2026']])).risk);
   assert.equal(f.metaPlan(source('replace',[[raw,210000,...a.slice(2)]])).index,0);
 });
+test('exact Daily MESS identity including technical and seasonal variants',()=>{
+  const f=fixture(),resolve=(key,...entries)=>f.messPostMatch(f.messPostIndex(entries.map(([adName,permalink])=>({adName,permalink}))),key,key,null);
+  assert.equal(resolve(k,['X'+k,u]).postPermalink,'');
+  assert.equal(resolve(k,['X'+k,u],[raw,v]).postPermalink,v);
+  assert.equal(resolve(k,[k+'-PXN',u]).postPermalink,u);
+  assert.equal(resolve(k,[k+'-L12',u]).postPermalink,'');
+  assert.equal(resolve(k,[k,u],[raw,v]).postPermalink,'');
+  for(const tag of ['8B','TET','NOEL','-L12','-TN'])assert.equal(resolve(k+tag,[k,u]).postPermalink,'');
+});
