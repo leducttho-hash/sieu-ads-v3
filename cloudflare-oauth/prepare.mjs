@@ -157,7 +157,11 @@ crmReplace('db.reports[key(u.id,p.channel)]=clone(p.report);', 'pilotRestoreRepo
 crmReplace('db.reports[key(u.id,db.session.channel)]=clone(c.report);', 'pilotRestoreReportWithMerges(c.report);');
 crmReplace('db.reports[key(user().id,db.session.channel)]=clone(data.data);', 'pilotRestoreReportWithMerges(data.data);');
 crmReplace('db.reports[key(u.id,db.session.channel)]=undefined','delete db.reports[pilotSavedMergeKey()]');
-html=html.replaceAll('key(user().id,db.session.channel)','pilotSavedMergeKey()');
+for(const prefix of ['x.scope===','s.scope===',"scope:kind==='report'?"]){
+  crmReplace(prefix+'key(user().id,db.session.channel)',prefix+'pilotSavedMergeKey()');
+}
+html=html.replaceAll('p.scope===key(user().id,db.session.channel)','p.scope===pilotSavedMergeKey()');
+crmReplace("scope:key(u.id,db.session.channel),sheet:0","scope:pilotSavedMergeKey(),sheet:0");
 
 // Preserve links of other MESS warehouses across clear, undo and backup.
 crmReplace("report:clone(report())","report:clone(pilotReportSnapshot())");
@@ -301,6 +305,14 @@ crmReplace("a=C.parseDelimitedMatrix(crmApiInputText(r),'\\t');if(!a.length)retu
 crmReplace("const warnings=[...pre.warnings,...extra", "crmManualCheck(r,pre);const warnings=[...pre.warnings,...extra");
 crmReplace("case 'intake-undo':", "case 'intake-review-crm':return intakeQueue('crm','CRM hiện tại',C.parseDelimitedMatrix(r.crmPaste,'\\t'));\ncase 'intake-undo':");
 crmReplace('placeholder="Paste trực tiếp bảng CRM…"\')}', 'placeholder="Paste trực tiếp bảng CRM…"\')}\x24{report().crmPaste?btn("intake-review-crm","Kiểm tra cột"):""}');
+// Cancel stale work before replacing the database or changing report context.
+crmReplace('db=incoming;db.revision=storeRev;', 'crmApiInvalidate();importCancel++;pendingImports.length=0;intakeUndo=null;clearTimeout(compactRefresh);db=incoming;db.revision=storeRev;');
+crmReplace("case 'clear-report':checkpoint(", "case 'clear-report':crmApiInvalidate();clearTimeout(compactRefresh);intakeClearPending();checkpoint(");
+crmReplace("case 'clear-report-links':r.links='';","case 'clear-report-links':p95Point('Trước xóa link báo cáo');r.dailyGeneratedLinks=[];r.links='';");
+crmReplace("case 'clear-daily-posts':ws.posts='';", "case 'clear-daily-posts':p95Point('Trước xóa link Daily');ws.posts='';");
+crmReplace("ui.query='';closeModal();save();render();if(old!==scopeKey())", "ui.query='';if(old!==scopeKey())ui.reportQuery='';closeModal();save();render();if(old!==scopeKey())");
+crmReplace("guard(p.token);if(p.replaceSourceName)", "guard(p.token);if(!pendingImports.includes(p))throw Error('Đã hủy nhập Meta.');if(p.replaceSourceName)");
+crmReplace("set(resolveRoot(el.dataset.root),path,value);","if(el.dataset.root==='report'&&path[0]==='crmPaste'&&report().crmPaste!==value)delete report().crmBatches;set(resolveRoot(el.dataset.root),path,value);");
 await writeFile(resolve(out,'index.html'),html);
 await copyFile(resolve(here,'backend-client.js'),resolve(out,'backend-client.js'));
 await copyFile(resolve(here,'crm-api-panel.css'),resolve(out,'crm-api-panel.css'));

@@ -12,7 +12,8 @@ function crmCanonical(rows){
   return [Object.values(intakeMetrics).map(a=>a[0]),...rows].map(row=>row.map(tsvCell).join('\t')).join('\n');
 }
 function crmInteger(raw,money){
-  const v=String(raw??'').trim().replace(money?/\s*(?:đ|₫|vnd)$/i:/$^/,'');
+  const text=String(raw??'').trim();
+  const v=money?text.replace(/\s*(?:đ|₫|vnd)$/i,''):text;
   if(!/^(?:\d+|\d{1,3}([., \u00a0])\d{3}(?:\1\d{3})*)$/.test(v))return null;
   const n=Number(v.replace(/\D/g,''));
   return Number.isSafeInteger(n)?n:null;
@@ -81,7 +82,7 @@ function crmReview(p){
   if(data.error)return {preview,fields,error:data.error};
   const r=report(),prior=r.crmPaste||'',old=crmStored(prior);
   const incoming={size:rows.length,dimensions,name:p.name};
-  const batches=r.crmBatches?.stamp===fingerprint(prior)?r.crmBatches.list:[{size:old.rows.length,dimensions:old.dimensions}];
+  const batches=!old.error&&r.crmBatches?.stamp===fingerprint(prior)&&Array.isArray(r.crmBatches.list)?r.crmBatches.list:[{size:old.rows.length,dimensions:old.dimensions}];
   const digest=crmDigest(rows);
   let offset=0,same=-1,duplicate=false,overlap=false;
   const known=ds=>ds.length===3&&ds.every((v,i)=>v.length||(i===2&&db.session.channel==='CD'));
@@ -102,7 +103,7 @@ function crmReview(p){
   if(prior.trim()){
     const options=[['replace',same>=0?'Thay đúng nguồn cùng kỳ':'Thay toàn bộ CRM dán/file']];
     if(!old.error&&same<0)options.push(['append','Cộng thêm nguồn khác']);
-    const append=p.mode==='append'&&options.length>1;
+    const append=(p.mode==='append'||(!p.mode&&!overlap))&&options.length>1;
     fields+='<label>Cách cập nhật<select data-intake-choice="mode">'+options.map(([k,t])=>intakeOption(k,t,append?'append':'replace')).join('')+'</select></label>';
     if(append){
       list=[...batches,incoming];next=[...old.rows,...rows];label='Xác nhận cộng thêm';

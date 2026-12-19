@@ -38,12 +38,11 @@ function intakeChange(el){
   if(el.dataset.intakeCol)p.cols[el.dataset.intakeCol]=Number(el.value);
   else if(el.dataset.intakeChoice)p[el.dataset.intakeChoice]=el.value;
   else{
-    delete p.cols;
+    delete p.cols;delete p.prefer;delete p.mode;
     p.fixed=el.id==='import-header';
     if(p.fixed)p.header=Math.max(0,Math.trunc(Number(el.value)||0));
     else p.sheet=Number(el.value);
   }
-  p.acceptRisk=false;
   openImport(p);return true;
 }
 function intakeCommit(p){
@@ -97,9 +96,18 @@ document.addEventListener('paste',e=>{
   const kind={crmPaste:'crm',posts:'links',links:'report-links'}[path[0]];
   const text=e.clipboardData?.getData('text/plain');
   if(!kind||!text||!/[\t\r\n;,]/.test(text))return;
+  if(kind!=='crm'&&/^https?:\/\/\S+$/i.test(text.trim())&&!/[\t\n]/.test(text.trim()))return;
   e.preventDefault();e.stopImmediatePropagation();
   safely(()=>{
     const sep=text.includes('\t')?'\t':text.split(/\r?\n/)[0].includes(';')?';':',';
     intakeQueue(kind,'Dữ liệu dán',C.parseDelimitedMatrix(text,sep));
   });
 },true);
+function intakeClearPending(){
+  importCancel++;
+  for(let i=pendingImports.length-1;i>=0;i--){
+    const item=pendingImports[i];
+    if(item.kind==='report'?item.scope===pilotSavedMergeKey():
+      ['report-links','crm','report-profile'].includes(item.kind)&&item.scope===scopeKey())pendingImports.splice(i,1);
+  }
+}

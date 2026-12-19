@@ -5,12 +5,13 @@ function pilotSavedMergeKey(){return db.session.channel==='MESS'?scopeKey():pilo
 function pilotBindSavedMerges(r,k=pilotSavedMergeKey()){
   if(db.session.channel==='MESS'&&!r.messScoped){
     const old=db.reports[pilotOldKey()];
-    if(old){
+    if(old&&!db.messMigrated?.[k]){
       pilotKeepUnassignedLinks(old);
       // Previously only API state had an unambiguous warehouse key.
       const api=JSON.stringify([db.session.user,db.session.warehouse,'MESS']);
       if(old.crmApiInputsV1?.[api]&&!r.crmApiInputsV1)r.crmApiInputsV1={[api]:clone(old.crmApiInputsV1[api])};
     }
+    (db.messMigrated??={})[k]=true;
     r.messScoped=true;
   }
   db.reportCodeMappings??={};
@@ -34,7 +35,8 @@ function pilotRestoreReportWithMerges(snapshot){
     if(restored.messLinkWarehouse&&restored.messLinkWarehouse!==wh().id)throw Error('Phiên thuộc Kho khác.');
     pilotKeepUnassignedLinks(restored);
     (db.messOldReports??={})[pilotOldKey()]??=[];
-    db.messOldReports[pilotOldKey()].push(restored);
+    const archive=db.messOldReports[pilotOldKey()];
+    if(!archive.some(x=>fingerprint(x)===fingerprint(restored)))archive.push(restored);
     notice('Phiên cũ chưa rõ phạm vi. Mở Dữ liệu cũ để kiểm tra trước khi chép vào Kho.','warn');
     return report();
   }
@@ -86,7 +88,11 @@ function pilotMessLinkSlot(owner){
 }
 function pilotReportSnapshot(data=db){
   const r=data===db?report():data.reports[pilotSavedMergeKey()];
-  if(!r)return db.session.channel==='MESS'?data.reports[pilotOldKey()]:r;
+  if(!r){
+    const old=data.reports[pilotOldKey()],links=data.messPostLinks?.[scopeKey()];
+    if(db.session.channel==='MESS'&&old&&links)return {...old,...pilotMessLinkData(links),messLinkWarehouse:wh().id};
+    return old;
+  }
   if(db.session.channel!=='MESS')return {...r,reportScope:pilotSavedMergeKey()};
   // A full backup may have been saved with a different warehouse open.
   const slot=data.messPostLinks?.[scopeKey()];
@@ -108,7 +114,7 @@ function pilotShowMessLinkArchive(){
 function pilotOldReports(){
   const k=pilotOldKey(),old=db.reports[k];
   const first=old||db.reportCodeMappings?.[k]?{...old,mappings:db.reportCodeMappings?.[k]||old?.mappings} : null;
-  return [first,...(db.messOldReports?.[k]||[])].filter(x=>x&&(x.sources?.length||x.crmPaste||Object.keys(x.mappings||{}).length||x.profiles?.length));
+  return [first,...(db.messOldReports?.[k]||[])].filter(x=>x&&(x.sources?.length||x.metaPaste||x.crmPaste||Object.keys(x.mappings||{}).length||x.profiles?.length||x.profile));
 }
 function pilotReviewOld(){
   if(db.session.channel!=='MESS')return;
@@ -118,6 +124,7 @@ function pilotReviewOld(){
     return '<fieldset data-old-report="'+i+'"><legend>Phiên '+(i+1)+'</legend>'+
       (old.sources||[]).map((x,j)=>choice(j,'Meta · '+x.name+' · '+x.rows.length+' mã')+
         '<details><summary>Xem mã</summary><textarea readonly>'+esc(x.rows.map(row=>row.code).join(', '))+'</textarea></details>').join('')+
+      (old.metaPaste?choice('meta','Bảng dán Meta')+'<textarea readonly>'+esc(old.metaPaste)+'</textarea>':'')+
       (old.crmPaste?choice('crm','CRM dán/file')+'<textarea readonly>'+esc(old.crmPaste)+'</textarea>':'')+
       (Object.keys(old.mappings||{}).length?choice('pairs','Cặp mã đã ghép')+'<textarea readonly>'+esc(Object.entries(old.mappings).map(pair=>pair.join(' → ')).join('\n'))+'</textarea>':'')+
       (old.profile?choice('profile','Cấu hình cột và mẫu xuất'):'')+'</fieldset>';
@@ -132,11 +139,12 @@ function pilotCopyOld(){
   if(ids.size!==1)throw Error('Chọn dữ liệu từ một phiên.');
   const old=pilotOldReports()[[...ids][0]],r=report(),parts=checks.map(x=>x.dataset.oldPart);
   const sources=parts.filter(x=>/^\d+$/.test(x)).map(j=>old.sources[j]);
-  if((sources.length&&r.sources.length)||(parts.includes('crm')&&r.crmPaste)||(parts.includes('pairs')&&Object.keys(r.mappings).length)||
+  if((parts.includes('meta')&&r.metaPaste)||(sources.length&&r.sources.length)||(parts.includes('crm')&&r.crmPaste)||(parts.includes('pairs')&&Object.keys(r.mappings).length)||
     (parts.includes('profile')&&r.profiles?.length))throw Error('Phần đã chọn đang có dữ liệu. Hãy sao lưu và kiểm tra trước.');
   p95Point('Trước chép dữ liệu MESS cũ');
   if(sources.length)r.sources=clone(sources);
-  if(parts.includes('crm')){r.crmPaste=old.crmPaste;crmApiState().source='manual';}
+  if(parts.includes('meta'))r.metaPaste=old.metaPaste;
+  if(parts.includes('crm')){crmApiInvalidate();r.crmPaste=old.crmPaste;delete r.crmBatches;crmApiState().source='manual';}
   if(parts.includes('pairs'))pilotSetSavedMerges(r,old.mappings);
   if(parts.includes('profile')){r.profile=clone(old.profile);r.profiles=clone(old.profiles||[]);}
   r.ack=[];closeModal();save();render();notice('Đã chép vào '+wh().name+'. Bản cũ vẫn được giữ.','success');

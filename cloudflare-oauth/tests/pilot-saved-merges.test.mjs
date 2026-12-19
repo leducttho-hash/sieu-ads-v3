@@ -197,3 +197,29 @@ test('legacy mixed MESS links are preserved once for review, without picking an 
   await c.run('clear-report');
   assert.deepEqual(plain(c.db.messSharedLinkArchive['ThoLD|MESS']),[shared]);
 });
+
+test('existing per-Kho API entries migrate once without reviving cleared CRM, even across reload',async()=>{
+  const f=fixture();await f.load();const c=f.ctx;
+  Object.assign(c.db.session,{channel:'MESS',warehouse:'moet'});
+  const api=JSON.stringify(['ThoLD','moet','MESS']),other=JSON.stringify(['ThoLD','gs','MESS']);
+  c.db.reports['ThoLD|MESS']={sources:[],crmPaste:'mixed',metaPaste:'legacy',crmApiInputsV1:{[api]:{source:'api',cache:{tsv:'M'}},[other]:{source:'api',cache:{tsv:'G'}}}};
+  assert.equal(c.report().crmApiInputsV1[api].cache.tsv,'M');
+  assert(!c.report().crmApiInputsV1[other]);
+  assert(!c.report().metaPaste);assert.equal(c.report().crmPaste,'');
+  await c.run('clear-report');assert(!c.report().crmApiInputsV1?.[api]);
+  await c.persistNow();const g=fixture(f.stored);await g.load();
+  assert(!g.ctx.report().crmApiInputsV1?.[api]);
+  g.ctx.db.session.warehouse='gs';assert.equal(g.ctx.report().crmApiInputsV1[other].cache.tsv,'G');
+  assert.equal(g.ctx.pilotOldReports()[0].metaPaste,'legacy');
+});
+test('MESS snapshots reject a different owner even in the same Kho, CD remains shared within one profile',async()=>{
+  const f=fixture();await f.load();const c=f.ctx;
+  Object.assign(c.db.session,{channel:'MESS',warehouse:'moet'});
+  const r=c.report();r.metaPaste='MOET';r.crmPaste='old';r.ack=['a'];r.links='scoped';
+  const snapshot=plain(c.pilotReportSnapshot());
+  c.db.session.user='Mynnh';assert.throws(()=>c.pilotRestoreReportWithMerges(snapshot),/nhân sự/);
+  c.db.session.user='ThoLD';c.db.session.warehouse='gs';
+  const g=c.report();g.metaPaste='GS';g.links='other';
+  assert.equal(r.links,'scoped');assert(!g.ack.length);assert.equal(g.crmPaste,'');
+  c.db.session.channel='CD';const cd=c.report();c.db.session.warehouse='thcs';assert.equal(c.report(),cd);
+});

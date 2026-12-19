@@ -4,7 +4,7 @@ function intakePost(value){
   if(!/^https?:\/\/[^\s\\]+$/i.test(s))return '';
   try{
     const u=new URL(s),q=u.searchParams,path=u.pathname.replace(/\/+$/,'');
-    if(u.username||u.password||u.port||! /^(?:(?:www|m|mbasic|web|mobile)\.)?facebook\.com$/i.test(u.hostname))return '';
+    if(u.username||u.password||u.port||!/^(?:(?:www|m|mbasic|web|mobile)\.)?facebook\.com$/i.test(u.hostname))return '';
     if(/^\/(?:[\w.-]+\/)?(?:reels?|videos?|posts|photos)\/(?:[\w.-]+\/)?(?:\d+|pfbid[\w-]+)$/i.test(path)||
        /^\/groups\/[\w.-]+\/(?:posts|permalink)\/\d+$/i.test(path)||
        (/^\/watch$/i.test(path)&&/^\d+$/.test(q.get('v')))||
@@ -78,18 +78,18 @@ function linkReview(p){
     const conflict=distinct.size>1;
     if(conflict&&!p.prefer)conflicts.push(i+1);
     const permalink=intakePost(conflict?values[p.prefer]:target||shown||hidden);
-    if(rawName&&permalink&&!/^https?:/i.test(rawName))rows.push({row:i+1,rawName,permalink});else bad.push(i+1);
+    if(rawName&&permalink&&!/^https?:/i.test(rawName)&&!/[\r\n\t]/.test(rawName))rows.push({row:i+1,rawName,permalink});else bad.push(i+1);
     if(preview.length<5)preview.push({'Dòng':i+1,'Ad Name / Mã':rawName,'Link bài viết':permalink||[...distinct].join(' ↔ ')||'—'});
   }
   if(conflicts.length)error='Link hiển thị và link ẩn khác nhau tại dòng '+conflicts.slice(0,8).join(', ')+'. Chọn nguồn link để tiếp tục.';
   if(!error&&!rows.length)error='Chưa có link bài viết Facebook hợp lệ. Kiểm tra cột, link chia sẻ hoặc trang đích.';
   const merge=error?{}:intakeLinkMerge(p,rows);
-  const info=(bad.length?msg(bad.length+' dòng thiếu tên hoặc link chưa xác định, sẽ bỏ qua · '+bad.slice(0,12).join(', '),'warn'):'')+(merge.info||'');
+  const info=msg(rows.length+'/'+(rows.length+bad.length)+' dòng có cặp mã và link hợp lệ')+(bad.length?msg(bad.length+' dòng thiếu tên hoặc link chưa xác định, sẽ bỏ qua · '+bad.slice(0,12).join(', '),'warn'):'')+(merge.info||'');
   return {...merge,fields,error:error||merge.error,info,preview};
 }
 function intakeDaily(){
   const all=$('#intake-daily')?.value==='all',cd=db.session.channel==='CD';
   const rows=compute().filter(x=>(all||x.selected)&&x.postPermalink).map(x=>[cd?dailyPermalinkCodes(x)[0]:x.mixCode||C.canonicalizeAdsContentIdentity(x.contentCode,x.rawContent),x.postPermalink]);
-  if(!rows.length)throw Error('Chưa có link trong các dòng Daily đã chọn.');
+  if(!rows.length)throw Error(all?'Kho này chưa có dòng Daily kèm link.':'Chưa có link trong các dòng Daily đã chọn.');
   intakeQueue('report-links','Daily · chỉ bổ sung link thiếu',[['Mã','Permalink'],...rows],{supplement:true});
 }

@@ -52,7 +52,7 @@ const p95Groups={
   scale:['scaleSources','scaleRequests','scalePaste','messCampaignRequests','messScaleMode','messGroupStatus','messCampaignStatus','p95Amounts'],
   report:[]
 };
-const p95Labels={daily:'Daily và bản Ads đang soạn',scale:'Nguồn và số lượng Scale',report:'Báo cáo của hồ sơ và kênh'};
+const p95Labels={daily:'Daily và bản Ads đang soạn',scale:'Nguồn và số lượng Scale',report:'Báo cáo · MESS riêng từng Kho, CĐ chung hồ sơ'};
 let p95Restore=null,p95Batch=null,p95Undo=null;
 // A daily checkpoint is made lazily on the first edit of an existing plan.
 function p95AutoPoint(e){
@@ -101,14 +101,18 @@ function p95ApplyRestore(){
   if(groups.includes('scale')&&(!Array.isArray(target.scaleSources)||!target.scaleSources.every(s=>Array.isArray(s?.headers)&&Array.isArray(s.rows)&&s.rows.every(record))||!record(target.scaleRequests)))throw Error('Nguồn Scale trong bản sao chưa hợp lệ.');
   const r=groups.includes('report')?clone(c.report):null;
   if(groups.includes('report')&&(!Array.isArray(r?.sources)||!record(r.profile)||!record(r.mappings)))throw Error('Phiên báo cáo chưa hợp lệ.');
+  if(r?.reportScope&&r.reportScope!==pilotSavedMergeKey())throw Error('Phiên thuộc nhân sự hoặc Kho khác.');
+  const legacyReport=r&&db.session.channel==='MESS'&&!r.reportScope;
+  if(r?.messLinkWarehouse&&r.messLinkWarehouse!==wh().id)throw Error('Phiên thuộc Kho khác.');
   p95Point('Trước khôi phục từng phần');
   if(r)crmApiInvalidate();
   if(restoreRows){
     if(groups.includes('daily')){sheetScopeEpoch++;SieuGoogle.abort();p95Undo=null;}
     db.scopes[scopeKey()]=target;
   }
-  if(r){pilotRestoreReportWithMerges(r);report().ack=[];const s=crmApiState();if(s.source==='api')s.error='Cần lấy lại CRM sau khi khôi phục.'}
-  p95Restore=null;ui.undoId=null;closeModal();save();render();notice('Đã khôi phục phần đã chọn.','success');
+  if(r)pilotRestoreReportWithMerges(r);
+  if(r&&!legacyReport){report().ack=[];const s=crmApiState();if(s.source==='api')s.error='Cần lấy lại CRM sau khi khôi phục.'}
+  p95Restore=null;ui.undoId=null;closeModal();save();render();notice(legacyReport?'Báo cáo MESS chưa rõ Kho. Mở Dữ liệu cũ để chọn phần cần chép.':'Đã khôi phục phần đã chọn.',legacyReport?'warn':'success');
 }
 function p95File(){
   const scope=scopeKey(),input=document.createElement('input');
